@@ -1,0 +1,27 @@
+// Shared class strings. Every page uses these so spacing, type and controls stay consistent.
+
+// Site-wide horizontal padding and page width. Use these everywhere so edges line up.
+export const gutter = 'px-6 sm:px-10 lg:px-14'
+export const container = `mx-auto max-w-[90rem] ${gutter}`
+
+export const focus = 'focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink'
+export const focusOnDark = 'focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-paper'
+
+// Content sections: same padding, narrow width option, title style and title-to-content gap
+export const section = `${container} scroll-mt-24 py-16 lg:py-20`
+export const sectionInner = 'mx-auto max-w-6xl'
+export const sectionTitle = 'font-display font-normal tracking-[-0.02em] text-3xl/tight lg:text-4xl/tight'
+export const afterTitle = 'mt-6 lg:mt-7'
+
+// Buttons (square, sentence case, as in the hero)
+const buttonBase = `inline-flex cursor-pointer items-center justify-center px-7 py-3.5 text-[15px] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50`
+export const primaryButton = `${buttonBase} bg-ink text-paper hover:bg-ink/85 ${focus}`
+export const secondaryButton = `${buttonBase} border border-ink text-ink hover:bg-ink hover:text-paper ${focus}`
+export const lightButton = `${buttonBase} bg-paper text-ink hover:bg-shelf ${focusOnDark}`
+export const textLink = `font-medium underline underline-offset-4 hover:text-muted ${focus}`
+
+// Form fields
+export const fieldLabel = 'block text-sm font-medium'
+export const fieldHint = 'mt-1 text-sm text-muted'
+export const fieldInput =
+  'mt-1.5 block w-full border border-seam bg-paper px-4 py-3 text-[15px] placeholder:text-muted focus:border-ink focus:outline-none'

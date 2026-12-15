@@ -1,0 +1,170 @@
+import { useState } from 'react'
+import { Link, useParams } from 'react-router'
+import { container, focus, primaryButton, textLink } from '../components/layout'
+import { PhotoSlot } from '../components/PhotoSlot'
+import { PageHeader, ProductSection, QuantityStepper } from '../components/ui'
+import { asoEbiMinimum, categoryBySlug, formatPrice, productById, products, swatchClass, type Colour } from '../data/catalog'
+import { photoFor } from '../data/photos'
+import { whatsappLink } from '../data/site'
+import { useShop } from '../state/shop'
+import { NotFoundPage } from './NotFound'
+
+/** /product/:id: one photo beside a short buy column, then the piece's details and related pieces. */
+export function ProductPage() {
+  const { id } = useParams()
+  const product = productById(id)
+  if (!product) return <NotFoundPage />
+  // key resets colour and guests when moving between products
+  return <ProductView key={product.id} productId={product.id} />
+}
+
+function ProductView({ productId }: { productId: string }) {
+  const p = productById(productId)!
+  const { currency, addToBag } = useShop()
+  const category = categoryBySlug(p.category)!
+  const isAsoEbi = p.category === 'aso-ebi'
+  // Only aso ebi sold per guest needs a number; everything else is added one at a time (change it in the bag)
+  const perGuest = p.priceNote === 'per guest'
+
+  const [colour, setColour] = useState<Colour>(p.colours[0])
+  const [guests, setGuests] = useState(asoEbiMinimum)
+  const [added, setAdded] = useState(false)
+
+  const leadTime = isAsoEbi ? 'Woven in one batch for your party. Allow about 6 weeks.' : 'Woven to order. Ready to send in 3 to 4 weeks.'
+  const about = [
+    { title: 'What’s included', body: p.size },
+    {
+      title: 'Made to order',
+      body: isAsoEbi
+        ? 'Every guest’s cloth is woven together so the colours match exactly. Tell us your event date and we’ll confirm it’s possible.'
+        : 'Each piece is woven by hand when you order it, in the colour you choose.',
+    },
+    { title: 'Delivery', body: 'Delivered across Nigeria and abroad. You’ll see the delivery cost at checkout.' },
+  ]
+  const related = [...products.filter((o) => o.category === p.category && o.id !== p.id), ...products.filter((o) => o.category !== p.category)].slice(0, 4)
+
+  return (
+    <>
+      <PageHeader crumbs={[{ label: 'Shop', to: '/shop' }, { label: category.name, to: `/shop/${category.slug}` }, { label: p.name }]} />
+
+      {/* Photo and buy column */}
+      <div className={`${container} grid gap-8 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:gap-16`}>
+        <div className="relative">
+          <PhotoSlot brief={p.brief} src={photoFor(p.id)} backdrop className="aspect-[4/5] w-full" />
+          {p.isNew && <span className="absolute top-4 right-4 bg-paper px-2.5 py-1 text-sm font-medium">New</span>}
+        </div>
+
+        <div className="lg:sticky lg:top-32 lg:self-start lg:max-w-md">
+          <Link to={`/shop/${category.slug}`} className={`text-sm text-muted hover:text-ink hover:underline ${focus}`}>
+            {category.name}
+          </Link>
+          <h1 className="mt-2 font-display text-3xl/tight font-normal tracking-[-0.02em] lg:text-4xl/tight">{p.name}</h1>
+          <p className="mt-3 text-xl tabular-nums">
+            {formatPrice(p.price, currency)}
+            {p.priceNote && <span className="text-base text-muted"> {p.priceNote}</span>}
+          </p>
+
+          <form
+            className="mt-8"
+            onSubmit={(e) => {
+              e.preventDefault()
+              addToBag(p.id, colour, perGuest ? guests : 1)
+              setAdded(true)
+            }}
+          >
+            <fieldset>
+              <legend className="text-sm">
+                <span className="font-medium">Colour</span> <span className="text-muted">{colour}</span>
+              </legend>
+              <div className="mt-3 flex flex-wrap gap-3">
+                {p.colours.map((c) => (
+                  <label key={c} className="cursor-pointer" title={c}>
+                    <input
+                      type="radio"
+                      name="colour"
+                      value={c}
+                      checked={colour === c}
+                      onChange={() => {
+                        setColour(c)
+                        setAdded(false)
+                      }}
+                      className="peer sr-only"
+                    />
+                    <span
+                      className={`block size-9 rounded-full ring-1 ring-ink/15 outline-1 outline-offset-3 outline-transparent transition-[outline-color] peer-checked:outline-ink peer-focus-visible:outline-2 peer-focus-visible:outline-ink hover:outline-seam ${swatchClass[c]}`}
+                    />
+                    <span className="sr-only">{c}</span>
+                  </label>
+                ))}
+              </div>
+              <p className="mt-3 text-sm text-muted">Other colours on request.</p>
+            </fieldset>
+
+            {perGuest && (
+              <div className="mt-7">
+                <p className="text-sm font-medium">Number of guests</p>
+                <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+                  <QuantityStepper
+                    value={guests}
+                    min={asoEbiMinimum}
+                    label="Number of guests"
+                    onChange={(n) => {
+                      setGuests(n)
+                      setAdded(false)
+                    }}
+                  />
+                  <p className="text-sm text-muted tabular-nums">
+                    {formatPrice(p.price * guests, currency)} for {guests} guests
+                  </p>
+                </div>
+              </div>
+            )}
+
+            <button type="submit" className={`${primaryButton} mt-8 w-full`}>
+              {added ? 'Added to bag' : 'Add to bag'}
+            </button>
+            <p role="status" className="mt-2 min-h-5 text-sm">
+              {added && (
+                <Link to="/bag" className={textLink}>
+                  View bag
+                </Link>
+              )}
+            </p>
+          </form>
+
+          <div className="mt-3 space-y-2 border-t border-seam pt-5 text-sm text-muted">
+            <p>{leadTime}</p>
+            <p>
+              Questions?{' '}
+              <a href={whatsappLink(`Hello, I’d like to ask about the ${p.name}.`)} target="_blank" rel="noreferrer" className={`text-ink ${textLink}`}>
+                Chat on WhatsApp
+              </a>
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {/* About this piece */}
+      <section aria-labelledby="about-title" className={`${container} pt-16 lg:pt-24`}>
+        <div className="grid gap-8 border-t border-seam pt-10 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:gap-16">
+          <div>
+            <h2 id="about-title" className="font-display text-2xl font-normal tracking-[-0.02em] lg:text-3xl">
+              About this piece
+            </h2>
+            <p className="mt-4 max-w-xl text-base/relaxed text-ink lg:text-lg/relaxed">{p.description}</p>
+          </div>
+          <dl className="grid gap-6 sm:grid-cols-3 lg:grid-cols-1">
+            {about.map((d) => (
+              <div key={d.title}>
+                <dt className="text-sm font-bold">{d.title}</dt>
+                <dd className="mt-1.5 text-[15px]/relaxed text-ink">{d.body}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </section>
+
+      <ProductSection id="related" title="You may also like" products={related} links={[{ label: `More ${category.name.toLowerCase()}`, to: `/shop/${category.slug}` }]} />
+    </>
+  )
+}

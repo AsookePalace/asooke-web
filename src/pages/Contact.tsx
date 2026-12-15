@@ -1,0 +1,139 @@
+import { useState } from 'react'
+import { container, focus, textLink } from '../components/layout'
+import { PageBanner, PhotoStrip } from '../components/ui'
+import { directionsLink, formatPhone, mapEmbedUrl, site, whatsappLink } from '../data/site'
+
+// Soft filled fields, no borders
+const field = 'block w-full bg-shelf px-4 py-3 text-[15px] placeholder:text-muted focus:bg-seam/60 focus:outline-none focus-visible:outline-2 focus-visible:outline-ink'
+
+/** Contact form. Client-side only for now; the Express backend will receive this (POST /api/messages). */
+function ContactForm() {
+  const [sentTo, setSentTo] = useState<string | null>(null)
+
+  if (sentTo) {
+    return (
+      <div role="status" className="bg-shelf px-5 py-6 text-[15px]/relaxed">
+        <p>Thank you, {sentTo}. Your message is with us and we’ll reply within one working day.</p>
+        <button type="button" onClick={() => setSentTo(null)} className={`mt-4 cursor-pointer ${textLink}`}>
+          Send another message
+        </button>
+      </div>
+    )
+  }
+
+  return (
+    <form
+      className="space-y-3"
+      onSubmit={(e) => {
+        e.preventDefault()
+        const data = new FormData(e.currentTarget)
+        // TODO(backend): POST Object.fromEntries(data) to the messages endpoint
+        setSentTo(String(data.get('name') ?? '').split(' ')[0])
+      }}
+    >
+      <label className="block">
+        <span className="sr-only">Name</span>
+        <input name="name" required autoComplete="name" placeholder="Name" className={field} />
+      </label>
+      <label className="block">
+        <span className="sr-only">Email or WhatsApp number</span>
+        <input name="contact" required autoComplete="email" placeholder="Email or WhatsApp number" className={field} />
+      </label>
+      <label className="block">
+        <span className="sr-only">Message</span>
+        <textarea name="message" required rows={5} placeholder="Type your message" className={`${field} resize-y`} />
+      </label>
+      <div className="flex justify-end pt-5">
+        <button type="submit" className={`cursor-pointer bg-ink px-7 py-3.5 text-sm font-medium text-paper transition-colors hover:bg-ink/85 ${focus}`}>
+          Send message
+        </button>
+      </div>
+    </form>
+  )
+}
+
+const strip = [
+  { key: 'contact-1', brief: 'Folded wine and mustard aṣọ-òkè on a marble shop counter' },
+  { key: 'contact-2', brief: 'Green, red and cream chevron aṣọ-òkè with a fringed ipele' },
+  { key: 'contact-3', brief: 'Navy, green and gold patterned aṣọ-òkè set' },
+  { key: 'contact-4', brief: 'Close-up of a gold-tasselled fringe on blue aṣọ-òkè' },
+]
+
+/** /contact: a quiet block (intro, compact form, details) above a full-width strip of four photos. */
+export function ContactPage() {
+  const phone = site.whatsappNumber ? formatPhone(site.whatsappNumber) : '+234 000 000 0000'
+
+  return (
+    <>
+      <PageBanner
+        eyebrow="Contact"
+        title="Get in touch"
+        subline="Questions, orders and aso ebi plans. We reply within a day."
+        photo="contact-banner"
+        brief="Inside an aṣọ-òkè shop: shelves of bundled cloth and a rack of rolled lengths"
+      />
+
+      <section className={`${container} py-16 lg:py-24`}>
+        <div className="grid gap-12 lg:grid-cols-12 lg:gap-10">
+          <h2 className="text-sm font-medium lg:col-span-3">Write to us</h2>
+
+          <div className="lg:col-span-5 lg:col-start-5">
+            <p className="text-[15px]/relaxed text-ink">
+              Ask us anything: a piece you’ve seen, a colour you have in mind, or aso ebi for your whole party. Tell us your event date
+              and we’ll help you plan it.
+            </p>
+            <p className="mt-4 text-[15px]/relaxed text-ink">We’ll get back to you within a day.</p>
+            <div className="mt-8">
+              <ContactForm />
+            </div>
+          </div>
+
+          <address className="space-y-1 text-sm/relaxed not-italic lg:col-span-3 lg:col-start-10">
+            {site.email && (
+              <a href={`mailto:${site.email}`} className={`block hover:underline ${focus}`}>
+                {site.email}
+              </a>
+            )}
+            <a href={whatsappLink('Hello, Asòòkè Palace.')} target="_blank" rel="noreferrer" className={`block hover:underline ${focus}`}>
+              {phone} (WhatsApp)
+            </a>
+            <p className="pt-4">{site.showroomAddress || 'Showroom by appointment'}</p>
+            <p className="text-muted">{site.hours}</p>
+          </address>
+        </div>
+      </section>
+
+      {/* Map: where to find the showroom */}
+      <section aria-labelledby="visit-title" className={`${container} pb-16 lg:pb-24`}>
+        <div className="grid gap-8 border-t border-seam pt-12 lg:grid-cols-12 lg:gap-10 lg:pt-16">
+          <div className="lg:col-span-3">
+            <h2 id="visit-title" className="text-sm font-medium">
+              Visit us
+            </h2>
+            <p className="mt-4 text-[15px]/relaxed">{site.showroomAddress || 'Showroom visits by appointment. We’ll share the exact address when you book.'}</p>
+            <p className="mt-2 text-sm text-muted">{site.hours}</p>
+            <a
+              href={site.showroomAddress ? directionsLink(site.showroomAddress) : whatsappLink('Hello, I’d like to book a showroom visit.')}
+              target="_blank"
+              rel="noreferrer"
+              className={`mt-5 inline-block text-sm ${textLink}`}
+            >
+              {site.showroomAddress ? 'Get directions' : 'Book a visit'}
+            </a>
+          </div>
+          <div className="lg:col-span-8 lg:col-start-5">
+            <iframe
+              title="Map showing where to find Asòòkè Palace"
+              src={mapEmbedUrl(site.showroomAddress || site.mapQuery)}
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+              className="block h-80 w-full border-0 bg-shelf grayscale lg:h-[26rem]"
+            />
+          </div>
+        </div>
+      </section>
+
+      <PhotoStrip photos={strip} />
+    </>
+  )
+}

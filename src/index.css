@@ -1,0 +1,43 @@
+@import 'tailwindcss';
+
+/* Design tokens — use as Tailwind utilities, e.g. bg-paper, bg-photo, text-ink, font-display */
+@theme {
+  /* Greys */
+  --color-paper: #ffffff;
+  --color-photo: #c9c7c2;
+  --color-photo-deep: #a3a19b;
+  --color-shelf: #f1f0ed;
+  --color-seam: #dedcd7;
+  --color-ink: #000000;
+  --color-muted: #5a5a5a;
+  /* Neutral studio backdrop behind product placeholders (matches product-backdrop.jpg); keeps fabric colours true */
+  --color-stone: #e3dfda;
+  /* Warm clay studio backdrop: default photo placeholder (matches backdrop-clay.jpg) */
+  --color-clay: #c99a73;
+  --color-night: #15120f;
+
+  /* Brand gold, sampled from the Asòòkè Palace logo */
+  --color-gold: #a4711a;
+
+  /* Cloth colourways, used for product swatches */
+  --color-cloth-gold: #c39a3c;
+  --color-cloth-wine: #6b1e2c;
+  --color-cloth-emerald: #1e5c45;
+  --color-cloth-coral: #e3735d;
+  --color-cloth-navy: #1f2a44;
+  --font-sans: 'Satoshi', system-ui, sans-serif;
+  --font-display: 'Satoshi', system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    @apply bg-paper font-sans text-base/relaxed text-ink antialiased;
+    font-synthesis: none;
+    scroll-behavior: smooth;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+}
