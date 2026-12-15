@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { formatPrice, listNames, swatchClass, type Colour, type Product } from '../data/catalog'
 import { photoFor } from '../data/photos'
@@ -163,12 +163,18 @@ export function ColourDots({ colours }: { colours: Colour[] }) {
   )
 }
 
-/** One photo, name and price, colour dots and price note. The whole card links to the product page. */
+/**
+ * One photo, name and price, then colour swatches. The photo and name link to the product page;
+ * the swatches sit outside the link, so picking a colour stays on the listing. The chosen colour
+ * is carried to the product page (?colour=) and pre-selected there.
+ */
 export function ProductCard({ product: p }: { product: Product }) {
   const { currency } = useShop()
+  const [colour, setColour] = useState<Colour>(p.colours[0])
+  const href = `/product/${p.id}${colour === p.colours[0] ? '' : `?colour=${encodeURIComponent(colour)}`}`
   return (
     <li>
-      <Link to={`/product/${p.id}`} className={`group block ${focus}`}>
+      <Link to={href} className={`group block ${focus}`}>
         <div className="relative">
           <PhotoSlot brief={p.brief} src={photoFor(p.id)} backdrop briefAtBottom className="aspect-[8/9] transition-[filter] group-hover:brightness-95" />
           {p.isNew && <span className="absolute top-3 right-3 bg-paper px-2 py-0.5 text-xs font-medium">New</span>}
@@ -178,15 +184,35 @@ export function ProductCard({ product: p }: { product: Product }) {
           <h3 className="text-[15px]/snug font-medium group-hover:underline group-hover:underline-offset-4">{p.name}</h3>
           <p className="shrink-0 text-[15px]/snug tabular-nums">
             {formatPrice(p.price, currency)}
-            {p.priceNote && <span className="text-[13px] text-muted sm:hidden"> {p.priceNote}</span>}
           </p>
         </div>
-
-        <div className="mt-2 flex items-center justify-between gap-3 text-[13px] text-muted">
-          <ColourDots colours={p.colours} />
-          {p.priceNote && <span className="hidden sm:inline">{p.priceNote}</span>}
-        </div>
       </Link>
+
+      <div className="mt-2 flex items-center text-[13px] text-muted">
+        <fieldset className="flex min-w-0 items-center gap-2.5">
+          <legend className="sr-only">Colour for {p.name}</legend>
+          <span className="flex items-center gap-1">
+            {p.colours.map((c) => (
+              <label key={c} title={c} className="grid size-6 cursor-pointer place-items-center">
+                <input
+                  type="radio"
+                  name={`colour-${p.id}`}
+                  value={c}
+                  checked={colour === c}
+                  onChange={() => setColour(c)}
+                  className="peer sr-only"
+                />
+                <span
+                  aria-hidden="true"
+                  className={`size-3.5 rounded-full ring-offset-2 ring-offset-paper transition-shadow peer-checked:ring-1 peer-checked:ring-ink peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4 peer-focus-visible:outline-ink ${colour === c ? '' : 'ring-1 ring-ink/15 ring-offset-1'} ${swatchClass[c]}`}
+                />
+                <span className="sr-only">{c}</span>
+              </label>
+            ))}
+          </span>
+          <span className="truncate" aria-live="polite">{colour}</span>
+        </fieldset>
+      </div>
     </li>
   )
 }

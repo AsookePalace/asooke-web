@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useParams } from 'react-router'
+import { Link, useParams, useSearchParams } from 'react-router'
 import { container, focus, primaryButton, textLink } from '../components/layout'
 import { PhotoSlot } from '../components/PhotoSlot'
 import { PageHeader, ProductSection, QuantityStepper } from '../components/ui'
@@ -26,7 +26,10 @@ function ProductView({ productId }: { productId: string }) {
   // Only aso ebi sold per guest needs a number; everything else is added one at a time (change it in the bag)
   const perGuest = p.priceNote === 'per guest'
 
-  const [colour, setColour] = useState<Colour>(p.colours[0])
+  // a colour picked on the listing arrives as ?colour=
+  const [params] = useSearchParams()
+  const wanted = params.get('colour')
+  const [colour, setColour] = useState<Colour>(p.colours.find((c) => c === wanted) ?? p.colours[0])
   const [guests, setGuests] = useState(asoEbiMinimum)
   const [added, setAdded] = useState(false)
 
