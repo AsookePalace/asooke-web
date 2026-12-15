@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { container, focus, primaryButton, textLink } from '../components/layout'
-import { PageHeader, ProductList } from '../components/ui'
+import { PageBanner, ProductList } from '../components/ui'
 import {
   audiences,
   categories,
@@ -215,17 +215,51 @@ export function CollectionPage() {
 
   return (
     <>
-      <PageHeader crumbs={heading ? [{ label: 'Shop', to: '/shop' }, { label: heading.name }] : [{ label: 'Shop' }]}>
-        <div className="mt-5 flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
-          <h1 className="font-display text-4xl/tight font-normal tracking-[-0.02em] lg:text-5xl/tight">{heading ? heading.name : 'Shop all'}</h1>
-          <div className="flex items-center gap-6 pb-1.5">
-            <p className="text-sm text-muted" aria-live="polite">
-              {shown.length} {shown.length === 1 ? 'piece' : 'pieces'}
-            </p>
-            <div className="hidden lg:block">{sortControl}</div>
-          </div>
+      <PageBanner
+        eyebrow="Shop"
+        title={heading ? heading.name : 'Shop all'}
+        subline={heading ? heading.intro : 'Every piece is hand-woven to order. Browse the whole range, or filter by what you need.'}
+        photo="shop-banner"
+        brief="Close-up of black, purple and orange patterned aṣọ-òkè with a fringed edge"
+        focal="object-center"
+      />
+
+      {/* Breadcrumb on the left; piece count and sort on the right */}
+      <div className={`${container} flex flex-wrap items-center justify-between gap-x-8 gap-y-3 pt-6 pb-2 lg:pt-8`}>
+        <nav aria-label="Breadcrumb">
+          <ol className="flex flex-wrap items-center gap-x-2 text-sm text-muted">
+            <li>
+              <Link to="/" className={`hover:text-ink hover:underline ${focus}`}>
+                Home
+              </Link>
+            </li>
+            <li aria-hidden="true">/</li>
+            {heading ? (
+              <>
+                <li>
+                  <Link to="/shop" className={`hover:text-ink hover:underline ${focus}`}>
+                    Shop
+                  </Link>
+                </li>
+                <li aria-hidden="true">/</li>
+                <li aria-current="page" className="text-ink">
+                  {heading.name}
+                </li>
+              </>
+            ) : (
+              <li aria-current="page" className="text-ink">
+                Shop
+              </li>
+            )}
+          </ol>
+        </nav>
+        <div className="flex items-center gap-6">
+          <p className="text-sm text-muted" aria-live="polite">
+            {shown.length} {shown.length === 1 ? 'piece' : 'pieces'}
+          </p>
+          <div className="hidden lg:block">{sortControl}</div>
         </div>
-      </PageHeader>
+      </div>
 
       <div className={`${container} pb-16 lg:pb-24`}>
         {/* Mobile: filter button and sort */}

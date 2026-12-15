@@ -70,7 +70,8 @@ export function ContactPage() {
         title="Get in touch"
         subline="Questions, orders and aso ebi plans. We reply within a day."
         photo="contact-banner"
-        brief="Inside an aṣọ-òkè shop: shelves of bundled cloth and a rack of rolled lengths"
+        brief="Someone holding up a length of burnt-orange and gold hand-woven aṣọ-òkè by its corners"
+        focal="object-top"
       />
 
       <section className={`${container} py-16 lg:py-24`}>

@@ -277,6 +277,7 @@ export function PageBanner({
   photo,
   brief,
   short = false,
+  focal = 'object-[70%_center]',
 }: {
   eyebrow: string
   title: string
@@ -284,13 +285,15 @@ export function PageBanner({
   photo: string
   brief: string
   short?: boolean
+  /** Tailwind object-position for the photo crop */
+  focal?: string
 }) {
   return (
     <header className="relative">
       <PhotoSlot
         brief={brief}
         src={photoFor(photo)}
-        focal="object-[70%_center]"
+        focal={focal}
         className={`w-full ${short ? 'h-[clamp(16rem,26vw,24rem)]' : 'h-[clamp(20rem,34vw,32rem)]'}`}
       />
       <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-night/70 via-night/25 to-night/10" />
