@@ -9,9 +9,9 @@ import { NotFoundPage } from './NotFound'
 // PLACEHOLDER policies, times and costs: confirm every figure and rule with the client before launch.
 
 const prose =
-  'text-[15px]/relaxed text-ink lg:text-base/relaxed [&_p+p]:mt-4 [&_ul]:mt-4 [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:pl-5 [&_ol]:mt-4 [&_ol]:list-decimal [&_ol]:space-y-2 [&_ol]:pl-5'
+  'text-ui/relaxed text-ink lg:text-base/relaxed [&_p+p]:mt-4 [&_ul]:mt-4 [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:pl-5 [&_ol]:mt-4 [&_ol]:list-decimal [&_ol]:space-y-2 [&_ol]:pl-5'
 const table =
-  'mt-5 w-full border-collapse text-left text-[15px] [&_td]:border-b [&_td]:border-seam [&_td]:py-3.5 [&_td]:pr-4 [&_th]:border-b [&_th]:border-ink [&_th]:pb-3 [&_th]:pr-4 [&_th]:font-medium'
+  'mt-5 w-full border-collapse text-left text-ui [&_td]:border-b [&_td]:border-seam [&_td]:py-3.5 [&_td]:pr-4 [&_th]:border-b [&_th]:border-ink [&_th]:pb-3 [&_th]:pr-4 [&_th]:font-medium'
 
 /** One titled block of a policy page, separated by a fine rule. */
 function Block({ title, children }: { title: string; children: ReactNode }) {
@@ -217,9 +217,9 @@ export function HelpPage() {
               </li>
             </ol>
           </nav>
-          <p className="mt-10 text-[11px] font-semibold tracking-[0.12em] uppercase lg:mt-14">Help</p>
+          <p className="mt-10 text-tag font-semibold tracking-[0.12em] uppercase lg:mt-14">Help</p>
           <h1 className="mt-3 font-display text-4xl/[1.05] tracking-[-0.02em] sm:text-5xl/[1.05] lg:text-6xl/[1]">{topic.title}</h1>
-          <p className="mt-4 max-w-xl text-[15px]/relaxed text-paper/75 lg:text-base/relaxed">{topic.summary}</p>
+          <p className="mt-4 max-w-xl text-ui/relaxed text-paper/75 lg:text-base/relaxed">{topic.summary}</p>
         </div>
       </header>
 
@@ -231,7 +231,7 @@ export function HelpPage() {
                 <NavLink
                   to={`/help/${t.slug}`}
                   className={({ isActive }) =>
-                    `block whitespace-nowrap rounded-full border px-4 py-2 text-sm lg:rounded-none lg:border-0 lg:border-l-2 lg:px-4 lg:text-[15px] ${focus} ${
+                    `block whitespace-nowrap rounded-full border px-4 py-2 text-sm lg:rounded-none lg:border-0 lg:border-l-2 lg:px-4 lg:text-ui ${focus} ${
                       isActive ? 'border-ink bg-ink text-paper lg:bg-transparent lg:font-medium lg:text-ink' : 'border-seam text-muted hover:text-ink lg:border-transparent'
                     }`
                   }
@@ -241,7 +241,7 @@ export function HelpPage() {
               </li>
             ))}
             <li>
-              <Link to="/contact" className={`block whitespace-nowrap rounded-full border border-seam px-4 py-2 text-sm text-muted hover:text-ink lg:rounded-none lg:border-0 lg:border-l-2 lg:border-transparent lg:text-[15px] ${focus}`}>
+              <Link to="/contact" className={`block whitespace-nowrap rounded-full border border-seam px-4 py-2 text-sm text-muted hover:text-ink lg:rounded-none lg:border-0 lg:border-l-2 lg:border-transparent lg:text-ui ${focus}`}>
                 Contact us
               </Link>
             </li>

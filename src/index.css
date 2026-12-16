@@ -2,6 +2,13 @@
 
 /* Design tokens — use as Tailwind utilities, e.g. bg-paper, bg-photo, text-ink, font-display */
 @theme {
+  /* dropdown (Select) opening */
+  --animate-select-in: select-in 150ms ease-out;
+  @keyframes select-in {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
   /* Greys */
   --color-paper: #ffffff;
   --color-photo: #c9c7c2;
@@ -25,6 +32,13 @@
   --color-cloth-emerald: #1e5c45;
   --color-cloth-coral: #e3735d;
   --color-cloth-navy: #1f2a44;
+  /* Extra text sizes (all shrink a little on phones, see base layer) */
+  --text-ui: 0.9375rem; /* 15px: nav, product names, body links */
+  --text-note: 0.8125rem; /* 13px: small notes */
+  --text-tag: 0.6875rem; /* 11px: eyebrows */
+  --text-micro: 0.625rem; /* 10px: bag count */
+  --text-field: 0.9375rem; /* form inputs; 16px on phones so iOS doesn't zoom in */
+
   --font-sans: 'Satoshi', system-ui, sans-serif;
   --font-display: 'Satoshi', system-ui, sans-serif;
 }
@@ -34,6 +48,23 @@
     @apply bg-paper font-sans text-base/relaxed text-ink antialiased;
     font-synthesis: none;
     scroll-behavior: smooth;
+  }
+  /* Phones: every text size steps down a little (the user asked for smaller text on mobile).
+     Overrides the size tokens, so classes like text-sm and text-4xl shrink without changes in JSX. */
+  @media (width < 40rem) {
+    :root {
+      --text-xs: 0.6875rem;
+      --text-sm: 0.8125rem;
+      --text-base: 0.9375rem;
+      --text-lg: 1.0625rem;
+      --text-xl: 1.125rem;
+      --text-2xl: 1.3125rem;
+      --text-3xl: 1.625rem;
+      --text-4xl: 1.9375rem;
+      --text-ui: 0.875rem;
+      --text-note: 0.75rem;
+      --text-field: 1rem;
+    }
   }
   @media (prefers-reduced-motion: reduce) {
     html {

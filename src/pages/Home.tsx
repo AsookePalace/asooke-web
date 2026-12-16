@@ -80,7 +80,7 @@ function Categories() {
             </li>
           ))}
         </ul>
-        <Link to="/shop" className={`mt-6 block text-center text-[15px] font-medium underline underline-offset-4 sm:hidden ${focus}`}>
+        <Link to="/shop" className={`mt-6 block text-center text-ui font-medium underline underline-offset-4 sm:hidden ${focus}`}>
           See all categories
         </Link>
       </div>
@@ -123,6 +123,7 @@ export function HomePage() {
         subline="Every piece is made on a narrow loom, then sewn into full lengths"
         brief="Weaver at a narrow-strip loom, hands and shuttle in frame"
         photo="banner-weavers"
+        textAt="bottom-left"
         className="h-[clamp(26rem,40vw,44rem)]"
       />
     </>

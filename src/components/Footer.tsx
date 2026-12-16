@@ -48,7 +48,7 @@ export function Footer() {
             <Link to="/" className={`inline-block ${focusOnDark}`}>
               <img src={logo} alt="Asòòkè Palace home" className="h-12 w-auto" />
             </Link>
-            <p className="mt-5 text-[15px]/relaxed">
+            <p className="mt-5 text-ui/relaxed">
               Hand-woven aṣọ-òkè for weddings, naming ceremonies and every big day in between. Delivered across Nigeria and abroad.
             </p>
             <a
@@ -68,7 +68,7 @@ export function Footer() {
             {columns.map((col) => (
               <div key={col.title}>
                 <h2 className="text-sm font-bold text-paper">{col.title}</h2>
-                <ul className="mt-4 space-y-2.5 text-[15px]">
+                <ul className="mt-4 space-y-2.5 text-ui">
                   {col.links.map((l) => (
                     <li key={l.label}>
                       {l.external ? (

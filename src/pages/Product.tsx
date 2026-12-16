@@ -160,14 +160,14 @@ function ProductView({ productId }: { productId: string }) {
             {about.map((d) => (
               <div key={d.title}>
                 <dt className="text-sm font-bold">{d.title}</dt>
-                <dd className="mt-1.5 text-[15px]/relaxed text-ink">{d.body}</dd>
+                <dd className="mt-1.5 text-ui/relaxed text-ink">{d.body}</dd>
               </div>
             ))}
           </dl>
         </div>
       </section>
 
-      <ProductSection id="related" title="You may also like" products={related} links={[{ label: `More ${category.name.toLowerCase()}`, to: `/shop/${category.slug}` }]} />
+      <ProductSection id="related" title="You may also like" small products={related} links={[{ label: `More ${category.name.toLowerCase()}`, to: `/shop/${category.slug}` }]} />
     </>
   )
 }

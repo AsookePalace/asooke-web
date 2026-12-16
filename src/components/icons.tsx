@@ -43,3 +43,9 @@ export const ChatIcon = ({ className = 'size-5' }: IconProps) => (
     <path d="M9.2 8.8c.2-.5.6-.6.9-.5l.6.1.8 1.8-.6.8a5 5 0 0 0 2.1 2.1l.8-.6 1.8.8v.6c.1.3 0 .7-.5.9-1 .5-2.6.2-4-1.2s-1.7-3-1.2-4Z" />
   </svg>
 )
+
+export const CheckIcon = ({ className = 'size-4' }: IconProps) => (
+  <svg {...base} className={className}>
+    <path d="m5 12.5 4.5 4.5L19 7.5" />
+  </svg>
+)

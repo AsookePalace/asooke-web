@@ -90,7 +90,7 @@ function FaqItem({ faq }: { faq: Faq }) {
           aria-expanded={open}
           aria-controls={id}
           onClick={() => setOpen((o) => !o)}
-          className={`flex w-full cursor-pointer items-center justify-between gap-4 py-4 text-left text-[15px] transition-colors hover:text-ink ${focus}`}
+          className={`flex w-full cursor-pointer items-center justify-between gap-4 py-4 text-left text-ui transition-colors hover:text-ink ${focus}`}
         >
           {faq.q}
           <span
@@ -108,7 +108,7 @@ function FaqItem({ faq }: { faq: Faq }) {
       >
         <div className="overflow-hidden">
           <div
-            className={`max-w-2xl pb-5 text-[15px]/relaxed text-ink transition-[opacity,translate] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${open ? 'translate-y-0 opacity-100 delay-75' : '-translate-y-1 opacity-0'}`}
+            className={`max-w-2xl pb-5 text-ui/relaxed text-ink transition-[opacity,translate] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${open ? 'translate-y-0 opacity-100 delay-75' : '-translate-y-1 opacity-0'}`}
           >
             {faq.a}
           </div>
@@ -133,7 +133,7 @@ export function FaqPage() {
       <section className={`${container} py-14 lg:py-20`}>
         <div className="grid gap-10 lg:grid-cols-12 lg:gap-10">
           <nav aria-label="Question topics" className="hidden lg:sticky lg:top-36 lg:col-span-3 lg:block lg:self-start">
-            <ul className="space-y-2.5 text-[15px]">
+            <ul className="space-y-2.5 text-ui">
               {groups.map((g) => (
                 <li key={g.id}>
                   <a href={`#${g.id}`} className={`text-muted transition-colors hover:text-ink ${focus}`}>

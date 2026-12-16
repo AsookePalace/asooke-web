@@ -4,6 +4,7 @@ import logo from '../assets/asooke-palace-logo.png'
 import { audiences, type AudienceSlug, type Currency } from '../data/catalog'
 import { useShop } from '../state/shop'
 import { container, focus, gutter } from './layout'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './Select'
 import { whatsappLink } from '../data/site'
 import { BagIcon, ChatIcon, SearchIcon } from './icons'
 
@@ -27,18 +28,16 @@ function CurrencySelect({
   className?: string
 }) {
   return (
-    <label className={`flex items-center ${className}`}>
-      <span className="sr-only">Currency</span>
-      <select
-        value={currency}
-        onChange={(e) => onChange(e.target.value as Currency)}
-        className={`cursor-pointer bg-transparent font-medium ${focus}`}
-      >
-        <option value="NGN">NGN</option>
-        <option value="GBP">GBP</option>
-        <option value="USD">USD</option>
-      </select>
-    </label>
+    <Select value={currency} onValueChange={(v) => onChange(v as Currency)}>
+      <SelectTrigger aria-label="Currency" className={className}>
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent align="end">
+        <SelectItem value="NGN">NGN</SelectItem>
+        <SelectItem value="GBP">GBP</SelectItem>
+        <SelectItem value="USD">USD</SelectItem>
+      </SelectContent>
+    </Select>
   )
 }
 
@@ -112,7 +111,7 @@ export function Header() {
             {bagCount > 0 && (
               <span
                 aria-hidden="true"
-                className="absolute top-0.5 right-0.5 grid size-4 place-items-center rounded-full bg-gold text-[10px] font-semibold text-paper"
+                className="absolute top-0.5 right-0.5 grid size-4 place-items-center rounded-full bg-gold text-micro font-semibold text-paper"
               >
                 {bagCount > 99 ? '99+' : bagCount}
               </span>
@@ -120,12 +119,18 @@ export function Header() {
           </Link>
           <button
             type="button"
-            className={`ml-2 cursor-pointer text-[15px] font-medium lg:hidden ${focus}`}
+            className={`relative ml-1 grid size-10 cursor-pointer place-items-center lg:hidden ${focus}`}
             aria-expanded={menuOpen}
             aria-controls="mobile-menu"
+            aria-label={menuOpen ? 'Close menu' : 'Open menu'}
             onClick={() => setMenuOpen((o) => !o)}
           >
-            {menuOpen ? 'Close' : 'Menu'}
+            {/* two long lines and a short one; they fold into a cross when open */}
+            <span aria-hidden="true" className={`relative block h-3.5 w-6 transition-transform duration-300 motion-reduce:transition-none ${menuOpen ? 'scale-[0.7]' : ''}`}>
+              <span className={`absolute top-0 right-0 h-0.5 w-6 bg-ink transition-transform duration-300 motion-reduce:transition-none ${menuOpen ? 'translate-y-1.5 rotate-45' : ''}`} />
+              <span className={`absolute top-1.5 right-0 h-0.5 w-6 bg-ink transition-opacity duration-200 motion-reduce:transition-none ${menuOpen ? 'opacity-0' : ''}`} />
+              <span className={`absolute top-3 right-0 h-0.5 bg-ink transition-[width,transform] duration-300 motion-reduce:transition-none ${menuOpen ? 'w-6 -translate-y-1.5 -rotate-45' : 'w-3.5'}`} />
+            </span>
           </button>
         </div>
       </div>
@@ -154,33 +159,40 @@ export function Header() {
               type="search"
               autoFocus
               placeholder="Search gele, sanyan, aso ebi…"
-              className="w-full bg-transparent py-1 text-[15px] placeholder:text-muted focus:outline-none"
+              className="w-full bg-transparent py-1 text-field placeholder:text-muted focus:outline-none"
             />
           </div>
         </form>
       )}
 
-      {menuOpen && (
-        <nav
-          id="mobile-menu"
-          aria-label="Main"
-          className={`max-h-[80svh] overflow-y-auto border-t border-seam pt-4 pb-6 lg:hidden ${gutter}`}
-        >
-          <ul className="flex flex-col gap-1 font-display text-2xl font-medium tracking-[-0.01em]">
-            {[{ to: '/shop', label: 'Shop' }, ...navAudiences.map((a) => ({ to: `/shop/${a}`, label: audiences[a].name })), ...utilityLinks].map((l) => (
-              <li key={l.label}>
-                <Link to={l.to} onClick={() => setMenuOpen(false)} className={`block py-1 ${focus}`}>
-                  {l.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-          <div className="mt-5 flex items-center gap-3 text-[15px]">
-            Currency
-            <CurrencySelect currency={currency} onChange={onCurrencyChange} className="border border-seam px-2 py-1" />
-          </div>
-        </nav>
-      )}
+      {/* Mobile menu: always mounted so it can slide open and closed (height via grid rows, plus a fade);
+          inert when closed so its links can't be tabbed to. */}
+      <div
+        className={`grid transition-[grid-template-rows] duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none lg:hidden ${menuOpen ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}
+        inert={!menuOpen}
+      >
+        <div className="min-h-0 overflow-hidden">
+          <nav
+            id="mobile-menu"
+            aria-label="Main"
+            className={`max-h-[80svh] overflow-y-auto border-t border-seam pt-4 pb-6 transition-[opacity,translate] duration-300 motion-reduce:transition-none ${gutter} ${menuOpen ? 'translate-y-0 opacity-100 delay-75' : '-translate-y-2 opacity-0'}`}
+          >
+            <ul className="flex flex-col gap-0.5 text-lg font-medium">
+              {[{ to: '/shop', label: 'Shop' }, ...navAudiences.map((a) => ({ to: `/shop/${a}`, label: audiences[a].name })), ...utilityLinks].map((l) => (
+                <li key={l.label}>
+                  <Link to={l.to} onClick={() => setMenuOpen(false)} className={`block py-1 ${focus}`}>
+                    {l.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <div className="mt-5 flex items-center gap-3 text-ui">
+              Currency
+              <CurrencySelect currency={currency} onChange={onCurrencyChange} className="border border-seam px-2 py-1" />
+            </div>
+          </nav>
+        </div>
+      </div>
     </header>
   )
 }

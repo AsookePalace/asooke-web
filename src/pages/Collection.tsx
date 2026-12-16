@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { container, focus, primaryButton, textLink } from '../components/layout'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/Select'
 import { PageBanner, ProductList } from '../components/ui'
 import {
   audiences,
@@ -68,7 +69,7 @@ function FilterGroup({ title, children }: { title: string; children: ReactNode }
 function CheckRow({ label, count, checked, onChange }: { label: ReactNode; count: number; checked: boolean; onChange: () => void }) {
   const disabled = count === 0 && !checked
   return (
-    <label className={`flex cursor-pointer items-center gap-3 py-1.5 text-[15px] ${disabled ? 'cursor-default text-muted/60' : ''}`}>
+    <label className={`flex cursor-pointer items-center gap-3 py-1.5 text-ui ${disabled ? 'cursor-default text-muted/60' : ''}`}>
       <input
         type="checkbox"
         checked={checked}
@@ -201,16 +202,21 @@ export function CollectionPage() {
   ]
 
   const sortControl = (
-    <label className="flex items-center gap-2 text-sm">
-      <span className="text-muted">Sort by</span>
-      <select value={sortKey} onChange={(e) => go(filters, e.target.value)} className={`cursor-pointer bg-transparent font-medium ${focus}`}>
-        {Object.entries(sorts).map(([key, s]) => (
-          <option key={key} value={key}>
-            {s.label}
-          </option>
-        ))}
-      </select>
-    </label>
+    <div className="flex items-center gap-2 text-sm">
+      <span id="sort-label" className="text-muted">Sort by</span>
+      <Select value={sortKey} onValueChange={(v) => go(filters, v)}>
+        <SelectTrigger aria-labelledby="sort-label">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent align="end">
+          {Object.entries(sorts).map(([key, s]) => (
+            <SelectItem key={key} value={key}>
+              {s.label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    </div>
   )
 
   return (

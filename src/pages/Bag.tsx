@@ -51,7 +51,7 @@ export function BagPage() {
                 <div className="flex flex-col gap-3">
                   <div className="flex flex-col gap-1 sm:flex-row sm:justify-between sm:gap-6">
                     <div>
-                      <h2 className="text-[15px] font-medium">
+                      <h2 className="text-ui font-medium">
                         <Link to={`/product/${l.product.id}`} className={`hover:underline ${focus}`}>
                           {l.product.name}
                         </Link>
@@ -64,7 +64,7 @@ export function BagPage() {
                         {formatPrice(l.product.price, currency)} {l.product.priceNote ?? 'each'}
                       </p>
                     </div>
-                    <p className="text-[15px] tabular-nums sm:text-right">{formatPrice(l.product.price * l.quantity, currency)}</p>
+                    <p className="text-ui tabular-nums sm:text-right">{formatPrice(l.product.price * l.quantity, currency)}</p>
                   </div>
                   <div className="mt-auto flex flex-wrap items-center gap-x-6 gap-y-3">
                     <QuantityStepper
@@ -87,7 +87,7 @@ export function BagPage() {
           <h2 id="summary-title" className="font-display font-normal tracking-[-0.02em] text-2xl">
             Order summary
           </h2>
-          <dl className="mt-6 space-y-3 text-[15px]">
+          <dl className="mt-6 space-y-3 text-ui">
             <div className="flex justify-between gap-4">
               <dt>Subtotal</dt>
               <dd className="tabular-nums">{formatPrice(subtotal, currency)}</dd>

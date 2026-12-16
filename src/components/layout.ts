@@ -11,10 +11,12 @@ export const focusOnDark = 'focus-visible:outline-2 focus-visible:outline-offset
 export const section = `${container} scroll-mt-24 py-16 lg:py-20`
 export const sectionInner = 'mx-auto max-w-6xl'
 export const sectionTitle = 'font-display font-normal tracking-[-0.02em] text-3xl/tight lg:text-4xl/tight'
+/** Smaller section title for secondary sections (e.g. "You may also like" on product pages). */
+export const sectionTitleSmall = 'font-display font-normal tracking-[-0.02em] text-2xl/tight lg:text-[1.75rem]/tight'
 export const afterTitle = 'mt-6 lg:mt-7'
 
 // Buttons (square, sentence case, as in the hero)
-const buttonBase = `inline-flex cursor-pointer items-center justify-center px-7 py-3.5 text-[15px] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50`
+const buttonBase = `inline-flex cursor-pointer items-center justify-center px-7 py-3.5 text-ui font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50`
 export const primaryButton = `${buttonBase} bg-ink text-paper hover:bg-ink/85 ${focus}`
 export const secondaryButton = `${buttonBase} border border-ink text-ink hover:bg-ink hover:text-paper ${focus}`
 export const lightButton = `${buttonBase} bg-paper text-ink hover:bg-shelf ${focusOnDark}`
@@ -24,4 +26,4 @@ export const textLink = `font-medium underline underline-offset-4 hover:text-mut
 export const fieldLabel = 'block text-sm font-medium'
 export const fieldHint = 'mt-1 text-sm text-muted'
 export const fieldInput =
-  'mt-1.5 block w-full border border-seam bg-paper px-4 py-3 text-[15px] placeholder:text-muted focus:border-ink focus:outline-none'
+  'mt-1.5 block w-full border border-seam bg-paper px-4 py-3 text-field placeholder:text-muted focus:border-ink focus:outline-none'

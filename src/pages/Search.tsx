@@ -28,7 +28,7 @@ export function SearchPage() {
         ) : (
           q && (
             <div>
-              <p className="text-[15px] text-muted">Try a simpler word like gele, sanyan or fila, or browse by category.</p>
+              <p className="text-ui text-muted">Try a simpler word like gele, sanyan or fila, or browse by category.</p>
               <Link to="/shop" className={`mt-6 ${primaryButton}`}>
                 Browse the shop
               </Link>

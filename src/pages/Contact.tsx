@@ -4,7 +4,7 @@ import { PageBanner, PhotoStrip } from '../components/ui'
 import { directionsLink, formatPhone, mapEmbedUrl, site, whatsappLink } from '../data/site'
 
 // Soft filled fields, no borders
-const field = 'block w-full bg-shelf px-4 py-3 text-[15px] placeholder:text-muted focus:bg-seam/60 focus:outline-none focus-visible:outline-2 focus-visible:outline-ink'
+const field = 'block w-full bg-shelf px-4 py-3 text-field placeholder:text-muted focus:bg-seam/60 focus:outline-none focus-visible:outline-2 focus-visible:outline-ink'
 
 /** Contact form. Client-side only for now; the Express backend will receive this (POST /api/messages). */
 function ContactForm() {
@@ -12,7 +12,7 @@ function ContactForm() {
 
   if (sentTo) {
     return (
-      <div role="status" className="bg-shelf px-5 py-6 text-[15px]/relaxed">
+      <div role="status" className="bg-shelf px-5 py-6 text-ui/relaxed">
         <p>Thank you, {sentTo}. Your message is with us and we’ll reply within one working day.</p>
         <button type="button" onClick={() => setSentTo(null)} className={`mt-4 cursor-pointer ${textLink}`}>
           Send another message
@@ -79,11 +79,11 @@ export function ContactPage() {
           <h2 className="text-sm font-medium lg:col-span-3">Write to us</h2>
 
           <div className="lg:col-span-5 lg:col-start-5">
-            <p className="text-[15px]/relaxed text-ink">
+            <p className="text-ui/relaxed text-ink">
               Ask us anything: a piece you’ve seen, a colour you have in mind, or aso ebi for your whole party. Tell us your event date
               and we’ll help you plan it.
             </p>
-            <p className="mt-4 text-[15px]/relaxed text-ink">We’ll get back to you within a day.</p>
+            <p className="mt-4 text-ui/relaxed text-ink">We’ll get back to you within a day.</p>
             <div className="mt-8">
               <ContactForm />
             </div>
@@ -111,7 +111,7 @@ export function ContactPage() {
             <h2 id="visit-title" className="text-sm font-medium">
               Visit us
             </h2>
-            <p className="mt-4 text-[15px]/relaxed">{site.showroomAddress || 'Showroom visits by appointment. We’ll share the exact address when you book.'}</p>
+            <p className="mt-4 text-ui/relaxed">{site.showroomAddress || 'Showroom visits by appointment. We’ll share the exact address when you book.'}</p>
             <p className="mt-2 text-sm text-muted">{site.hours}</p>
             <a
               href={site.showroomAddress ? directionsLink(site.showroomAddress) : whatsappLink('Hello, I’d like to book a showroom visit.')}

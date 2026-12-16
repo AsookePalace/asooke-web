@@ -13,7 +13,7 @@ export function CreditsPage() {
         intro="Photos on this preview are openly licensed and used with thanks. They stand in until our own photography is ready."
       />
       <div className={`${container} pb-20 lg:pb-28`}>
-        <ul className="max-w-3xl divide-y divide-seam border-y border-seam text-[15px]">
+        <ul className="max-w-3xl divide-y divide-seam border-y border-seam text-ui">
           {entries.map(([key, c]) => (
             <li key={key} className="flex flex-col gap-1 py-3 sm:flex-row sm:justify-between sm:gap-6">
               <span>
