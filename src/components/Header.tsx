@@ -18,6 +18,9 @@ const utilityLinks = [
 
 const iconButton = `grid size-10 cursor-pointer place-items-center rounded-full transition-colors hover:bg-shelf ${focus}`
 
+/** The NGN / GBP / USD switch is hidden for now (prices show in the default currency). */
+const showCurrency = false
+
 function CurrencySelect({
   currency,
   onChange,
@@ -51,7 +54,7 @@ export function Header() {
   return (
     <header className="sticky top-0 z-30 bg-paper shadow-[0_1px_0_rgb(0_0_0/0.05),0_8px_20px_-12px_rgb(0_0_0/0.25)]">
       {/* Main row: links left, logo centred, actions right (three columns so the logo stays truly centred) */}
-      <div className={`${container} grid grid-cols-[1fr_auto_1fr] items-center gap-4 py-4 lg:py-5`}>
+      <div className={`${container} grid grid-cols-[1fr_auto_1fr] items-center gap-4 py-3 lg:py-3.5`}>
         <div className="flex items-center gap-1">
             <button
               type="button"
@@ -107,15 +110,15 @@ export function Header() {
             target="_blank"
             rel="noreferrer"
             aria-label="Chat with us on WhatsApp (opens WhatsApp)"
-            className={`grid size-10 place-items-center transition-colors hover:bg-shelf md:mr-3 md:flex md:h-auto md:w-auto md:items-center md:gap-2 md:bg-ink md:px-5 md:py-2.5 md:text-paper md:hover:bg-ink/85 ${focus}`}
+            className={`grid size-10 place-items-center transition-colors hover:bg-shelf md:mr-3 md:flex md:h-auto md:w-auto md:items-center md:gap-2 md:bg-ink md:px-6 md:py-3.5 md:text-paper md:hover:bg-ink/85 ${focus}`}
           >
             <ChatIcon className="size-5 md:size-4" />
             <span aria-hidden="true" className="hidden text-sm font-medium md:inline">
               Chat on WhatsApp
             </span>
           </a>
-          {/* currency (desktop; on mobile it's in the menu) */}
-          <CurrencySelect currency={currency} onChange={onCurrencyChange} className="mr-2 hidden text-sm lg:inline-flex" />
+          {/* currency (desktop; on mobile it's in the menu). Hidden for now at the user's request: set showCurrency to bring it back */}
+          {showCurrency && <CurrencySelect currency={currency} onChange={onCurrencyChange} className="mr-2 hidden text-sm lg:inline-flex" />}
           <span className="hidden lg:block">
             <button
               type="button"
@@ -192,10 +195,12 @@ export function Header() {
                 </li>
               ))}
             </ul>
-            <div className="mt-5 flex items-center gap-3 text-ui">
-              Currency
-              <CurrencySelect currency={currency} onChange={onCurrencyChange} className="border border-seam px-2 py-1" />
-            </div>
+            {showCurrency && (
+              <div className="mt-5 flex items-center gap-3 text-ui">
+                Currency
+                <CurrencySelect currency={currency} onChange={onCurrencyChange} className="border border-seam px-2 py-1" />
+              </div>
+            )}
           </nav>
         </div>
       </div>
