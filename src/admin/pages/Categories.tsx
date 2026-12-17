@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { Dialog } from 'radix-ui'
-import { ArrowDown, ArrowUp, ExternalLink, ImageOff, Pencil, Plus, Trash2, X } from 'lucide-react'
+import { ExternalLink, ImageOff, Pencil, Plus, Trash2, X } from 'lucide-react'
 import { toast } from 'sonner'
 import { adminApi } from '../client'
 import { useConfirm } from '../confirm'
@@ -20,30 +20,18 @@ const slugOf = (name: string) =>
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '')
 
-/** /admin/categories: add, rename, reorder, hide or remove the shop's categories. */
+/** /admin/categories: add, rename, hide or remove the shop's categories. */
 export function CategoriesPage() {
   const { canWrite } = useMe()
-  const { data, error, reload, setData } = useResource('/categories', () => adminApi<AdminCategory[]>('/categories'))
-  const { run, busy } = useAction()
+  const { data, error, reload } = useResource('/categories', () => adminApi<AdminCategory[]>('/categories'))
   // null: closed; 'new': adding; otherwise the category being edited
   const [editing, setEditing] = useState<AdminCategory | 'new' | null>(null)
-
-  const move = async (from: number, to: number) => {
-    if (!data) return
-    const next = [...data]
-    const [item] = next.splice(from, 1)
-    next.splice(to, 0, item)
-    setData(next)
-    const result = await run(() => adminApi<AdminCategory[]>('/categories/order', { method: 'PUT', body: { ids: next.map((c) => c._id) } }), 'Order saved.')
-    if (result.ok) setData(result.data)
-    else reload()
-  }
 
   return (
     <>
       <PageTitle
         title="Categories"
-        description="The groups the shop is sorted into. Each one gets its own page, a tile under “Shop by category” on the homepage and a filter in the shop, in the order shown here."
+        description="The groups the shop is sorted into. Each one gets its own page, a tile under “Shop by category” on the homepage and a filter in the shop."
         actions={
           canWrite && (
             <Button onClick={() => setEditing('new')}>
@@ -61,7 +49,7 @@ export function CategoriesPage() {
         <Empty title="No categories yet">Add one to start sorting your products.</Empty>
       ) : (
         <ul className="divide-y divide-seam rounded-lg border border-seam bg-paper">
-          {data.map((c, i) => (
+          {data.map((c) => (
             <li key={c._id} className="flex items-center gap-3 p-3 sm:gap-4 sm:p-4">
               <div className="aspect-[4/5] w-10 shrink-0 overflow-hidden rounded bg-stone sm:w-14">
                 {c.image ? (
@@ -84,12 +72,6 @@ export function CategoriesPage() {
               </div>
               {canWrite && (
                 <div className="flex shrink-0 gap-1.5">
-                    <IconButton label={`Move ${c.name} up`} onClick={() => void move(i, i - 1)} disabled={i === 0 || busy}>
-                      <ArrowUp className="size-4" aria-hidden="true" />
-                    </IconButton>
-                    <IconButton label={`Move ${c.name} down`} onClick={() => void move(i, i + 1)} disabled={i === data.length - 1 || busy}>
-                      <ArrowDown className="size-4" aria-hidden="true" />
-                    </IconButton>
                   <IconButton label={`Edit ${c.name}`} onClick={() => setEditing(c)}>
                     <Pencil className="size-4" aria-hidden="true" />
                   </IconButton>

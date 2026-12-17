@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { Tabs } from 'radix-ui'
-import { ArrowDown, ArrowUp, ExternalLink, Plus, Trash2 } from 'lucide-react'
+import { ExternalLink, Plus, Trash2 } from 'lucide-react'
 import type { FaqGroup, HelpContent, PolicyPage } from '../../data/help'
 import { adminApi } from '../client'
 import { useConfirm } from '../confirm'
@@ -50,7 +50,7 @@ function Editor({ saved, onSaved }: { saved: Saved; onSaved: (s: Saved) => void 
     <>
       <PageTitle
         title="Help pages"
-        description="The words on the FAQ, Shipping and Returns pages. Edit, add, move or remove anything, then save."
+        description="The words on the FAQ, Shipping and Returns pages. Edit, add or remove anything, then save."
         actions={
           canWrite && (
             <Button onClick={() => void save()} busy={busy} disabled={!changed}>
@@ -130,7 +130,6 @@ function FaqEditor({ groups, onChange }: { groups: FaqGroup[]; onChange: (g: Faq
             <Field label="Group heading" className="flex-1">
               <input value={g.title} onChange={(e) => setGroup(gi, { ...g, title: e.target.value })} placeholder="e.g. Delivery" className={`${inputClass} font-medium`} />
             </Field>
-            <MoveButtons index={gi} count={groups.length} onMove={(to) => onChange(move(groups, gi, to))} label="group" />
             <IconButton label="Remove group" onClick={() => void removeGroup(gi)} danger>
               <Trash2 className="size-4" />
             </IconButton>
@@ -150,7 +149,6 @@ function FaqEditor({ groups, onChange }: { groups: FaqGroup[]; onChange: (g: Faq
                     </Field>
                   </div>
                   <div className="mt-7 flex flex-col gap-1">
-                    <MoveButtons index={qi} count={g.items.length} onMove={(to) => setGroup(gi, { ...g, items: move(g.items, qi, to) })} label="question" vertical />
                     <IconButton label="Remove question" onClick={() => setGroup(gi, { ...g, items: g.items.filter((_, n) => n !== qi) })} danger>
                       <Trash2 className="size-4" />
                     </IconButton>
@@ -188,7 +186,6 @@ function PolicyEditor({ page, onChange }: { page: PolicyPage; onChange: (p: Poli
             <Field label="Heading" className="flex-1">
               <input value={s.title} onChange={(e) => setSection(i, { ...s, title: e.target.value })} className={`${inputClass} font-medium`} />
             </Field>
-            <MoveButtons index={i} count={page.sections.length} onMove={(to) => onChange({ ...page, sections: move(page.sections, i, to) })} label="section" />
             <IconButton label="Remove section" onClick={() => onChange({ ...page, sections: page.sections.filter((_, n) => n !== i) })} danger>
               <Trash2 className="size-4" />
             </IconButton>
@@ -238,26 +235,4 @@ function Tip({ term, children }: { term: string; children: ReactNode }) {
       <dd>{children}</dd>
     </div>
   )
-}
-
-
-function MoveButtons({ index, count, onMove, label, vertical }: { index: number; count: number; onMove: (to: number) => void; label: string; vertical?: boolean }) {
-  return (
-    <div className={`flex gap-1 ${vertical ? 'flex-col' : ''}`}>
-      <IconButton label={`Move ${label} up`} onClick={() => onMove(index - 1)} disabled={index === 0}>
-        <ArrowUp className="size-4" />
-      </IconButton>
-      <IconButton label={`Move ${label} down`} onClick={() => onMove(index + 1)} disabled={index === count - 1}>
-        <ArrowDown className="size-4" />
-      </IconButton>
-    </div>
-  )
-}
-
-function move<T>(list: T[], from: number, to: number) {
-  if (to < 0 || to >= list.length) return list
-  const next = [...list]
-  const [item] = next.splice(from, 1)
-  next.splice(to, 0, item!)
-  return next
 }
