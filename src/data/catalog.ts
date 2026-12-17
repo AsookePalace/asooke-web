@@ -1,7 +1,6 @@
-// The catalogue's fixed lists (types, colours) and the built-in starting range and categories. When the website is
-// connected to the API (VITE_API_URL), categories and products come from there and are managed in the admin; types
-// and colours here must match the API's (asooke-api/src/config/catalog.ts). The starting range is only used when
-// there's no API.
+// The catalogue's fixed lists (types, colours) and the starting categories. Products and categories come from the
+// API (VITE_API_URL) and are managed in the admin; there are no built-in products. Types and colours here must match
+// the API's (asooke-api/src/config/catalog.ts). The starting categories are only used when there's no API.
 
 export type Currency = 'NGN' | 'GBP' | 'USD'
 
@@ -95,36 +94,6 @@ export type Product = {
   brief: string
 }
 
-/** The range the website launched with, used when it isn't connected to the API. */
-export const starterProducts: Product[] = (
-  [
-  // Gele
-  { id: 'alaari-gele', name: 'Alaari gele', category: 'gele', kind: 'gele', price: 65000, colours: ['Wine', 'Gold', 'Coral'], isNew: true, size: '2.5 yards', description: 'Alaari is woven with a rich red-family silk that catches the light. Stiff enough to tie high and hold its shape through a long party.', brief: 'Alaari gele on a plain backdrop' },
-  { id: 'gold-gele', name: 'Gold-thread gele', category: 'gele', kind: 'gele', price: 48000, colours: ['Gold', 'Navy'], size: '2.5 yards', description: 'A metallic thread runs through the whole piece, so the gele shines from every angle.', brief: 'Gold gele, close-up of the thread' },
-  { id: 'etu-gele', name: 'Etu gele', category: 'gele', kind: 'gele', price: 55000, colours: ['Navy', 'Wine'], size: '2.5 yards', description: 'Etu is the deep indigo cloth with fine light stripes. Quiet, rich and right for formal occasions.', brief: 'Etu gele tied, side profile' },
-  // Ipele
-  { id: 'sanyan-ipele', name: 'Sanyan ipele', category: 'ipele', kind: 'ipele', price: 72000, colours: ['Gold', 'Wine'], size: '2 yards', description: 'Sanyan is the natural beige cloth woven from wild silk, the most prized of the three classic weaves.', brief: 'Sanyan ipele, flat lay' },
-  { id: 'alaari-ipele', name: 'Alaari ipele', category: 'ipele', kind: 'ipele', price: 58000, colours: ['Wine', 'Coral'], isNew: true, size: '2 yards', description: 'A shoulder piece in alaari to pair with a matching gele or a plain buba.', brief: 'Alaari ipele over one shoulder' },
-  // Iro
-  { id: 'sanyan-set', name: 'Sanyan iro and ipele', category: 'iro', kind: 'set', price: 185000, colours: ['Gold', 'Wine'], isNew: true, size: 'Iro 3 yards, ipele 2 yards', description: 'A full wrapper and shoulder piece in sanyan, woven to match. Add a gele for the complete look.', brief: 'Sanyan set, full length' },
-  { id: 'etu-iro', name: 'Etu iro', category: 'iro', kind: 'set', price: 110000, colours: ['Navy'], size: '3 yards', description: 'A deep indigo wrapper with fine light stripes. Wear it with a pale buba for contrast.', brief: 'Etu iro worn, full length' },
-  // Agbada
-  { id: 'etu-agbada', name: 'Etu agbada cloth', category: 'agbada', kind: 'agbada-fila', price: 240000, colours: ['Navy', 'Wine'], size: '6 yards', description: 'Enough etu for a full agbada. Your tailor can cut the buba and sokoto from the same length.', brief: 'Etu agbada worn, full length' },
-  { id: 'sanyan-agbada', name: 'Sanyan agbada cloth', category: 'agbada', kind: 'agbada-fila', price: 295000, colours: ['Gold'], size: '6 yards', description: 'Wild-silk sanyan in agbada length, for the groom or the father of the bride.', brief: 'Sanyan agbada worn, full length' },
-  // Fila
-  { id: 'alaari-fila', name: 'Alaari fila', category: 'fila', kind: 'agbada-fila', price: 35000, colours: ['Wine', 'Navy'], size: 'Made to your head size', description: 'A soft cap in alaari, sewn to your head measurement so it sits right.', brief: 'Alaari fila, front view' },
-  { id: 'etu-fila', name: 'Etu fila', category: 'fila', kind: 'agbada-fila', price: 32000, colours: ['Navy'], size: 'Made to your head size', description: 'A cap in indigo etu to finish an agbada or a simple buba and sokoto.', brief: 'Etu fila, side view' },
-  // Aso ebi (priced per guest)
-  { id: 'ebi-gele-ipele', name: 'Gele and ipele set', category: 'aso-ebi', kind: 'set', price: 95000, priceNote: 'per guest', colours: ['Gold', 'Wine', 'Emerald'], isNew: true, size: 'Gele 2.5 yards, ipele 2 yards', description: 'The classic aso ebi pairing for women guests, woven in one batch so every set matches.', brief: 'Gele and ipele set, flat lay' },
-  { id: 'ebi-gele', name: 'Aso ebi gele', category: 'aso-ebi', kind: 'gele', price: 45000, priceNote: 'per guest', colours: ['Gold', 'Wine', 'Emerald', 'Coral'], size: '2.5 yards', description: 'Just the gele, for guests who will wear their own buba and iro.', brief: 'Gele tied, front view' },
-  { id: 'ebi-fila', name: 'Aso ebi fila', category: 'aso-ebi', kind: 'agbada-fila', price: 30000, priceNote: 'per guest', colours: ['Gold', 'Wine', 'Navy'], size: 'Made to each head size', description: 'Matching caps for men guests. Send us head sizes and we sew each one to fit.', brief: 'Fila, front view' },
-  { id: 'ebi-iro-ipele', name: 'Iro and ipele set', category: 'aso-ebi', kind: 'set', price: 150000, priceNote: 'per guest', colours: ['Gold', 'Emerald'], isNew: true, size: 'Iro 3 yards, ipele 2 yards', description: 'A full wrapper and shoulder piece for each guest, woven to match.', brief: 'Iro and ipele worn, full length' },
-  { id: 'ebi-agbada', name: 'Agbada cloth', category: 'aso-ebi', kind: 'agbada-fila', price: 210000, priceNote: 'per guest', colours: ['Navy', 'Wine'], size: '6 yards', description: 'Agbada lengths for men guests, woven in the same batch as the women’s cloth.', brief: 'Agbada worn, full length' },
-  { id: 'ebi-ipele', name: 'Aso ebi ipele', category: 'aso-ebi', kind: 'ipele', price: 40000, priceNote: 'per guest', colours: ['Gold', 'Wine', 'Coral'], size: '2 yards', description: 'A shoulder piece only, for a lighter aso ebi or a large guest list.', brief: 'Ipele over one shoulder, front view' },
-  { id: 'ebi-iro-buba', name: 'Iro and buba cloth', category: 'aso-ebi', kind: 'set', price: 120000, priceNote: 'per guest', colours: ['Emerald', 'Navy'], isNew: true, size: '5 yards', description: 'Enough cloth for a matching iro and buba for each guest.', brief: 'Iro and buba worn, full length' },
-  { id: 'ebi-couple', name: "Couple's gele and fila", category: 'aso-ebi', kind: 'set', price: 72000, priceNote: 'per pair', colours: ['Gold', 'Wine'], size: 'Gele 2.5 yards and one fila', description: 'A matching gele and fila for couples attending together.', brief: 'Couple in matching gele and fila' },
-  ] satisfies Omit<Product, 'audience'>[]
-).map((p) => ({ ...p, audience: p.id === 'ebi-couple' ? 'both' : p.kind === 'agbada-fila' ? 'men' : 'women' }))
 
 export type AudienceSlug = 'women' | 'men'
 

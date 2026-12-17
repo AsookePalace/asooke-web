@@ -257,6 +257,8 @@ export function ProductSection({
   links?: { label: string; to: string }[]
   small?: boolean
 }) {
+  // Nothing to show (e.g. before the client has added products in that category): leave the section out
+  if (products.length === 0) return null
   return (
     <section id={id} aria-labelledby={`${id}-title`} className={`${container} scroll-mt-24 ${sectionY}`}>
       <SectionHeader id={`${id}-title`} title={title} links={links} small={small} />

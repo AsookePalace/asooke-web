@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { starterCategories, starterProducts, type Category, type Colour, type Product } from '../data/catalog'
+import { starterCategories, type Category, type Colour, type Product } from '../data/catalog'
 import { defaultHelp, type HelpContent } from '../data/help'
 import { site as defaultSite } from '../data/site'
 import { api, apiConfigured } from '../lib/api'
@@ -33,7 +33,7 @@ export function StorefrontProvider({ children }: { children: ReactNode }) {
   const [store, setStore] = useState<Storefront>(() =>
     apiConfigured
       ? { status: 'loading', categories: [], products: [], site: defaultSite, help: defaultHelp }
-      : { status: 'ready', categories: starterCategories, products: starterProducts, site: defaultSite, help: defaultHelp },
+      : { status: 'ready', categories: starterCategories, products: [], site: defaultSite, help: defaultHelp },
   )
   const [attempt, setAttempt] = useState(0)
 

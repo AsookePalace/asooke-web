@@ -308,6 +308,17 @@ export function CollectionPage() {
               <ProductList products={shown} columns={3} />
             ) : storeLoading ? (
               <div aria-busy="true" className="min-h-[50svh]" />
+            ) : allProducts.length === 0 ? (
+              <div className="py-12">
+                <p className="text-lg">New pieces are on the way.</p>
+                <p className="mt-2 text-muted">
+                  Everything is woven to order, so{' '}
+                  <Link to="/contact" className={textLink}>
+                    ask us what we can make for you
+                  </Link>
+                  .
+                </p>
+              </div>
             ) : (
               <div className="py-12">
                 <p className="text-lg">No pieces match those filters.</p>
