@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import { container, fieldHint, fieldInput, fieldLabel, focus, pageBottom, primaryButton, textLink } from '../components/layout'
 import { PageHeader } from '../components/ui'
 import { formatPrice } from '../data/catalog'
+import { newRequestKey } from '../lib/requestKey'
 import { api, ApiError, apiConfigured, errorText } from '../lib/api'
 import { useShop } from '../state/shop'
 import { useStorefront } from '../state/storefront'
@@ -27,6 +28,8 @@ export function CheckoutPage() {
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
   const [placed, setPlaced] = useState<Placed | null>(null)
   const [eventDate, setEventDate] = useState('')
+  // One key per checkout: if "Place order" is pressed twice or the connection retries, the shop makes one order
+  const [clientKey] = useState(newRequestKey)
 
   if (placed) return <Confirmation placed={placed} />
   if (loading) return <div aria-busy="true" className="min-h-[70svh]" />
@@ -47,6 +50,7 @@ export function CheckoutPage() {
 
   const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
+    if (sending) return
     const f = new FormData(e.currentTarget)
     const value = (k: string) => String(f.get(k) ?? '').trim()
     const details = {
@@ -79,7 +83,7 @@ export function CheckoutPage() {
     try {
       const result = await api<{ reference: string }>('/orders', {
         method: 'POST',
-        body: { ...details, items: lines.map((l) => ({ productId: l.product.id, colour: l.colour, quantity: l.quantity })) },
+        body: { ...details, clientKey, items: lines.map((l) => ({ productId: l.product.id, colour: l.colour, quantity: l.quantity })) },
       })
       setPlaced({ reference: result.reference, name: details.customer.name, phone: details.customer.phone, email: details.customer.email })
       clearBag()

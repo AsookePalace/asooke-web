@@ -54,10 +54,13 @@ export type Order = {
   subtotal: number
   /** Null until the team adds it */
   deliveryFee: number | null
+  discount: number
   total: number
   amountPaid: number
   amountRefunded: number
   balance: number
+  /** Money the team should give back: kept over the total, or everything kept on a cancelled order */
+  toRefund: number
   paymentStatus: PaymentStatus
   /** The customer's payment page */
   payLink: string

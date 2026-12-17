@@ -1,8 +1,9 @@
 // The money side of an order in the admin: delivery cost, totals, the payment link, payments and refunds.
 import { lazy, Suspense, useState, type FormEvent, type ReactNode } from 'react'
-import { Check, Copy, MessageCircle, Plus, RotateCcw, Send } from 'lucide-react'
+import { AlertTriangle, Check, Copy, MessageCircle, Plus, RefreshCw, RotateCcw, Send } from 'lucide-react'
 import { toast } from 'sonner'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../components/Select'
+import { newRequestKey } from '../../lib/requestKey'
 import { adminApi } from '../client'
 import { useConfirm } from '../confirm'
 import { day, naira, waLink } from '../format'
@@ -20,23 +21,33 @@ export function OrderMoney({ order, onSaved }: { order: Order; onSaved: (o: Orde
   const { run, busy } = useAction()
   const payments = useResource(`/orders/${order.id}/payments#${order.amountPaid}-${order.amountRefunded}`, () => adminApi<PaymentRecord[]>(`/orders/${order.id}/payments`))
   const [fee, setFee] = useState<number | null>(order.deliveryFee)
+  const [discount, setDiscount] = useState<number | null>(order.discount || null)
   const [recording, setRecording] = useState<'payment' | 'refund' | null>(null)
   const [refunding, setRefunding] = useState<PaymentRecord | null>(null)
   const [justSent, setJustSent] = useState<{ emailed: boolean } | null>(null)
 
   const cancelled = order.status === 'cancelled'
-  const feeChanged = fee !== order.deliveryFee
+  const feeChanged = fee !== order.deliveryFee || (discount ?? 0) !== order.discount
+  const newTotal = Math.max(0, order.subtotal + (fee ?? 0) - (discount ?? 0))
 
   const saveFee = async () => {
     if (fee === null) return
     const ok = await confirm({
-      title: `Set delivery to ${naira(fee)}?`,
-      description: `The order total becomes ${naira(order.subtotal + fee)}.${order.paymentRequestedAt ? ' If you already sent a payment link, it shows the new total straight away.' : ''}`,
-      confirmLabel: 'Save delivery cost',
+      title: `Save the total as ${naira(newTotal)}?`,
+      description: `Pieces ${naira(order.subtotal)} + delivery ${naira(fee)}${discount ? ` − discount ${naira(discount)}` : ''}.${order.paymentRequestedAt ? ' If you already sent a payment link, it shows the new total straight away.' : ''}`,
+      confirmLabel: 'Save',
     })
     if (!ok) return
-    const result = await run(() => adminApi<Order>(`/orders/${order.id}`, { method: 'PATCH', body: { deliveryFee: fee } }), 'Delivery cost saved.')
+    const result = await run(() => adminApi<Order>(`/orders/${order.id}`, { method: 'PATCH', body: { deliveryFee: fee, discount: discount ?? 0 } }), 'Saved.')
     if (result.ok) onSaved(result.data)
+  }
+
+  const checkPaystack = async () => {
+    const result = await run(() => adminApi<Order>(`/orders/${order.id}/payments/check`, { method: 'POST' }), 'Checked with Paystack.')
+    if (result.ok) {
+      onSaved(result.data)
+      payments.reload()
+    }
   }
 
   const requestPayment = async () => {
@@ -56,16 +67,23 @@ export function OrderMoney({ order, onSaved }: { order: Order; onSaved: (o: Orde
   }
 
   const records = payments.data ?? []
-  const shown = records.filter((p) => p.status === 'success')
-  const attempts = records.filter((p) => p.status !== 'success')
+  // Money that moved, plus refunds on their way or that failed (so nobody thinks they went through)
+  const shown = records.filter((p) => p.status === 'success' || p.kind === 'refund')
+  const attempts = records.filter((p) => p.kind === 'payment' && p.status !== 'success')
+  const openAttempts = attempts.filter((p) => p.status === 'pending')
 
   return (
     <Panel title="Payment" info="Add the delivery cost, send the customer a payment link, and record payments made another way. Every change is added to the order’s history.">
-      {/* Delivery cost */}
+      {/* Delivery cost and discount */}
       <div className="flex flex-wrap items-end gap-3">
-        <div className="w-44">
+        <div className="w-40">
           <Field label="Delivery cost" hint="What you agreed with the customer. Enter 0 for free delivery or collection.">
             <NairaInput value={fee} onChange={setFee} placeholder="e.g. 6,000" />
+          </Field>
+        </div>
+        <div className="w-40">
+          <Field label="Discount" hint="Optional: taken off the total, e.g. a price you agreed.">
+            <NairaInput value={discount} onChange={setDiscount} placeholder="0" />
           </Field>
         </div>
         {canWrite && feeChanged && fee !== null && (
@@ -79,6 +97,7 @@ export function OrderMoney({ order, onSaved }: { order: Order; onSaved: (o: Orde
       <dl className="mt-5 space-y-2 border-t border-seam pt-4 text-[15px]">
         <Row label="Pieces">{naira(order.subtotal)}</Row>
         <Row label="Delivery">{order.deliveryFee === null ? <span className="text-muted">Not set yet</span> : naira(order.deliveryFee)}</Row>
+        {order.discount > 0 && <Row label="Discount">−{naira(order.discount)}</Row>}
         <Row label="Total" strong>
           {order.deliveryFee === null ? '–' : naira(order.total)}
         </Row>
@@ -88,6 +107,18 @@ export function OrderMoney({ order, onSaved }: { order: Order; onSaved: (o: Orde
           <span className={order.balance > 0 && order.deliveryFee !== null ? 'text-cloth-wine' : 'text-ok'}>{order.deliveryFee === null ? '–' : naira(order.balance)}</span>
         </Row>
       </dl>
+
+      {order.toRefund > 0 && (
+        <p role="alert" className="mt-5 flex gap-2.5 rounded-md bg-danger-soft px-4 py-3 text-sm text-danger">
+          <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+          <span>
+            {order.status === 'cancelled'
+              ? `This order is cancelled, so ${naira(order.toRefund)} paid should go back to the customer.`
+              : `The customer has paid ${naira(order.toRefund)} more than the total.`}{' '}
+            Refund it below: use Refund beside an online payment, or pay it back yourself and record the refund.
+          </span>
+        </p>
+      )}
 
       {/* Payment link */}
       {!cancelled && order.deliveryFee !== null && order.balance > 0 && (
@@ -133,17 +164,19 @@ export function OrderMoney({ order, onSaved }: { order: Order; onSaved: (o: Orde
                   <span className="flex flex-wrap items-center gap-2 font-medium">
                     {p.kind === 'refund' ? 'Refund' : 'Payment'} · {methodLabel(p)}
                     {p.practice && <Badge tone="amber">Practice</Badge>}
+                    {p.status === 'pending' && <Badge tone="blue">Processing</Badge>}
+                    {p.status === 'failed' && <Badge tone="red">Failed: not refunded</Badge>}
                   </span>
                   <span className="block text-sm text-muted">
                     {p.paidAt ? day(p.paidAt) : ''} · {p.reference} · {p.recordedBy}
                     {p.note ? ` · ${p.note}` : ''}
                   </span>
                 </span>
-                <span className={`tabular-nums ${p.kind === 'refund' ? 'text-danger' : ''}`}>
+                <span className={`tabular-nums ${p.status === 'failed' ? 'text-muted line-through' : p.kind === 'refund' ? 'text-danger' : ''}`}>
                   {p.kind === 'refund' ? '−' : ''}
                   {naira(p.amount)}
                 </span>
-                {canWrite && p.kind === 'payment' && p.method === 'paystack' && (
+                {canWrite && p.kind === 'payment' && p.method === 'paystack' && p.status === 'success' && (
                   <Button variant="ghost" className="px-2.5 py-1.5" onClick={() => setRefunding(p)}>
                     Refund
                   </Button>
@@ -153,17 +186,24 @@ export function OrderMoney({ order, onSaved }: { order: Order; onSaved: (o: Orde
           </ul>
         )}
         {attempts.length > 0 && (
-          <p className="mt-2 flex items-center gap-1.5 text-xs text-muted">
-            {attempts.length} online payment {attempts.length === 1 ? 'attempt' : 'attempts'} not completed
-            <InfoTip label="Unfinished payments">
-              The customer opened Paystack but didn’t finish (or the payment failed). Nothing was taken. If they say they paid, it appears here once Paystack confirms it.
-            </InfoTip>
-          </p>
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-md bg-shelf px-3 py-2">
+            <p className="flex items-center gap-1.5 text-sm text-muted">
+              {attempts.length} online payment {attempts.length === 1 ? 'attempt' : 'attempts'} not completed
+              <InfoTip label="Unfinished payments">
+                The customer opened Paystack but hasn’t finished, a bank transfer hasn’t cleared yet, or a payment failed. Nothing is counted until Paystack confirms it. These are checked with Paystack every few minutes; if the customer says they’ve paid, press Check with Paystack.
+              </InfoTip>
+            </p>
+            {canWrite && openAttempts.length > 0 && (
+              <Button variant="ghost" className="px-2.5 py-1.5" busy={busy} onClick={() => void checkPaystack()}>
+                <RefreshCw className="size-4" aria-hidden="true" /> Check with Paystack
+              </Button>
+            )}
+          </div>
         )}
       </div>
 
       <RecordDialog order={order} kind={recording} onClose={() => setRecording(null)} onSaved={onSaved} />
-      <RefundDialog order={order} payment={refunding} payments={records} onClose={() => setRefunding(null)} onSaved={onSaved} />
+      <RefundDialog order={order} payment={refunding} payments={records} onClose={() => setRefunding(null)} onSaved={onSaved} onTried={payments.reload} />
     </Panel>
   )
 }
@@ -223,9 +263,12 @@ function RecordDialog({ order, kind, onClose, onSaved }: { order: Order; kind: '
   const [date, setDate] = useState(today())
   const [note, setNote] = useState('')
   const [error, setError] = useState<string>()
+  // One key per recording: pressing the button again or a retry records it once; a new one after it's saved
+  const [requestKey, setRequestKey] = useState(newRequestKey)
   const isRefund = kind === 'refund'
 
   const reset = () => {
+    setRequestKey(newRequestKey())
     setAmount(null)
     setMethod('transfer')
     setDate(today())
@@ -241,13 +284,13 @@ function RecordDialog({ order, kind, onClose, onSaved }: { order: Order; kind: '
     const ok = await confirm({
       title: isRefund ? `Record a refund of ${naira(amount)}?` : `Record ${naira(amount)} received?`,
       description: isRefund
-        ? `This records that ${naira(amount)} was paid back ${how}. It doesn’t send any money: do that from your bank first.`
+        ? `This records that ${naira(amount)} was paid back ${how}. It doesn’t send any money: do that from your bank first. The customer won’t be asked to pay it again.`
         : `This records ${naira(amount)} received ${how} on ${day(`${date}T12:00:00Z`)}.${order.customer.email ? ' The customer is emailed a receipt.' : ''}`,
       confirmLabel: isRefund ? 'Record refund' : 'Record payment',
     })
     if (!ok) return
     const result = await run(
-      () => adminApi<Order>(`/orders/${order.id}/payments`, { method: 'POST', body: { kind, method, amount, note: note.trim(), paidAt: `${date}T12:00:00Z` } }),
+      () => adminApi<Order>(`/orders/${order.id}/payments`, { method: 'POST', body: { kind, method, amount, note: note.trim(), paidAt: `${date}T12:00:00Z`, idempotencyKey: requestKey } }),
       isRefund ? 'Refund recorded.' : 'Payment recorded.',
     )
     if (result.ok) {
@@ -315,22 +358,27 @@ function RefundDialog({
   payments,
   onClose,
   onSaved,
+  onTried,
 }: {
   order: Order
   payment: PaymentRecord | null
   payments: PaymentRecord[]
   onClose: () => void
   onSaved: (o: Order) => void
+  /** Refresh the list either way: a refund Paystack refused shows as failed */
+  onTried: () => void
 }) {
   const confirm = useConfirm()
   const { run, busy } = useAction()
   const [amount, setAmount] = useState<number | null>(null)
   const [note, setNote] = useState('')
   const [error, setError] = useState<string>()
-  const already = payment ? payments.filter((p) => p.refundOf === payment.id && p.status === 'success').reduce((s, p) => s + p.amount, 0) : 0
+  const [requestKey, setRequestKey] = useState(newRequestKey)
+  const already = payment ? payments.filter((p) => p.refundOf === payment.id && p.status !== 'failed').reduce((s, p) => s + p.amount, 0) : 0
   const left = payment ? payment.amount - already : 0
 
   const close = () => {
+    setRequestKey(newRequestKey())
     setAmount(null)
     setNote('')
     setError(undefined)
@@ -345,12 +393,13 @@ function RefundDialog({
     if (value > left) return setError(`You can refund at most ${naira(left)} of this payment.`)
     const ok = await confirm({
       title: `Refund ${naira(value)} to ${order.customer.name.split(' ')[0]}?`,
-      description: `Paystack sends ${naira(value)} back to the card or account they paid with. It usually arrives within 5 to 10 working days. This can’t be undone.`,
+      description: `Paystack sends ${naira(value)} back to the card or account they paid with. It usually arrives within 5 to 10 working days, and the customer won’t be asked to pay it again. This can’t be undone.`,
       confirmLabel: `Refund ${naira(value)}`,
       danger: true,
     })
     if (!ok) return
-    const result = await run(() => adminApi<Order>(`/orders/${order.id}/refunds`, { method: 'POST', body: { paymentId: payment.id, amount: value, note: note.trim() } }), 'Refund sent through Paystack.')
+    const result = await run(() => adminApi<Order>(`/orders/${order.id}/refunds`, { method: 'POST', body: { paymentId: payment.id, amount: value, note: note.trim(), idempotencyKey: requestKey } }), 'Refund sent through Paystack.')
+    onTried()
     if (result.ok) {
       onSaved(result.data)
       close()

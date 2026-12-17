@@ -20,7 +20,7 @@ export function InvoicePage() {
   if (!order.data || !payments.data || !settings.data) return <Loading />
   const o = order.data
   const s = settings.data
-  const paid = payments.data.filter((p) => p.status === 'success')
+  const paid = payments.data.filter((p) => p.status === 'success').sort((a, b) => String(a.paidAt).localeCompare(String(b.paidAt)))
   const fullyPaid = o.paymentStatus === 'paid'
 
   return (
@@ -100,6 +100,7 @@ export function InvoicePage() {
         <dl className="mt-4 ml-auto w-full max-w-xs space-y-1.5">
           <Total label="Pieces">{naira(o.subtotal)}</Total>
           <Total label="Delivery">{o.deliveryFee === null ? 'To be confirmed' : naira(o.deliveryFee)}</Total>
+          {o.discount > 0 && <Total label="Discount">−{naira(o.discount)}</Total>}
           <Total label="Total" strong>
             {naira(o.total)}
           </Total>

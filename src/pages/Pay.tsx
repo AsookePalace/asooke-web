@@ -14,6 +14,7 @@ type PayPage = {
   items: { name: string; colour: string; quantity: number; unitPrice: number; priceNote: string }[]
   subtotal: number
   deliveryFee: number | null
+  discount: number
   total: number
   /** Everything paid in (before refunds) */
   amountPaid: number
@@ -25,7 +26,13 @@ type PayPage = {
   practice: boolean
   bank: { bankName: string; accountName: string; accountNumber: string } | null
   payment?: { status: 'pending' | 'success' | 'failed'; amount: number; reference: string; paidAt: string | null }
+  /** Paystack couldn't be asked just now: the payment's result isn't known yet */
+  checkFailed?: boolean
 }
+
+/** Checks a returning payment again every 5 seconds for 2 minutes (bank transfers can take a little while). */
+const POLL_MS = 5000
+const POLL_TIMES = 24
 
 const naira = (n: number) => formatPrice(n, 'NGN')
 const unit = (i: PayPage['items'][number]) => (i.priceNote === 'per guest' ? 'guests' : i.priceNote === 'per pair' ? (i.quantity === 1 ? 'pair' : 'pairs') : i.quantity === 1 ? 'piece' : 'pieces')
@@ -42,28 +49,75 @@ export function PayPage() {
   const [page, setPage] = useState<PayPage | null>(null)
   const [problem, setProblem] = useState<string | null>(null)
   const [justPaid, setJustPaid] = useState<PayPage['payment'] | null>(null)
+  /** The payment we came back with, while it's still being confirmed */
+  const [waitingFor, setWaitingFor] = useState<string | null>(null)
+  const [gaveUp, setGaveUp] = useState(false)
   const checked = useRef(false)
+
+  /** Asks the shop how a payment went. Never shows "not paid" just because it couldn't ask. */
+  const confirmPayment = async (reference: string) => {
+    try {
+      const result = await api<PayPage>(`/pay/${token}/confirm`, { method: 'POST', body: { reference } })
+      setPage(result)
+      setJustPaid(result.payment ?? null)
+      return result.payment?.status === 'pending' || result.checkFailed ? 'pending' : 'done'
+    } catch {
+      setJustPaid({ status: 'pending', amount: 0, reference, paidAt: null })
+      return 'pending'
+    }
+  }
 
   useEffect(() => {
     if (checked.current) return
     checked.current = true
     const load = async () => {
+      if (returning) {
+        // Back from Paystack: tidy the address (a refresh shouldn't send it again), then confirm the payment. If the
+        // confirmation can't be reached, the effect below still loads the order.
+        navigate(`/pay/${token}`, { replace: true })
+        if ((await confirmPayment(returning)) === 'pending') setWaitingFor(returning)
+        return
+      }
       try {
-        if (returning) {
-          // Back from Paystack: confirm it, then tidy the address so a refresh doesn't check again
-          const result = await api<PayPage>(`/pay/${token}/confirm`, { method: 'POST', body: { reference: returning } })
-          setPage(result)
-          setJustPaid(result.payment ?? null)
-          navigate(`/pay/${token}`, { replace: true })
-        } else {
-          setPage(await api<PayPage>(`/pay/${token}`))
-        }
+        setPage(await api<PayPage>(`/pay/${token}`))
       } catch (error) {
         setProblem(errorText(error))
       }
     }
     void load()
-  }, [token, returning, navigate])
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once for the address the customer arrived on
+  }, [])
+
+  // Still being confirmed: keep checking for a while
+  useEffect(() => {
+    if (!waitingFor) return
+    let tries = 0
+    let stopped = false
+    const timer = setInterval(async () => {
+      tries++
+      const state = await confirmPayment(waitingFor)
+      if (stopped) return
+      if (state === 'done') {
+        clearInterval(timer)
+        setWaitingFor(null)
+      } else if (tries >= POLL_TIMES) {
+        clearInterval(timer)
+        setWaitingFor(null)
+        setGaveUp(true)
+      }
+    }, POLL_MS)
+    return () => {
+      stopped = true
+      clearInterval(timer)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- confirmPayment only depends on the token
+  }, [waitingFor])
+
+  // Couldn't confirm and couldn't load the page either: still show the order
+  useEffect(() => {
+    if (returning || page || problem || !justPaid) return
+    api<PayPage>(`/pay/${token}`).then(setPage, (error) => setProblem(errorText(error)))
+  }, [returning, page, problem, justPaid, token])
 
   return (
     <>
@@ -89,7 +143,7 @@ export function PayPage() {
               <Summary page={page} />
             </div>
             <div className="order-1 lg:order-2">
-              <PayPanel token={token} page={page} justPaid={justPaid} />
+              <PayPanel token={token} page={page} justPaid={justPaid} waiting={Boolean(waitingFor)} gaveUp={gaveUp} />
             </div>
           </div>
         )}
@@ -127,6 +181,12 @@ function Summary({ page }: { page: PayPage }) {
           <dt className="text-muted">Delivery</dt>
           <dd className="tabular-nums">{page.deliveryFee === null ? 'Being confirmed' : page.deliveryFee === 0 ? 'Free' : naira(page.deliveryFee)}</dd>
         </div>
+        {page.discount > 0 && (
+          <div className={row}>
+            <dt className="text-muted">Discount</dt>
+            <dd className="tabular-nums">−{naira(page.discount)}</dd>
+          </div>
+        )}
         <div className={`${row} border-t border-ink text-lg font-medium`}>
           <dt>Total</dt>
           <dd className="tabular-nums">{page.deliveryFee === null ? '–' : naira(page.total)}</dd>
@@ -161,13 +221,14 @@ function Summary({ page }: { page: PayPage }) {
   )
 }
 
-function PayPanel({ token, page, justPaid }: { token: string; page: PayPage; justPaid: PayPage['payment'] | null }) {
+function PayPanel({ token, page, justPaid, waiting, gaveUp }: { token: string; page: PayPage; justPaid: PayPage['payment'] | null; waiting: boolean; gaveUp: boolean }) {
   const [email, setEmail] = useState('')
   const [starting, setStarting] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   const pay = async (e: FormEvent) => {
     e.preventDefault()
+    if (starting) return
     setStarting(true)
     setError(null)
     try {
@@ -208,6 +269,30 @@ function PayPanel({ token, page, justPaid }: { token: string; page: PayPage; jus
     )
   }
 
+  // Back from Paystack, but not confirmed yet (a bank transfer clearing, or the check couldn't run): never "not paid"
+  if (justPaid?.status === 'pending' && page.paymentStatus !== 'paid') {
+    return (
+      <Box>
+        <p className="font-medium">{gaveUp ? 'Your payment is still being confirmed' : 'Confirming your payment…'}</p>
+        <p className="mt-2 text-muted">
+          {gaveUp
+            ? 'This can take a little longer with some banks. Please don’t pay again: we’ll email your receipt as soon as it’s confirmed, and this page will show it.'
+            : 'Your bank is confirming the payment. This page updates by itself; please don’t pay again.'}
+        </p>
+        {waiting && <p className="mt-4 text-sm text-muted" aria-live="polite">Checking…</p>}
+        {gaveUp && (
+          <p className="mt-4 text-sm">
+            <WhatsAppLink message={`Hello, I’ve paid for order ${page.reference} (payment ${justPaid.reference}) and it’s still being confirmed.`} className="underline underline-offset-2">
+              Chat with us on WhatsApp
+            </WhatsAppLink>{' '}
+            if you’d like us to check.
+          </p>
+        )}
+        {page.practice && <PracticeNote />}
+      </Box>
+    )
+  }
+
   if (page.paymentStatus === 'paid') {
     return (
       <Box>
@@ -241,7 +326,7 @@ function PayPanel({ token, page, justPaid }: { token: string; page: PayPage; jus
 
   return (
     <Box>
-      {justPaid && (
+      {justPaid?.status === 'failed' && (
         <p role="alert" className="mb-5 bg-shelf px-4 py-3 text-ui">
           Your payment didn’t go through, and you haven’t been charged. Please try again.
         </p>
