@@ -5,6 +5,7 @@ import { Footer } from './components/Footer'
 import { Header } from './components/Header'
 import { BagPage } from './pages/Bag'
 import { CheckoutPage } from './pages/Checkout'
+import { PayPage } from './pages/Pay'
 import { CollectionPage } from './pages/Collection'
 import { ContactPage } from './pages/Contact'
 import { CreditsPage } from './pages/Credits'
@@ -98,6 +99,7 @@ function Shell() {
           <Route path="product/:id" element={<ProductPage />} />
           <Route path="bag" element={<BagPage />} />
           <Route path="checkout" element={<CheckoutPage />} />
+          <Route path="pay/:token" element={<PayPage />} />
           <Route path="help" element={<HelpPage />} />
           <Route path="help/:topic" element={<HelpPage />} />
           <Route path="contact" element={<ContactPage />} />

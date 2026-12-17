@@ -86,6 +86,20 @@ function SettingsForm({ settings, onSaved }: { settings: Settings; onSaved: (s: 
           </div>
         </Panel>
 
+        <Panel title="Bank transfer" info="Shown on the customer’s payment page and invoice for anyone who’d rather pay by transfer. Leave empty to offer online payment only." className="lg:col-span-2">
+          <div className="grid gap-5 md:grid-cols-3">
+            <Field label="Bank">
+              <input {...bind('bankName')} placeholder="e.g. GTBank" />
+            </Field>
+            <Field label="Account name">
+              <input {...bind('accountName')} placeholder="e.g. Asòòkè Palace Ltd" />
+            </Field>
+            <Field label="Account number">
+              <input {...bind('accountNumber')} inputMode="numeric" maxLength={10} placeholder="10 digits" />
+            </Field>
+          </div>
+        </Panel>
+
         <Panel title="Social media" className="lg:col-span-2">
           <div className="grid gap-5 md:grid-cols-3">
             <Field label="Instagram">

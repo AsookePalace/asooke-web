@@ -52,10 +52,58 @@ export type Order = {
   notes: string
   items: { slug: string; name: string; colour: string; quantity: number; unitPrice: number; priceNote: string; image: string | null }[]
   subtotal: number
+  /** Null until the team adds it */
+  deliveryFee: number | null
+  total: number
+  amountPaid: number
+  amountRefunded: number
+  balance: number
+  paymentStatus: PaymentStatus
+  /** The customer's payment page */
+  payLink: string
+  paymentRequestedAt: string | null
   adminNote: string
-  history: { status: OrderStatus; at: string; by: string }[]
+  history: { status: OrderStatus; at: string; by: string; note?: string }[]
   createdAt: string
 }
+
+export type PaymentStatus = 'unpaid' | 'part-paid' | 'paid' | 'refunded'
+export const paymentStatusInfo: Record<PaymentStatus, { label: string; tone: 'amber' | 'blue' | 'green' | 'grey' | 'red' | 'violet' }> = {
+  unpaid: { label: 'Not paid', tone: 'grey' },
+  'part-paid': { label: 'Part paid', tone: 'amber' },
+  paid: { label: 'Paid in full', tone: 'green' },
+  refunded: { label: 'Refunded', tone: 'violet' },
+}
+
+/** The payment badge beside an order's status, unless it would just repeat it (a "Paid" order that's paid in full) or the order is cancelled with nothing paid. */
+export const showPaymentBadge = (o: { status: OrderStatus; paymentStatus: PaymentStatus }) =>
+  !(o.paymentStatus === 'paid' && o.status === 'paid') && !(o.status === 'cancelled' && o.paymentStatus === 'unpaid')
+
+export type PaymentMethod = 'paystack' | 'transfer' | 'cash' | 'other'
+export type PaymentRecord = {
+  id: string
+  orderId: string
+  orderReference: string
+  customerName: string
+  kind: 'payment' | 'refund'
+  method: PaymentMethod
+  status: 'pending' | 'success' | 'failed'
+  amount: number
+  fees: number
+  reference: string
+  channel: string
+  refundOf: string | null
+  note: string
+  recordedBy: string
+  paidAt: string | null
+  practice: boolean
+  createdAt: string
+}
+
+const channelNames: Record<string, string> = { card: 'card', bank: 'bank account', ussd: 'USSD', bank_transfer: 'bank transfer', mobile_money: 'mobile money', qr: 'QR', practice: 'practice' }
+/** "Online · card", "Bank transfer", "Cash" */
+export const methodLabel = (p: Pick<PaymentRecord, 'method' | 'channel'>) =>
+  p.method === 'paystack' ? `Online${p.channel ? ` · ${channelNames[p.channel] ?? p.channel}` : ''}` : { transfer: 'Bank transfer', cash: 'Cash', other: 'Other' }[p.method]
 
 export type Message = { id: string; name: string; contact: string; message: string; status: 'new' | 'done'; handledBy: string | null; createdAt: string }
 
@@ -69,6 +117,9 @@ export type Settings = {
   instagram: string
   tiktok: string
   facebook: string
+  bankName: string
+  accountName: string
+  accountNumber: string
   updatedAt?: string
   updatedBy?: string | null
 }

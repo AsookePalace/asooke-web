@@ -6,6 +6,8 @@ import logo from '../assets/asooke-palace-logo.png'
 import { apiConfigured } from '../lib/api'
 import { CategoriesPage } from './pages/Categories'
 import { HelpPagesPage } from './pages/HelpPages'
+import { InvoicePage } from './pages/Invoice'
+import { PaymentsPage } from './pages/Payments'
 import { LoginPage } from './pages/Login'
 import { MessagesPage } from './pages/Messages'
 import { OrderDetailPage } from './pages/OrderDetail'
@@ -36,6 +38,8 @@ export default function AdminApp() {
             <Route index element={<OverviewPage />} />
             <Route path="orders" element={<OrdersPage />} />
             <Route path="orders/:id" element={<OrderDetailPage />} />
+            <Route path="orders/:id/invoice" element={<InvoicePage />} />
+            <Route path="payments" element={<PaymentsPage />} />
             <Route path="products" element={<ProductsPage />} />
             <Route path="products/:id" element={<ProductEditorPage />} />
             <Route path="categories" element={<CategoriesPage />} />

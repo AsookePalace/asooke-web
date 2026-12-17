@@ -45,7 +45,7 @@ export function StorefrontProvider({ children }: { children: ReactNode }) {
         try {
           const { categories, products, settings, help } = await api<{ categories?: ApiCategory[]; products: ApiProduct[]; settings: ApiSettings; help?: HelpContent }>('/storefront')
           const shown = categories ? categories.map((c) => ({ ...c, brief: c.name })) : starterCategories
-          if (live) setStore({ status: 'ready', categories: shown, products: products.map(fromApi), site: mergeSite(settings), help: help ?? defaultHelp })
+          if (live) setStore({ status: 'ready', categories: shown, products: products.map(fromApi), site: mergeSite(settings), help: { ...defaultHelp, ...help } })
           return
         } catch {
           await new Promise((r) => setTimeout(r, 1000 * (tries + 1)))

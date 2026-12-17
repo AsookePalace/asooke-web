@@ -43,7 +43,7 @@ export function Footer() {
     { title: 'Follow us', links: socials.filter((s) => s.to || !anySocial).map((s) => ({ label: s.label, to: s.to || '#', external: true })) },
   ]
   return (
-    <footer className="bg-night text-paper/70">
+    <footer className="bg-night text-paper/70 print:hidden">
       <div className={`${container} pt-14 pb-8 lg:pt-20`}>
         <div className="grid gap-12 lg:grid-cols-[1.3fr_2fr] lg:gap-20">
           {/* Brand */}
@@ -93,7 +93,15 @@ export function Footer() {
 
         <div className="mt-14 flex flex-col gap-3 border-t border-paper/15 pt-6 text-sm text-paper/50 sm:flex-row sm:items-center sm:justify-between lg:mt-20">
           <p>© {new Date().getFullYear()} Asòòkè Palace. All rights reserved.</p>
-          <p>Prices shown in naira, pounds or dollars</p>
+          <p className="flex flex-wrap gap-x-5 gap-y-1">
+            <span>Prices in Nigerian naira</span>
+            <Link to="/help/privacy" className={footerLink}>
+              Privacy policy
+            </Link>
+            <Link to="/help/terms" className={footerLink}>
+              Terms of sale
+            </Link>
+          </p>
           {useStockPhotos && (
             <Link to="/credits" className={footerLink}>
               Photo credits

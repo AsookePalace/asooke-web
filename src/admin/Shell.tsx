@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router'
 import { Dialog } from 'radix-ui'
-import { ExternalLink, FileText, Inbox, LayoutDashboard, LogOut, Menu, Package, Settings, ShoppingBag, Tags, Users, X, type LucideIcon } from 'lucide-react'
+import { ExternalLink, FileText, Inbox, LayoutDashboard, LogOut, Menu, Package, Settings, ShoppingBag, Tags, Users, Wallet, X, type LucideIcon } from 'lucide-react'
 import logo from '../assets/asooke-palace-logo.png'
 import { adminApi } from './client'
 import { useResource } from './hooks'
@@ -17,6 +17,7 @@ type Section = { to: string; label: string; icon: LucideIcon; end?: boolean; cou
 const sections: Section[] = [
   { to: '/admin', label: 'Overview', icon: LayoutDashboard, end: true },
   { to: '/admin/orders', label: 'Orders', icon: ShoppingBag, count: 'newOrders' },
+  { to: '/admin/payments', label: 'Payments', icon: Wallet },
   { to: '/admin/products', label: 'Products', icon: Package },
   { to: '/admin/categories', label: 'Categories', icon: Tags },
   { to: '/admin/messages', label: 'Messages', icon: Inbox, count: 'newMessages' },
@@ -77,9 +78,9 @@ function Layout({ me, children }: { me: Me; children: ReactNode }) {
   const sidebar = <Sidebar me={me} counts={counts.data?.counts} />
   return (
     <>
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 bg-wine-deep lg:block">{sidebar}</aside>
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 bg-wine-deep lg:block print:hidden">{sidebar}</aside>
 
-      <header className="sticky top-0 z-30 flex h-14 items-center justify-between bg-wine-deep px-4 lg:hidden">
+      <header className="sticky top-0 z-30 flex h-14 items-center justify-between bg-wine-deep px-4 lg:hidden print:hidden">
         <img src={logo} alt="Asòòkè Palace admin" className="h-8 w-auto" />
         <button type="button" onClick={() => setMenuOpen(true)} aria-label="Open menu" className={`grid size-10 cursor-pointer place-items-center rounded-md text-paper hover:bg-paper/10 ${focusRing}`}>
           <Menu className="size-5" />
@@ -99,8 +100,8 @@ function Layout({ me, children }: { me: Me; children: ReactNode }) {
         </Dialog.Portal>
       </Dialog.Root>
 
-      <main className="min-h-svh bg-cream lg:pl-64">
-        <div className="mx-auto max-w-6xl px-4 py-8 sm:px-8 lg:py-10">{children}</div>
+      <main className="min-h-svh bg-cream lg:pl-64 print:bg-paper print:pl-0">
+        <div className="mx-auto max-w-6xl px-4 py-8 sm:px-8 lg:py-10 print:max-w-none print:p-0">{children}</div>
       </main>
     </>
   )

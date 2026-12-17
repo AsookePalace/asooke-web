@@ -1,10 +1,12 @@
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
-import { Search } from 'lucide-react'
-import { adminApi } from '../client'
+import { Download, Search } from 'lucide-react'
+import { toast } from 'sonner'
+import { errorText } from '../../lib/api'
+import { adminApi, adminDownload } from '../client'
 import { useResource } from '../hooks'
-import { orderStatuses, orderStatusInfo, type Order, type OrderStatus } from '../types'
-import { Badge, Empty, LoadError, Loading, PageTitle } from '../ui'
+import { orderStatuses, orderStatusInfo, paymentStatusInfo, showPaymentBadge, type Order, type OrderStatus } from '../types'
+import { Badge, Button, Empty, LoadError, Loading, PageTitle } from '../ui'
 import { focusRing, inputClass } from '../styles'
 import { naira, when } from '../format'
 
@@ -16,6 +18,17 @@ export function OrdersPage() {
   const [search, setSearch] = useState(q)
   const query = new URLSearchParams({ ...(status ? { status } : {}), ...(q ? { q } : {}) }).toString()
   const { data, error, reload, isLoading } = useResource(`/orders?${query}`, () => adminApi<Order[]>(`/orders?${query}`))
+  const [downloading, setDownloading] = useState(false)
+  const exportOrders = async () => {
+    setDownloading(true)
+    try {
+      await adminDownload('/exports/orders.csv')
+    } catch (err) {
+      toast.error(errorText(err))
+    } finally {
+      setDownloading(false)
+    }
+  }
 
   const setFilter = (next: { status?: string; q?: string }) => {
     const p = new URLSearchParams(params)
@@ -28,7 +41,15 @@ export function OrdersPage() {
 
   return (
     <>
-      <PageTitle title="Orders" description="Orders placed on the website. Open one to contact the customer and update its status." />
+      <PageTitle
+        title="Orders"
+        description="Orders placed on the website. Open one to contact the customer, add the delivery cost, take payment and update its status."
+        actions={
+          <Button variant="secondary" busy={downloading} onClick={() => void exportOrders()}>
+            <Download className="size-4" aria-hidden="true" /> Export
+          </Button>
+        }
+      />
 
       <div className="mb-5 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div className="-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1 [scrollbar-width:none] lg:mx-0 lg:px-0">
@@ -80,7 +101,7 @@ export function OrdersPage() {
                 <th className="px-5 py-3 font-medium">Customer</th>
                 <th className="px-5 py-3 font-medium">Placed</th>
                 <th className="px-5 py-3 font-medium">Pieces</th>
-                <th className="px-5 py-3 text-right font-medium">Subtotal</th>
+                <th className="px-5 py-3 text-right font-medium">Total</th>
                 <th className="px-5 py-3 font-medium">Status</th>
               </tr>
             </thead>
@@ -95,9 +116,15 @@ export function OrdersPage() {
                   </td>
                   <td className="block px-5 text-sm text-muted md:table-cell md:py-4">{when(o.createdAt)}</td>
                   <td className="block px-5 text-sm md:table-cell md:py-4">{o.items.reduce((n, i) => n + i.quantity, 0)}</td>
-                  <td className="block px-5 tabular-nums md:table-cell md:py-4 md:text-right">{naira(o.subtotal)}</td>
+                  <td className="block px-5 tabular-nums md:table-cell md:py-4 md:text-right">
+                    {naira(o.total)}
+                    {o.deliveryFee === null && <span className="block text-xs text-muted">before delivery</span>}
+                  </td>
                   <td className="block px-5 pt-1 pb-4 md:table-cell md:py-4">
-                    <Badge tone={orderStatusInfo[o.status].tone}>{orderStatusInfo[o.status].label}</Badge>
+                    <span className="flex flex-wrap gap-1.5">
+                      <Badge tone={orderStatusInfo[o.status].tone}>{orderStatusInfo[o.status].label}</Badge>
+                      {showPaymentBadge(o) && <Badge tone={paymentStatusInfo[o.paymentStatus].tone}>{paymentStatusInfo[o.paymentStatus].label}</Badge>}
+                    </span>
                   </td>
                 </tr>
               ))}

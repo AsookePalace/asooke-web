@@ -10,7 +10,7 @@ export type FaqItem = { question: string; answer: string }
 export type FaqGroup = { title: string; items: FaqItem[] }
 export type PolicySection = { title: string; body: string }
 export type PolicyPage = { summary: string; sections: PolicySection[] }
-export type HelpContent = { faqs: FaqGroup[]; shipping: PolicyPage; returns: PolicyPage }
+export type HelpContent = { faqs: FaqGroup[]; shipping: PolicyPage; returns: PolicyPage; privacy: PolicyPage; terms: PolicyPage }
 
 export const defaultHelp: HelpContent = {
   faqs: [
@@ -43,7 +43,7 @@ export const defaultHelp: HelpContent = {
     {
       title: 'Payments and returns',
       items: [
-        { question: 'How do I pay?', answer: 'Once you’ve placed your order, we contact you to confirm it and send payment details. Aso ebi orders need a deposit before weaving starts.' },
+        { question: 'How do I pay?', answer: 'Once you’ve placed your order, we contact you to confirm it and agree the delivery cost. Then we send you a secure link to pay online by card, bank transfer or USSD (through Paystack). You can also pay by bank transfer to our account. We start weaving once you’ve paid.' },
         {
           question: 'Can I return a piece?',
           answer: 'Because everything is made to order, we can’t take back pieces that match what you ordered. If something arrives faulty, we’ll repair, re-weave or refund it. [Read the returns policy](/help/returns)',
@@ -113,8 +113,82 @@ export const defaultHelp: HelpContent = {
       },
       {
         title: 'Aso ebi orders',
-        body: 'Aso ebi is woven in one batch from your deposit, so deposits can’t be refunded once weaving has started. If any guest’s cloth arrives faulty, we’ll replace that piece to match the rest of the batch.',
+        body: 'Aso ebi is woven in one batch for your whole party, so it can’t be refunded once weaving has started. If any guest’s cloth arrives faulty, we’ll replace that piece to match the rest of the batch.',
       },
     ],
+  },
+  privacy: {
+    "summary": "What we collect when you order or message us, why, and your rights over it.",
+    "sections": [
+      {
+        "title": "Who we are",
+        "body": "Asòòkè Palace sells hand-woven aṣọ-òkè through this website. When this page says “we”, it means us. For anything about your personal information, [contact us](/contact)."
+      },
+      {
+        "title": "What we collect",
+        "body": "Only what we need to make and deliver your order, or answer your message:\n\n- your name, phone or WhatsApp number and email address\n- your delivery address and, for aso ebi, your event date\n- what you ordered, and any notes you add\n- messages you send us from the contact page\n\nWe don’t ask you to create an account, and we don’t use tracking or advertising cookies. Your bag is kept on your own device until you check out."
+      },
+      {
+        "title": "Payments",
+        "body": "Online payments are handled by Paystack. Your card or bank details go straight to Paystack and never reach us; we only see that a payment was made, its amount and its reference. Paystack’s own privacy policy covers what they do with your details."
+      },
+      {
+        "title": "Why we use it",
+        "body": "- to confirm your order, agree delivery and send you a payment link\n- to weave, pack and deliver your order\n- to send you order emails, such as your receipt\n- to answer your questions\n- to keep the records the law requires for sales\n\nWe don’t sell your information, and we don’t send marketing unless you ask us to."
+      },
+      {
+        "title": "Who we share it with",
+        "body": "Only the services that help us run the shop: Paystack for payments, our email provider for order emails, the delivery company that brings your order (name, phone and address only), and the companies that host this website and its data. Each may only use it to do that job."
+      },
+      {
+        "title": "How long we keep it",
+        "body": "We keep order and payment records for six years, because tax and accounting rules require it. Messages are kept for up to two years. After that we delete them."
+      },
+      {
+        "title": "Your rights",
+        "body": "Under the Nigeria Data Protection Act you can ask us for a copy of your information, to correct it, or to delete it where we don’t have to keep it. You can also complain to the Nigeria Data Protection Commission. To ask, [contact us](/contact) and we’ll reply within 30 days."
+      },
+      {
+        "title": "Changes",
+        "body": "If we change how we use your information, we’ll update this page. The current version is always here."
+      }
+    ]
+  },
+  terms: {
+    "summary": "The agreement between you and us when you order from Asòòkè Palace.",
+    "sections": [
+      {
+        "title": "Ordering",
+        "body": "When you place an order on this website, you’re asking us to make it. Your order is accepted once we’ve confirmed it with you, agreed the delivery cost and you’ve paid. Until then, either of us can change or cancel it."
+      },
+      {
+        "title": "Made to order",
+        "body": "Every piece is hand-woven when you order it, so small differences in colour and pattern from the photos are part of hand-made cloth, not faults. Screens also show colours differently. If colour matters, ask us for a swatch before you order."
+      },
+      {
+        "title": "Prices and payment",
+        "body": "Prices are in Nigerian naira and include the cloth only. Delivery is added once we’ve agreed it with you, and you pay the total through the secure link we send you (card, bank transfer or USSD through Paystack), or by bank transfer to our account. We start weaving once you’ve paid.\n\nAso ebi is priced per guest, with a minimum of 10 guests."
+      },
+      {
+        "title": "Delivery",
+        "body": "Delivery times are estimates and start once weaving is finished. See [Shipping and delivery](/help/shipping) for details. For international orders, customs duties and taxes in your country are yours to pay."
+      },
+      {
+        "title": "Cancelling and returns",
+        "body": "Because each piece is made for you, you can cancel for a full refund only before weaving starts. Faulty pieces are always put right. See [Returns and exchanges](/help/returns) for how it works."
+      },
+      {
+        "title": "Refunds",
+        "body": "Refunds go back the way you paid. Online payments are refunded through Paystack and usually reach you within 5 to 10 working days."
+      },
+      {
+        "title": "Our responsibility",
+        "body": "We’re responsible for making and delivering your order as agreed. We’re not responsible for delays caused by things outside our control, such as courier or customs delays, but we’ll keep you informed and help however we can. Nothing in these terms takes away your rights as a consumer under Nigerian law."
+      },
+      {
+        "title": "Contact",
+        "body": "Questions about these terms? [Contact us](/contact) or [chat on WhatsApp](whatsapp)."
+      }
+    ]
   },
 }

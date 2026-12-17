@@ -24,15 +24,18 @@ const tabs = [
   { value: 'faqs', label: 'FAQs', href: '/help/faqs' },
   { value: 'shipping', label: 'Shipping and delivery', href: '/help/shipping' },
   { value: 'returns', label: 'Returns and exchanges', href: '/help/returns' },
+  { value: 'privacy', label: 'Privacy policy', href: '/help/privacy' },
+  { value: 'terms', label: 'Terms of sale', href: '/help/terms' },
 ] as const
 
 function Editor({ saved, onSaved }: { saved: Saved; onSaved: (s: Saved) => void }) {
   const confirm = useConfirm()
   const { canWrite } = useMe()
   const { run, busy } = useAction()
-  const [draft, setDraft] = useState<HelpContent>({ faqs: saved.faqs, shipping: saved.shipping, returns: saved.returns })
+  const pick = (s: HelpContent): HelpContent => ({ faqs: s.faqs, shipping: s.shipping, returns: s.returns, privacy: s.privacy, terms: s.terms })
+  const [draft, setDraft] = useState<HelpContent>(() => pick(saved))
   const [tab, setTab] = useState<(typeof tabs)[number]['value']>('faqs')
-  const changed = JSON.stringify(draft) !== JSON.stringify({ faqs: saved.faqs, shipping: saved.shipping, returns: saved.returns })
+  const changed = JSON.stringify(draft) !== JSON.stringify(pick(saved))
 
   // Warn before leaving the page with unsaved changes
   useEffect(() => {
@@ -43,7 +46,7 @@ function Editor({ saved, onSaved }: { saved: Saved; onSaved: (s: Saved) => void 
   }, [changed])
 
   const save = async () => {
-    if (!(await confirm({ title: 'Save the help pages?', description: 'Your changes to the FAQ, Shipping and Returns pages show on the website straight away.', confirmLabel: 'Save changes' }))) return
+    if (!(await confirm({ title: 'Save the help pages?', description: 'Your changes show on the website straight away.', confirmLabel: 'Save changes' }))) return
     const result = await run(() => adminApi<Saved>('/help', { method: 'PUT', body: draft }), 'Saved. The help pages show the change straight away.')
     if (result.ok) onSaved(result.data)
   }
@@ -52,7 +55,7 @@ function Editor({ saved, onSaved }: { saved: Saved; onSaved: (s: Saved) => void 
     <>
       <PageTitle
         title="Help pages"
-        description="The words on the FAQ, Shipping and Returns pages. Edit, add or remove anything, then save."
+        description="The words on the FAQ, Shipping, Returns, Privacy and Terms pages. Edit, add or remove anything, then save."
         actions={
           canWrite && (
             <Button onClick={() => void save()} busy={busy} disabled={!changed}>
@@ -90,6 +93,12 @@ function Editor({ saved, onSaved }: { saved: Saved; onSaved: (s: Saved) => void 
             </Tabs.Content>
             <Tabs.Content value="returns">
               <PolicyEditor page={draft.returns} onChange={(returns) => setDraft((d) => ({ ...d, returns }))} />
+            </Tabs.Content>
+            <Tabs.Content value="privacy">
+              <PolicyEditor page={draft.privacy} onChange={(privacy) => setDraft((d) => ({ ...d, privacy }))} />
+            </Tabs.Content>
+            <Tabs.Content value="terms">
+              <PolicyEditor page={draft.terms} onChange={(terms) => setDraft((d) => ({ ...d, terms }))} />
             </Tabs.Content>
           </fieldset>
         </div>

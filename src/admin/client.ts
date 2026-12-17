@@ -53,3 +53,25 @@ export function adminUpload<T>(path: string, file: Blob, onProgress?: (fraction:
     xhr.send(form)
   })
 }
+
+/** Downloads a file from the admin API (e.g. a CSV export) with the session, and saves it with its own name. */
+export async function adminDownload(path: string) {
+  const token = requireToken()
+  let response: Response
+  try {
+    response = await fetch(`${API_BASE}/api/v1/admin${path}`, { headers: { Authorization: `Bearer ${token}` } })
+  } catch {
+    throw new ApiError(0, 'We couldn’t reach the server just now. Check your connection and try again.', 'NETWORK')
+  }
+  if (!response.ok) {
+    const body = (await response.json().catch(() => null)) as { message?: string; code?: string } | null
+    signOutOn401(new ApiError(response.status, body?.message ?? 'The download failed. Please try again.', body?.code))
+  }
+  const name = /filename="?([^";]+)"?/.exec(response.headers.get('content-disposition') ?? '')?.[1] ?? 'export.csv'
+  const url = URL.createObjectURL(await response.blob())
+  const a = document.createElement('a')
+  a.href = url
+  a.download = name
+  a.click()
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
+}

@@ -153,7 +153,18 @@ export function CheckoutPage() {
               {apiConfigured ? (sending ? 'Placing your order…' : 'Place order') : 'Send order on WhatsApp'}
             </button>
             <p className="mt-4 max-w-md text-sm/relaxed text-muted">
-              No payment is taken now. We’ll contact you to confirm your order, the delivery cost and how to pay before we start weaving.
+              No payment is taken now. We’ll contact you to confirm your order and the delivery cost, then send you a secure link to pay online.
+            </p>
+            <p className="mt-2 max-w-md text-sm/relaxed text-muted">
+              By placing your order you agree to our{' '}
+              <Link to="/help/terms" className="underline underline-offset-2 hover:text-ink">
+                terms of sale
+              </Link>{' '}
+              and{' '}
+              <Link to="/help/privacy" className="underline underline-offset-2 hover:text-ink">
+                privacy policy
+              </Link>
+              .
             </p>
           </div>
         </form>
@@ -240,8 +251,8 @@ function Confirmation({ placed }: { placed: Placed }) {
         <p className="mt-1 font-display text-3xl tracking-[-0.02em] tabular-nums">{placed.reference}</p>
         <div className="mt-8 max-w-xl space-y-4 text-base/relaxed">
           <p>
-            Every piece is woven to order, so we’ll contact you on <strong className="font-medium">{placed.phone}</strong> to confirm the details, the delivery cost
-            and how to pay before we start.
+            Every piece is woven to order, so we’ll contact you on <strong className="font-medium">{placed.phone}</strong> to confirm the details and the delivery cost.
+            Then we’ll send you a secure link to pay online by card, bank transfer or USSD, and we start weaving once you’ve paid.
           </p>
           {placed.email && <p>We’re also emailing a copy to {placed.email}.</p>}
         </div>

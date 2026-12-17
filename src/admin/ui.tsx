@@ -4,7 +4,7 @@ import { Dialog, Popover } from 'radix-ui'
 import { Info, Loader2 } from 'lucide-react'
 import { Switch } from '../components/Switch'
 import { ConfirmContext, type ConfirmOptions } from './confirm'
-import { button, focusRing } from './styles'
+import { button, focusRing, inputClass } from './styles'
 
 export function Button({ variant = 'primary', busy, children, className = '', ...props }: ComponentProps<'button'> & { variant?: keyof typeof button; busy?: boolean }) {
   return (
@@ -192,6 +192,60 @@ export function IconButton({ label, onClick, children, danger, disabled }: { lab
     >
       {children}
     </button>
+  )
+}
+
+/** An amount in naira: ₦ in front, digits only, shown with thousands commas. */
+export function NairaInput({ value, onChange, id, placeholder, autoFocus }: { value: number | null; onChange: (v: number | null) => void; id?: string; placeholder?: string; autoFocus?: boolean }) {
+  return (
+    <div className="relative">
+      <span className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-muted">₦</span>
+      <input
+        id={id}
+        inputMode="numeric"
+        autoComplete="off"
+        autoFocus={autoFocus}
+        value={value === null ? '' : value.toLocaleString('en-NG')}
+        onChange={(e) => {
+          const digits = e.target.value.replace(/\D/g, '')
+          onChange(digits === '' ? null : Math.min(Number(digits), 1_000_000_000))
+        }}
+        placeholder={placeholder}
+        className={`${inputClass} pl-8 tabular-nums`}
+      />
+    </div>
+  )
+}
+
+/** A form in a dialog: title, optional description, the fields, then Cancel and the main button. */
+export function Modal({
+  open,
+  onOpenChange,
+  title,
+  description,
+  children,
+  wide,
+}: {
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  title: string
+  description?: ReactNode
+  children: ReactNode
+  wide?: boolean
+}) {
+  return (
+    <Dialog.Root open={open} onOpenChange={onOpenChange}>
+      <Dialog.Portal>
+        <Dialog.Overlay className="fixed inset-0 z-40 bg-ink/40" />
+        <Dialog.Content
+          className={`fixed top-1/2 left-1/2 z-40 max-h-[calc(100svh-2rem)] w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-lg bg-paper p-6 shadow-xl ${wide ? 'max-w-xl' : 'max-w-md'}`}
+        >
+          <Dialog.Title className="text-lg font-medium">{title}</Dialog.Title>
+          {description ? <Dialog.Description className="mt-1 text-sm text-muted">{description}</Dialog.Description> : <Dialog.Description className="sr-only">{title}</Dialog.Description>}
+          <div className="mt-5">{children}</div>
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
   )
 }
 

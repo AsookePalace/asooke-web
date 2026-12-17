@@ -1,11 +1,12 @@
 import { useState, type ReactNode } from 'react'
 import { Link, useParams } from 'react-router'
-import { ArrowLeft, Mail, MessageCircle, Phone } from 'lucide-react'
+import { ArrowLeft, FileText, Mail, MessageCircle, Phone } from 'lucide-react'
 import { adminApi } from '../client'
 import { useAction, useResource } from '../hooks'
 import { useConfirm } from '../confirm'
 import { useMe } from '../session'
-import { orderStatuses, orderStatusInfo, type Order, type OrderStatus } from '../types'
+import { orderStatuses, orderStatusInfo, paymentStatusInfo, showPaymentBadge, type Order, type OrderStatus } from '../types'
+import { OrderMoney } from './OrderMoney'
 import { Badge, Button, LoadError, Loading, Panel } from '../ui'
 import { button, inputClass } from '../styles'
 import { day, naira, when } from '../format'
@@ -16,7 +17,8 @@ export function OrderDetailPage() {
 
   if (error && !order) return <LoadError message={error} retry={reload} />
   if (!order) return <Loading />
-  return <OrderView key={order.id} order={order} onSaved={setData} />
+  // Keyed by status too: when it changes elsewhere (a payment request or payment), the status list starts from it
+  return <OrderView key={`${order.id}-${order.status}`} order={order} onSaved={setData} />
 }
 
 function OrderView({ order, onSaved }: { order: Order; onSaved: (o: Order) => void }) {
@@ -63,9 +65,13 @@ function OrderView({ order, onSaved }: { order: Order; onSaved: (o: Order) => vo
           <h1 className="mt-1 font-display text-3xl font-normal tracking-[-0.02em]">{order.customer.name}</h1>
           <p className="mt-1.5 text-sm text-muted">Placed {when(order.createdAt)}</p>
         </div>
-        <span className="self-start sm:self-auto">
+        <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
           <Badge tone={info.tone}>{info.label}</Badge>
-        </span>
+          {showPaymentBadge(order) && <Badge tone={paymentStatusInfo[order.paymentStatus].tone}>{paymentStatusInfo[order.paymentStatus].label}</Badge>}
+          <Link to={`/admin/orders/${order.id}/invoice`} className={`${button.secondary} ml-1`}>
+            <FileText className="size-4" aria-hidden="true" /> Invoice
+          </Link>
+        </div>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[1fr_20rem]">
@@ -86,10 +92,12 @@ function OrderView({ order, onSaved }: { order: Order; onSaved: (o: Order) => vo
               ))}
             </ul>
             <div className="mt-4 flex justify-between border-t border-seam pt-4 font-medium">
-              <span>Subtotal (before delivery)</span>
+              <span>Pieces</span>
               <span className="tabular-nums">{naira(order.subtotal)}</span>
             </div>
           </Panel>
+
+          <OrderMoney order={order} onSaved={onSaved} />
 
           <Panel title="Customer and delivery">
             <dl className="grid gap-4 text-[15px] sm:grid-cols-2">
@@ -169,7 +177,7 @@ function OrderView({ order, onSaved }: { order: Order; onSaved: (o: Order) => vo
             <ol className="space-y-2.5 text-sm">
               {[...order.history].reverse().map((h, n) => (
                 <li key={n}>
-                  <span className="font-medium">{orderStatusInfo[h.status]?.label ?? h.status}</span>
+                  <span className="font-medium">{h.note || `Marked as ${(orderStatusInfo[h.status]?.label ?? h.status).toLowerCase()}`}</span>
                   <span className="block text-muted">
                     {when(h.at)} · {h.by === 'customer' ? 'placed on the website' : h.by}
                   </span>

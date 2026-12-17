@@ -1,15 +1,16 @@
 import { Link } from 'react-router'
-import { Inbox, Package, ShoppingBag, Truck, type LucideIcon } from 'lucide-react'
+import { Clock, ShoppingBag, TrendingUp, Wallet, type LucideIcon } from 'lucide-react'
 import { adminApi } from '../client'
 import { useResource } from '../hooks'
 import { useMe } from '../session'
-import { orderStatusInfo, type OrderStatus } from '../types'
+import { orderStatusInfo, paymentStatusInfo, showPaymentBadge, type OrderStatus, type PaymentStatus } from '../types'
 import { Badge, Empty, LoadError, Loading, PageTitle, Panel } from '../ui'
 import { naira, when } from '../format'
 
 type Dashboard = {
-  counts: { newOrders: number; openOrders: number; ordersThisMonth: number; newMessages: number; liveProducts: number; hiddenProducts: number; noPhoto: number }
-  recentOrders: { id: string; reference: string; status: OrderStatus; customer: string; subtotal: number; createdAt: string }[]
+  counts: { newOrders: number; openOrders: number; ordersThisMonth: number; newMessages: number; liveProducts: number; hiddenProducts: number; noPhoto: number; awaitingPayment: number; needDeliveryCost: number }
+  money: { received: number; refunded: number; net: number; owed: number }
+  recentOrders: { id: string; reference: string; status: OrderStatus; customer: string; subtotal: number; total: number; paymentStatus: PaymentStatus; createdAt: string }[]
 }
 
 export function OverviewPage() {
@@ -26,10 +27,10 @@ export function OverviewPage() {
       <PageTitle title={first ? `Hello, ${first}` : 'Overview'} description="What needs your attention today." />
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Stat to="/admin/orders?status=new" label="New orders" value={counts.newOrders} note="Waiting to be confirmed" icon={ShoppingBag} tone="gold" />
-        <Stat to="/admin/orders" label="Orders in progress" value={counts.openOrders} note={`${counts.ordersThisMonth} in the last 30 days`} icon={Truck} tone="navy" />
-        <Stat to="/admin/messages" label="New messages" value={counts.newMessages} note="From the contact page" icon={Inbox} tone="coral" />
-        <Stat to="/admin/products" label="Products on the website" value={counts.liveProducts} note={counts.hiddenProducts ? `${counts.hiddenProducts} hidden` : 'None hidden'} icon={Package} tone="emerald" />
+        <Stat to="/admin/orders?status=new" label="New orders" value={counts.newOrders} note={counts.needDeliveryCost ? `${counts.needDeliveryCost} need a delivery cost` : 'Waiting to be confirmed'} icon={ShoppingBag} tone="gold" />
+        <Stat to="/admin/orders?status=confirmed" label="Waiting for payment" value={counts.awaitingPayment} note="Delivery agreed, not fully paid" icon={Clock} tone="navy" />
+        <Stat to="/admin/payments" label="Money in, last 30 days" value={naira(data.money.net)} note={data.money.refunded ? `After ${naira(data.money.refunded)} refunded` : `${counts.ordersThisMonth} ${counts.ordersThisMonth === 1 ? 'order' : 'orders'} in 30 days`} icon={TrendingUp} tone="emerald" />
+        <Stat to="/admin/orders" label="Still owed" value={naira(data.money.owed)} note="On orders with delivery agreed" icon={Wallet} tone="coral" />
       </div>
 
       <div className="mt-6">
@@ -47,8 +48,11 @@ export function OverviewPage() {
                         {o.reference} · {when(o.createdAt)}
                       </span>
                     </span>
-                    <span className="hidden tabular-nums sm:block">{naira(o.subtotal)}</span>
-                    <Badge tone={orderStatusInfo[o.status].tone}>{orderStatusInfo[o.status].label}</Badge>
+                    <span className="hidden tabular-nums sm:block">{naira(o.total)}</span>
+                    <span className="flex flex-wrap justify-end gap-1.5">
+                      <Badge tone={orderStatusInfo[o.status].tone}>{orderStatusInfo[o.status].label}</Badge>
+                      {showPaymentBadge(o) && <Badge tone={paymentStatusInfo[o.paymentStatus].tone}>{paymentStatusInfo[o.paymentStatus].label}</Badge>}
+                    </span>
                   </Link>
                 </li>
               ))}
@@ -69,7 +73,7 @@ const statTones = {
   emerald: { card: 'bg-emerald-soft', chip: 'bg-cloth-emerald', text: 'text-cloth-emerald' },
 }
 
-function Stat({ to, label, value, note, icon: Icon, tone }: { to: string; label: string; value: number; note: string; icon: LucideIcon; tone: keyof typeof statTones }) {
+function Stat({ to, label, value, note, icon: Icon, tone }: { to: string; label: string; value: number | string; note: string; icon: LucideIcon; tone: keyof typeof statTones }) {
   const t = statTones[tone]
   return (
     <Link to={to} className={`group rounded-xl p-4 ring-1 sm:p-5 ring-ink/5 transition-shadow hover:shadow-md ${t.card}`}>
@@ -79,7 +83,7 @@ function Stat({ to, label, value, note, icon: Icon, tone }: { to: string; label:
           <Icon className="size-[18px]" aria-hidden="true" />
         </span>
       </span>
-      <span className={`mt-2 block font-display text-3xl sm:text-4xl font-medium tracking-[-0.02em] tabular-nums ${t.text}`}>{value}</span>
+      <span className={`mt-2 block font-display font-medium tracking-[-0.02em] tabular-nums ${typeof value === 'string' ? 'text-xl sm:text-3xl' : 'text-3xl sm:text-4xl'} ${t.text}`}>{value}</span>
       <span className="mt-1 block text-sm text-muted">{note}</span>
     </Link>
   )

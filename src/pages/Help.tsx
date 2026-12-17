@@ -24,6 +24,8 @@ const topics = [
   { slug: 'faqs', label: 'FAQs' },
   { slug: 'shipping', label: 'Shipping and delivery' },
   { slug: 'returns', label: 'Returns and exchanges' },
+  { slug: 'privacy', label: 'Privacy policy' },
+  { slug: 'terms', label: 'Terms of sale' },
 ] as const
 
 /** /help/:topic: a solid black header with the title, then the help menu beside the policy text. */
