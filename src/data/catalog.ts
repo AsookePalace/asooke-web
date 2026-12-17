@@ -132,3 +132,6 @@ export const listNames = (names: string[]) =>
 
 /** Minimum guests for an aso ebi order */
 export const asoEbiMinimum = 10
+
+/** Most of one piece in a single bag line (the API refuses more) */
+export const maxQuantity = 500

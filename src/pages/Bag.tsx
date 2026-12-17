@@ -10,7 +10,7 @@ import { useBagLines } from '../state/useBagLines'
 /** /bag: lines with quantity and remove, and an order summary. */
 export function BagPage() {
   const { currency, setQuantity, removeFromBag } = useShop()
-  const { lines, subtotal, hasAsoEbi } = useBagLines()
+  const { lines, subtotal, hasAsoEbi, unavailable } = useBagLines()
 
   if (lines.length === 0) {
     return (
@@ -33,6 +33,12 @@ export function BagPage() {
     <>
       <PageHeader crumbs={[{ label: 'Bag' }]} title="Your bag" />
       <div className={`${container} grid gap-10 ${pageBottom} lg:grid-cols-[1fr_22rem] lg:gap-16`}>
+        {unavailable > 0 && (
+          <p role="status" className="bg-shelf px-4 py-3 text-ui lg:col-span-2">
+            {unavailable === 1 ? 'One piece in your bag is' : `${unavailable} pieces in your bag are`} no longer available in the colour you chose, so we’ve left{' '}
+            {unavailable === 1 ? 'it' : 'them'} out. You can choose another colour on the product page.
+          </p>
+        )}
         <ul className="border-t border-seam">
           {lines.map((l) => {
             const min = l.product.priceNote === 'per guest' ? asoEbiMinimum : 1

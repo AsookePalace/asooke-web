@@ -99,6 +99,10 @@ export function Footer() {
               Photo credits
             </Link>
           )}
+          {/* The shop team's way into the admin; a plain link, since signing in needs an emailed link anyway */}
+          <a href="/admin" className={footerLink}>
+            Staff sign in
+          </a>
         </div>
       </div>
     </footer>

@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
-import { formatPrice, listNames, swatchClass, type Colour, type Product } from '../data/catalog'
+import { formatPrice, listNames, maxQuantity, swatchClass, type Colour, type Product } from '../data/catalog'
 import { photoFor } from '../data/photos'
 import { useShop } from '../state/shop'
 import { afterTitle, container, focus, gutter, lightButton, sectionTitle, sectionTitleSmall, sectionY } from './layout'
@@ -278,11 +278,13 @@ export function ProductSection({
 export function QuantityStepper({
   value,
   min = 1,
+  max = maxQuantity,
   onChange,
   label,
 }: {
   value: number
   min?: number
+  max?: number
   onChange: (n: number) => void
   label: string
 }) {
@@ -296,12 +298,13 @@ export function QuantityStepper({
         type="number"
         inputMode="numeric"
         min={min}
+        max={max}
         value={value}
         aria-label={label}
-        onChange={(e) => onChange(Math.max(min, Number(e.target.value) || min))}
+        onChange={(e) => onChange(Math.min(max, Math.max(min, Number(e.target.value) || min)))}
         className="w-14 appearance-none bg-transparent text-center text-ui tabular-nums focus:outline-none [&::-webkit-inner-spin-button]:appearance-none"
       />
-      <button type="button" className={step} onClick={() => onChange(value + 1)} aria-label={`More: ${label}`}>
+      <button type="button" className={step} onClick={() => onChange(value + 1)} disabled={value >= max} aria-label={`More: ${label}`}>
         +
       </button>
     </div>

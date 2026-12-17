@@ -142,7 +142,7 @@ export function CollectionPage() {
   const [params] = useSearchParams()
   const navigate = useNavigate()
   const { currency } = useShop()
-  const { products: allProducts } = useStorefront()
+  const { products: allProducts, loading: storeLoading } = useStorefront()
   const [sheetOpen, setSheetOpen] = useState(false)
 
   const pathCategory = categoryBySlug(slug)
@@ -308,6 +308,8 @@ export function CollectionPage() {
 
             {shown.length > 0 ? (
               <ProductList products={shown} columns={3} />
+            ) : storeLoading ? (
+              <div aria-busy="true" className="min-h-[50svh]" />
             ) : (
               <div className="py-12">
                 <p className="text-lg">No pieces match those filters.</p>

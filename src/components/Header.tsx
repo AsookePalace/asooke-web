@@ -4,6 +4,7 @@ import logo from '../assets/asooke-palace-logo.png'
 import { audiences, type AudienceSlug, type Currency } from '../data/catalog'
 import { useShop } from '../state/shop'
 import { useStorefront } from '../state/storefront'
+import { useBagLines } from '../state/useBagLines'
 import { container, focus, gutter } from './layout'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './Select'
 import { BagIcon, ChatIcon, SearchIcon } from './icons'
@@ -47,7 +48,9 @@ function CurrencySelect({
 // The header is sticky: a soft shadow under it separates it from white sections scrolling beneath
 export function Header() {
   const { whatsappLink } = useStorefront()
-  const { bagCount, currency, setCurrency: onCurrencyChange } = useShop()
+  const { currency, setCurrency: onCurrencyChange } = useShop()
+  // Counted from what can actually be ordered, so removed pieces don't inflate it
+  const { count: bagCount } = useBagLines()
   const navigate = useNavigate()
   const [menuOpen, setMenuOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)

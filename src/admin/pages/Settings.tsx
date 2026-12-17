@@ -57,8 +57,8 @@ function SettingsForm({ settings, onSaved }: { settings: Settings; onSaved: (s: 
       <fieldset disabled={!canWrite} className="grid gap-6 lg:grid-cols-2">
         <Panel title="WhatsApp and email">
           <div className="grid gap-5">
-            <Field label="Main WhatsApp number" hint="With the country code, e.g. 2348012345678. Every “Chat on WhatsApp” button opens this.">
-              <input {...bind('whatsappNumber')} inputMode="tel" placeholder="2348012345678" />
+            <Field label="Main WhatsApp number" hint="e.g. 0801 234 5678. Every “Chat on WhatsApp” button on the website opens this.">
+              <input {...bind('whatsappNumber')} inputMode="tel" placeholder="0801 234 5678" />
             </Field>
             <Field label="Aso ebi WhatsApp number (optional)" hint="A separate line for aso ebi orders. Leave empty to use the main number.">
               <input {...bind('asoEbiWhatsappNumber')} inputMode="tel" />

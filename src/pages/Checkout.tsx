@@ -18,7 +18,7 @@ type Placed = { reference: string; name: string; phone: string; email: string }
 export function CheckoutPage() {
   const { currency, clearBag } = useShop()
   const { site, whatsappLink, loading } = useStorefront()
-  const { lines, subtotal, hasAsoEbi } = useBagLines()
+  const { lines, subtotal, hasAsoEbi, unavailable } = useBagLines()
   const [sending, setSending] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
@@ -81,10 +81,10 @@ export function CheckoutPage() {
       clearBag()
       window.scrollTo(0, 0)
     } catch (err) {
-      if (err instanceof ApiError && err.fields) {
-        setFieldErrors(Object.fromEntries(err.fields.map((x) => [x.field.split('.').at(-1) ?? x.field, x.message])))
-      }
-      setError(errorText(err))
+      const fields = err instanceof ApiError ? (err.fields ?? []) : []
+      setFieldErrors(Object.fromEntries(fields.filter((x) => !x.field.startsWith('items')).map((x) => [x.field.split('.').at(-1) ?? x.field, x.message])))
+      // A problem with the bag itself has no field on this form: point to the bag instead
+      setError(fields.some((x) => x.field.startsWith('items')) ? 'Something in your bag needs changing. Go back to your bag and check the quantities.' : errorText(err))
     } finally {
       setSending(false)
     }
@@ -95,6 +95,11 @@ export function CheckoutPage() {
       <PageHeader crumbs={[{ label: 'Bag', to: '/bag' }, { label: 'Checkout' }]} title="Checkout" />
       <div className={`${container} grid gap-12 ${pageBottom} lg:grid-cols-[1fr_22rem] lg:gap-16`}>
         <form onSubmit={submit} className="grid max-w-2xl content-start gap-10">
+          {unavailable > 0 && (
+            <p role="status" className="bg-shelf px-4 py-3 text-ui">
+              {unavailable === 1 ? 'One piece in your bag is' : `${unavailable} pieces in your bag are`} no longer available in the colour you chose and won’t be ordered.
+            </p>
+          )}
           <Fieldset legend="Your details">
             <Field name="name" label="Full name" autoComplete="name" required error={fieldErrors.name} />
             <Field name="phone" label="Phone or WhatsApp number" type="tel" autoComplete="tel" required hint="We’ll contact you here to confirm your order." error={fieldErrors.phone} />
@@ -214,7 +219,7 @@ function Confirmation({ placed }: { placed: Placed }) {
             Every piece is woven to order, so we’ll contact you on <strong className="font-medium">{placed.phone}</strong> to confirm the details, the delivery cost
             and how to pay before we start.
           </p>
-          {placed.email && <p>We’ve also sent a copy to {placed.email}.</p>}
+          {placed.email && <p>We’re also emailing a copy to {placed.email}.</p>}
         </div>
         <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-4">
           <Link to="/shop" className={primaryButton}>

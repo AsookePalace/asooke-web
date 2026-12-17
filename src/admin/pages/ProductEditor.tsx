@@ -55,6 +55,7 @@ function Editor({ product }: { product?: AdminProduct }) {
   const { run, busy } = useAction()
   const [draft, setDraft] = useState<Draft>(() => (product ? { ...product } : blank))
   const [errors, setErrors] = useState<Partial<Record<keyof Draft, string>>>({})
+  const [savedName, setSavedName] = useState(product?.name ?? '')
   const set = <K extends keyof Draft>(key: K, value: Draft[K]) => {
     setDraft((d) => ({ ...d, [key]: value }))
     setErrors((e) => ({ ...e, [key]: undefined }))
@@ -75,6 +76,7 @@ function Editor({ product }: { product?: AdminProduct }) {
     const result = product
       ? await run(() => adminApi<AdminProduct>(`/products/${product._id}`, { method: 'PATCH', body }), 'Saved. The website shows the change straight away.')
       : await run(() => adminApi<AdminProduct>('/products', { method: 'POST', body }), 'Product added.')
+    if (result.ok) setSavedName(result.data.name)
     if (result.ok && !product) navigate(`/admin/products/${result.data._id}`, { replace: true })
   }
 
@@ -98,7 +100,7 @@ function Editor({ product }: { product?: AdminProduct }) {
       </Link>
       <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="font-display text-3xl font-normal tracking-[-0.02em]">{product ? product.name : 'Add a product'}</h1>
+          <h1 className="font-display text-3xl font-normal tracking-[-0.02em]">{product ? savedName : 'Add a product'}</h1>
           {product && (
             <a href={`/product/${product.id}`} target="_blank" rel="noopener" className="mt-1.5 inline-flex items-center gap-1 text-sm text-muted hover:text-ink">
               View on the website <ExternalLink className="size-3.5" aria-hidden="true" />
@@ -272,7 +274,7 @@ function PhotoField({ value, onChange }: { value: string | null; onChange: (url:
           </div>
         )}
       </div>
-      <input ref={input} type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" className="sr-only" tabIndex={-1} onChange={(e) => void upload(e.target.files?.[0])} />
+      <input ref={input} type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" tabIndex={-1} onChange={(e) => void upload(e.target.files?.[0])} />
       {value && canWrite && (
         <div className="mt-3 flex gap-2">
           <Button variant="secondary" onClick={() => input.current?.click()} disabled={progress !== null} className="flex-1">
