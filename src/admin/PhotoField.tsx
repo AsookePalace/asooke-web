@@ -3,6 +3,7 @@ import { ImagePlus } from 'lucide-react'
 import { toast } from 'sonner'
 import { errorText } from '../lib/api'
 import { adminUpload } from './client'
+import { useConfirm } from './confirm'
 import { useMe } from './session'
 import { focusRing } from './styles'
 import { Button, Panel } from './ui'
@@ -24,6 +25,7 @@ export function PhotoField({
   hint?: string
 }) {
   const { canWrite } = useMe()
+  const confirm = useConfirm()
   const input = useRef<HTMLInputElement>(null)
   const [progress, setProgress] = useState<number | null>(null)
 
@@ -73,7 +75,9 @@ export function PhotoField({
           <Button variant="secondary" onClick={() => input.current?.click()} disabled={progress !== null} className="flex-1">
             Replace
           </Button>
-          <Button variant="secondary" onClick={() => onChange(null)} disabled={progress !== null}>
+          <Button variant="secondary" onClick={async () => {
+              if (await confirm({ title: 'Remove this photo?', description: `The plain placeholder shows instead. ${saveNote}`, confirmLabel: 'Remove photo', danger: true })) onChange(null)
+            }} disabled={progress !== null}>
             Remove
           </Button>
         </div>

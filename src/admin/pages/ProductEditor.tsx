@@ -69,6 +69,7 @@ function Editor({ product, categories }: { product?: AdminProduct; categories: A
     const problems: typeof errors = {}
     if (!draft.name.trim()) problems.name = 'Enter a name.'
     if (!(draft.price > 0)) problems.price = 'Enter a price in naira.'
+    if (!draft.category) problems.category = 'Choose a category.'
     if (draft.colours.length === 0) problems.colours = 'Choose at least one colour.'
     setErrors(problems)
     if (Object.keys(problems).length) {
@@ -124,6 +125,11 @@ function Editor({ product, categories }: { product?: AdminProduct; categories: A
         )}
       </div>
 
+      {product && !product.category && (
+        <p role="status" className="mb-6 rounded-lg bg-warn-soft px-5 py-4 text-sm">
+          Its category was deleted, so it’s hidden from the shop. Choose a new category and turn on “Show on the website” to put it back.
+        </p>
+      )}
       <fieldset disabled={!canWrite} className="grid gap-6 lg:grid-cols-[18rem_1fr]">
         <div className="space-y-6">
           <PhotoField value={draft.image} onChange={(url) => set('image', url)} />
@@ -141,15 +147,17 @@ function Editor({ product, categories }: { product?: AdminProduct; categories: A
               <Field label="Name" error={errors.name} className="sm:col-span-2">
                 <input value={draft.name} onChange={(e) => set('name', e.target.value)} placeholder="e.g. Alaari gele" className={inputClass} />
               </Field>
-              <Field label="Category" hint={<>Add or rename them under <Link to="/admin/categories" className="underline underline-offset-2 hover:text-ink">Categories</Link>.</>}>
+              <Field label="Category" error={errors.category} hint={<>Add or rename them under <Link to="/admin/categories" className="underline underline-offset-2 hover:text-ink">Categories</Link>.</>}>
                 <Choice
                   value={draft.category}
                   onChange={(v) => {
                     const category = v
+                    setErrors((e) => ({ ...e, category: undefined }))
                     setDraft((d) => ({ ...d, category, kind: usualKind[category] ?? d.kind, priceNote: category === asoEbiCategory ? 'per guest' : d.priceNote === 'per guest' ? '' : d.priceNote }))
                   }}
                   options={categories.map((c) => ({ value: c.slug, label: c.published ? c.name : `${c.name} (hidden)` }))}
                   label="Category"
+                  placeholder="Choose a category"
                 />
               </Field>
               <Field label="Type" hint="Used by the shop’s filters.">
@@ -214,11 +222,11 @@ function Editor({ product, categories }: { product?: AdminProduct; categories: A
   )
 }
 
-function Choice({ value, onChange, options, label }: { value: string; onChange: (v: string) => void; options: { value: string; label: string }[]; label: string }) {
+function Choice({ value, onChange, options, label, placeholder }: { value: string; onChange: (v: string) => void; options: { value: string; label: string }[]; label: string; placeholder?: string }) {
   return (
     <Select value={value} onValueChange={onChange}>
       <SelectTrigger aria-label={label} className={`${inputClass} justify-between font-normal`}>
-        <SelectValue />
+        <SelectValue placeholder={placeholder} />
       </SelectTrigger>
       <SelectContent>
         {options.map((o) => (

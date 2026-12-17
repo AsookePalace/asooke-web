@@ -132,19 +132,21 @@ function CategoryEditor({ category, taken, onDone }: { category?: AdminCategory;
 
   const remove = async () => {
     if (!category) return
-    if (category.productCount > 0) {
-      toast.error(`Move its ${category.productCount} product${category.productCount === 1 ? '' : 's'} to another category first.`)
-      return
-    }
+    const n = category.productCount
+    const products = `${n} product${n === 1 ? '' : 's'}`
     const ok = await confirm({
       title: `Delete ${category.name}?`,
-      description: `Its page (/shop/${category.slug}) and homepage tile go. To take it off the website for a while instead, turn off “Show on the website”.`,
+      description: n
+        ? `Its page and homepage tile go. Its ${products} won’t be deleted, but ${n === 1 ? 'it’s' : 'they’re'} hidden from the shop until you give ${n === 1 ? 'it' : 'them'} a new category in Products. To take the category off the website for a while instead, turn off “Show on the website”.`
+        : `Its page (/shop/${category.slug}) and homepage tile go. To take it off the website for a while instead, turn off “Show on the website”.`,
       confirmLabel: 'Delete category',
       danger: true,
     })
     if (!ok) return
-    const result = await run(() => adminApi(`/categories/${category._id}`, { method: 'DELETE' }), 'Category deleted.')
-    if (result.ok) onDone(true)
+    const result = await run(() => adminApi(`/categories/${category._id}`, { method: 'DELETE' }))
+    if (!result.ok) return
+    toast.success(n ? `Category deleted. Its ${products} ${n === 1 ? 'is' : 'are'} hidden until you give ${n === 1 ? 'it' : 'them'} a new category.` : 'Category deleted.')
+    onDone(true)
   }
 
   return (

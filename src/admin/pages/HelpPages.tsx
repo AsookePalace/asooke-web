@@ -118,8 +118,15 @@ function FaqEditor({ groups, onChange }: { groups: FaqGroup[]; onChange: (g: Faq
   const setGroup = (i: number, g: FaqGroup) => onChange(groups.map((x, n) => (n === i ? g : x)))
   const removeGroup = async (i: number) => {
     const g = groups[i]!
-    if (g.items.length && !(await confirm({ title: `Remove “${g.title || 'this group'}”?`, description: `Its ${g.items.length} question${g.items.length === 1 ? '' : 's'} will be removed too, once you save.`, confirmLabel: 'Remove', danger: true }))) return
+    const description = g.items.length ? `Its ${g.items.length} question${g.items.length === 1 ? '' : 's'} will be removed too, once you save.` : 'It’s removed from the FAQ once you save.'
+    if (!(await confirm({ title: `Remove “${g.title || 'this group'}”?`, description, confirmLabel: 'Remove group', danger: true }))) return
     onChange(groups.filter((_, n) => n !== i))
+  }
+  const removeQuestion = async (gi: number, qi: number) => {
+    const g = groups[gi]!
+    const q = g.items[qi]!
+    if (!(await confirm({ title: 'Remove this question?', description: q.question ? `“${q.question}” is removed from the FAQ once you save.` : 'It’s removed from the FAQ once you save.', confirmLabel: 'Remove question', danger: true }))) return
+    setGroup(gi, { ...g, items: g.items.filter((_, n) => n !== qi) })
   }
 
   return (
@@ -149,7 +156,7 @@ function FaqEditor({ groups, onChange }: { groups: FaqGroup[]; onChange: (g: Faq
                     </Field>
                   </div>
                   <div className="mt-7 flex flex-col gap-1">
-                    <IconButton label="Remove question" onClick={() => setGroup(gi, { ...g, items: g.items.filter((_, n) => n !== qi) })} danger>
+                    <IconButton label="Remove question" onClick={() => void removeQuestion(gi, qi)} danger>
                       <Trash2 className="size-4" />
                     </IconButton>
                   </div>
@@ -172,6 +179,12 @@ function FaqEditor({ groups, onChange }: { groups: FaqGroup[]; onChange: (g: Faq
 /* ------------------------------------------------------- Shipping, Returns */
 
 function PolicyEditor({ page, onChange }: { page: PolicyPage; onChange: (p: PolicyPage) => void }) {
+  const confirm = useConfirm()
+  const removeSection = async (i: number) => {
+    const s = page.sections[i]!
+    if (!(await confirm({ title: s.title ? `Remove “${s.title}”?` : 'Remove this section?', description: 'The heading and its text are removed from the page once you save.', confirmLabel: 'Remove section', danger: true }))) return
+    onChange({ ...page, sections: page.sections.filter((_, n) => n !== i) })
+  }
   const setSection = (i: number, s: PolicyPage['sections'][number]) => onChange({ ...page, sections: page.sections.map((x, n) => (n === i ? s : x)) })
   return (
     <div className="space-y-6">
@@ -186,7 +199,7 @@ function PolicyEditor({ page, onChange }: { page: PolicyPage; onChange: (p: Poli
             <Field label="Heading" className="flex-1">
               <input value={s.title} onChange={(e) => setSection(i, { ...s, title: e.target.value })} className={`${inputClass} font-medium`} />
             </Field>
-            <IconButton label="Remove section" onClick={() => onChange({ ...page, sections: page.sections.filter((_, n) => n !== i) })} danger>
+            <IconButton label="Remove section" onClick={() => void removeSection(i)} danger>
               <Trash2 className="size-4" />
             </IconButton>
           </div>

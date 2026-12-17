@@ -84,6 +84,7 @@ export function ProductsPage() {
                         <EyeOff className="mr-1 size-3" aria-hidden="true" /> Hidden
                       </Badge>
                     )}
+                    {!p.category && <Badge tone="red">No category</Badge>}
                     {p.newIn && <Badge tone="amber">New</Badge>}
                   </span>
                 </div>
