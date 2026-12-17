@@ -1,5 +1,5 @@
 import { Link, useSearchParams } from 'react-router'
-import { container, primaryButton } from '../components/layout'
+import { container, pageBottom, primaryButton } from '../components/layout'
 import { PageHeader, ProductList } from '../components/ui'
 import { categories, products } from '../data/catalog'
 
@@ -22,7 +22,7 @@ export function SearchPage() {
         title={q ? `Results for “${q}”` : 'Search'}
         intro={q ? `${results.length} ${results.length === 1 ? 'piece' : 'pieces'} found` : 'Use the search in the header to find a piece.'}
       />
-      <div className={`${container} pb-20 lg:pb-28`}>
+      <div className={`${container} ${pageBottom}`}>
         {results.length > 0 ? (
           <ProductList products={results} />
         ) : (

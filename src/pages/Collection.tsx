@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
-import { container, focus, primaryButton, textLink } from '../components/layout'
+import { container, focus, pageBottom, primaryButton, textLink } from '../components/layout'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/Select'
 import { PageBanner, ProductList } from '../components/ui'
 import {
@@ -267,7 +267,7 @@ export function CollectionPage() {
         </div>
       </div>
 
-      <div className={`${container} pb-16 lg:pb-24`}>
+      <div className={`${container} ${pageBottom}`}>
         {/* Mobile: filter button and sort */}
         <div className="flex items-center justify-between border-y border-seam py-3 lg:hidden">
           <button type="button" onClick={() => setSheetOpen(true)} className={`cursor-pointer text-sm font-medium underline underline-offset-4 ${focus}`}>

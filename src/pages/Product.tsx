@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router'
-import { container, focus, primaryButton, textLink } from '../components/layout'
+import { container, focus, primaryButton, sectionTop, textLink } from '../components/layout'
 import { PhotoSlot } from '../components/PhotoSlot'
 import { PageHeader, ProductSection, QuantityStepper } from '../components/ui'
 import { asoEbiMinimum, categoryBySlug, formatPrice, productById, products, swatchClass, type Colour } from '../data/catalog'
@@ -148,7 +148,7 @@ function ProductView({ productId }: { productId: string }) {
       </div>
 
       {/* About this piece */}
-      <section aria-labelledby="about-title" className={`${container} pt-16 lg:pt-24`}>
+      <section aria-labelledby="about-title" className={`${container} ${sectionTop}`}>
         <div className="grid gap-8 border-t border-seam pt-10 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:gap-16">
           <div>
             <h2 id="about-title" className="font-display text-2xl font-normal tracking-[-0.02em] lg:text-3xl">

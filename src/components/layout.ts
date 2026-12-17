@@ -7,8 +7,14 @@ export const container = `mx-auto max-w-[90rem] ${gutter}`
 export const focus = 'focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink'
 export const focusOnDark = 'focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-paper'
 
+// Vertical rhythm, used on every page: one spacing between sections (64px phone / 96px desktop),
+// and the same amount at the bottom of a page before the footer. Don't hand-write section padding.
+export const sectionY = 'py-16 lg:py-24'
+export const sectionTop = 'pt-16 lg:pt-24'
+export const pageBottom = 'pb-16 lg:pb-24'
+
 // Content sections: same padding, narrow width option, title style and title-to-content gap
-export const section = `${container} scroll-mt-24 py-16 lg:py-20`
+export const section = `${container} scroll-mt-24 ${sectionY}`
 export const sectionInner = 'mx-auto max-w-6xl'
 export const sectionTitle = 'font-display font-normal tracking-[-0.02em] text-3xl/tight lg:text-4xl/tight'
 /** Smaller section title for secondary sections (e.g. "You may also like" on product pages). */

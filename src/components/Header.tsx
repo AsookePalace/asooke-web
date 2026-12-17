@@ -112,7 +112,7 @@ export function Header() {
             aria-label="Chat with us on WhatsApp (opens WhatsApp)"
             className={`grid size-10 place-items-center transition-colors hover:bg-shelf md:mr-3 md:flex md:h-auto md:w-auto md:items-center md:gap-2 md:bg-ink md:px-6 md:py-3.5 md:text-paper md:hover:bg-ink/85 ${focus}`}
           >
-            <ChatIcon className="size-5 md:size-4" />
+            <ChatIcon className="size-[1.375rem] md:size-[1.125rem]" />
             <span aria-hidden="true" className="hidden text-sm font-medium md:inline">
               Chat on WhatsApp
             </span>

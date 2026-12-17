@@ -3,7 +3,7 @@ import { Link } from 'react-router'
 import { formatPrice, listNames, swatchClass, type Colour, type Product } from '../data/catalog'
 import { photoFor } from '../data/photos'
 import { useShop } from '../state/shop'
-import { afterTitle, container, focus, gutter, lightButton, sectionTitle, sectionTitleSmall } from './layout'
+import { afterTitle, container, focus, gutter, lightButton, sectionTitle, sectionTitleSmall, sectionY } from './layout'
 import { PhotoSlot } from './PhotoSlot'
 
 /** Internal routes use the router; "#anchors" and external links use a plain <a>. */
@@ -267,7 +267,7 @@ export function ProductSection({
   small?: boolean
 }) {
   return (
-    <section id={id} aria-labelledby={`${id}-title`} className={`${container} scroll-mt-24 py-16 lg:py-20`}>
+    <section id={id} aria-labelledby={`${id}-title`} className={`${container} scroll-mt-24 ${sectionY}`}>
       <SectionHeader id={`${id}-title`} title={title} links={links} small={small} />
       <ProductList products={products} className={afterTitle} />
     </section>

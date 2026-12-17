@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { Link, NavLink, useParams } from 'react-router'
-import { container, focus, focusOnDark, textLink } from '../components/layout'
+import { container, focus, focusOnDark, sectionY, textLink } from '../components/layout'
 import { asoEbiMinimum } from '../data/catalog'
 import { whatsappLink } from '../data/site'
 import { FaqPage } from './Faq'
@@ -223,7 +223,7 @@ export function HelpPage() {
         </div>
       </header>
 
-      <div className={`${container} grid gap-10 py-14 lg:grid-cols-12 lg:gap-10 lg:py-20`}>
+      <div className={`${container} grid gap-10 ${sectionY} lg:grid-cols-12`}>
         <nav aria-label="Help topics" className="-mx-6 overflow-x-auto px-6 [scrollbar-width:none] sm:mx-0 sm:px-0 lg:sticky lg:top-36 lg:col-span-3 lg:self-start">
           <ul className="flex gap-2 lg:flex-col lg:gap-1">
             {topics.map((t) => (

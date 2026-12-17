@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { container, focus, textLink } from '../components/layout'
+import { container, focus, pageBottom, sectionY, textLink } from '../components/layout'
 import { PageBanner, PhotoStrip } from '../components/ui'
 import { directionsLink, formatPhone, mapEmbedUrl, site, whatsappLink } from '../data/site'
 
@@ -74,7 +74,7 @@ export function ContactPage() {
         focal="object-top"
       />
 
-      <section className={`${container} py-16 lg:py-24`}>
+      <section className={`${container} ${sectionY}`}>
         <div className="grid gap-12 lg:grid-cols-12 lg:gap-10">
           <h2 className="text-sm font-medium lg:col-span-3">Write to us</h2>
 
@@ -105,7 +105,7 @@ export function ContactPage() {
       </section>
 
       {/* Map: where to find the showroom */}
-      <section aria-labelledby="visit-title" className={`${container} pb-16 lg:pb-24`}>
+      <section aria-labelledby="visit-title" className={`${container} ${pageBottom}`}>
         <div className="grid gap-8 border-t border-seam pt-12 lg:grid-cols-12 lg:gap-10 lg:pt-16">
           <div className="lg:col-span-3">
             <h2 id="visit-title" className="text-sm font-medium">

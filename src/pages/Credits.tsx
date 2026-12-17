@@ -1,4 +1,4 @@
-import { container, textLink } from '../components/layout'
+import { container, pageBottom, textLink } from '../components/layout'
 import { PageHeader } from '../components/ui'
 import { photoCredits } from '../data/photos'
 
@@ -12,7 +12,7 @@ export function CreditsPage() {
         title="Photo credits"
         intro="Photos on this preview are openly licensed and used with thanks. They stand in until our own photography is ready."
       />
-      <div className={`${container} pb-20 lg:pb-28`}>
+      <div className={`${container} ${pageBottom}`}>
         <ul className="max-w-3xl divide-y divide-seam border-y border-seam text-ui">
           {entries.map(([key, c]) => (
             <li key={key} className="flex flex-col gap-1 py-3 sm:flex-row sm:justify-between sm:gap-6">

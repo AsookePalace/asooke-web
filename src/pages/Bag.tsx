@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
-import { container, focus, primaryButton, textLink } from '../components/layout'
+import { container, focus, pageBottom, primaryButton, textLink } from '../components/layout'
 import { PhotoSlot } from '../components/PhotoSlot'
 import { PageHeader, QuantityStepper } from '../components/ui'
 import { asoEbiMinimum, formatPrice, productById, swatchClass } from '../data/catalog'
@@ -23,7 +23,7 @@ export function BagPage() {
     return (
       <>
         <PageHeader crumbs={[{ label: 'Bag' }]} title="Your bag" />
-        <div className={`${container} pb-20 lg:pb-28`}>
+        <div className={`${container} ${pageBottom}`}>
           <p className="text-lg">Your bag is empty.</p>
           <p className="mt-2 text-muted">Browse the collection to find your next piece.</p>
           <div className="mt-8 flex flex-wrap gap-3">
@@ -39,7 +39,7 @@ export function BagPage() {
   return (
     <>
       <PageHeader crumbs={[{ label: 'Bag' }]} title="Your bag" />
-      <div className={`${container} grid gap-10 pb-20 lg:grid-cols-[1fr_22rem] lg:gap-16 lg:pb-28`}>
+      <div className={`${container} grid gap-10 ${pageBottom} lg:grid-cols-[1fr_22rem] lg:gap-16`}>
         <ul className="border-t border-seam">
           {lines.map((l) => {
             const min = l.product.priceNote === 'per guest' ? asoEbiMinimum : 1

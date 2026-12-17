@@ -57,7 +57,7 @@ export function Footer() {
               rel="noreferrer"
               className={`mt-6 inline-flex items-center gap-2 bg-paper px-5 py-3 text-sm font-medium text-ink transition-colors hover:bg-shelf ${focusOnDark}`}
             >
-              <ChatIcon className="size-4" />
+              <ChatIcon className="size-5" />
               Chat on WhatsApp
             </a>
             <p className="mt-4 text-sm text-paper/50">{site.hours}</p>

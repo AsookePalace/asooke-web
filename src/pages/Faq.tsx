@@ -1,6 +1,6 @@
 import { useId, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
-import { container, focus, textLink } from '../components/layout'
+import { container, focus, sectionY, textLink } from '../components/layout'
 import { PageBanner, PhotoStrip } from '../components/ui'
 import { asoEbiMinimum } from '../data/catalog'
 
@@ -130,7 +130,7 @@ export function FaqPage() {
         brief="A hand gently gathering emerald and gold hand-woven aṣọ-òkè in soft window light"
       />
 
-      <section className={`${container} py-14 lg:py-20`}>
+      <section className={`${container} ${sectionY}`}>
         <div className="grid gap-10 lg:grid-cols-12 lg:gap-10">
           <nav aria-label="Question topics" className="hidden lg:sticky lg:top-36 lg:col-span-3 lg:block lg:self-start">
             <ul className="space-y-2.5 text-ui">
