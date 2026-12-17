@@ -7,8 +7,6 @@ import { Toggle } from '../components/Toggle'
 import { PageBanner, ProductList } from '../components/ui'
 import {
   audiences,
-  categories,
-  categoryBySlug,
   formatPrice,
   isAudience,
   isFor,
@@ -81,7 +79,7 @@ function CheckRow({ label, count, checked, onChange }: { label: ReactNode; count
 
 function FilterPanel({ filters, toggle }: { filters: Filters; toggle: (g: Group, v: string) => void }) {
   const { currency } = useShop()
-  const { products: allProducts } = useStorefront()
+  const { products: allProducts, categories } = useStorefront()
   // How many pieces this option would show, given the other groups' choices
   const count = (g: Group, v: string) => allProducts.filter((p) => matches(p, { ...filters, [g]: [v] } as Filters)).length
 
@@ -142,7 +140,7 @@ export function CollectionPage() {
   const [params] = useSearchParams()
   const navigate = useNavigate()
   const { currency } = useShop()
-  const { products: allProducts, loading: storeLoading } = useStorefront()
+  const { products: allProducts, loading: storeLoading, categories, categoryBySlug } = useStorefront()
   const [sheetOpen, setSheetOpen] = useState(false)
 
   const pathCategory = categoryBySlug(slug)
@@ -156,7 +154,7 @@ export function CollectionPage() {
     return () => document.removeEventListener('keydown', onKey)
   }, [sheetOpen])
 
-  if (slug && !pathCategory && !pathAudience) return <NotFoundPage />
+  if (slug && !pathCategory && !pathAudience) return storeLoading ? <div aria-busy="true" className="min-h-[70svh]" /> : <NotFoundPage />
 
   const filters: Filters = {
     for: [...new Set([...(pathAudience ? [pathAudience] : []), ...readList(params, 'for', ['women', 'men'] as const)])],
@@ -191,7 +189,7 @@ export function CollectionPage() {
 
   const chips: { label: string; group: Group; value: string }[] = [
     ...filters.for.map((v) => ({ label: audiences[v].name, group: 'for' as const, value: v })),
-    ...filters.cat.map((v) => ({ label: categoryBySlug(v)!.name, group: 'cat' as const, value: v })),
+    ...filters.cat.map((v) => ({ label: categoryBySlug(v)?.name ?? v, group: 'cat' as const, value: v })),
     ...filters.colour.map((v) => ({ label: v, group: 'colour' as const, value: v })),
     ...filters.price.map((v) => {
       const b = priceBands.find((x) => x.key === v)!

@@ -1,6 +1,7 @@
-// The catalogue's fixed lists (categories, types, colours) and the built-in starting range. When the website is
-// connected to the API (VITE_API_URL), products come from there and are managed in the admin; the lists here must
-// match the API's (asooke-api/src/config/catalog.ts). The starting range is only used when there's no API.
+// The catalogue's fixed lists (types, colours) and the built-in starting range and categories. When the website is
+// connected to the API (VITE_API_URL), categories and products come from there and are managed in the admin; types
+// and colours here must match the API's (asooke-api/src/config/catalog.ts). The starting range is only used when
+// there's no API.
 
 export type Currency = 'NGN' | 'GBP' | 'USD'
 
@@ -14,11 +15,24 @@ export const formatPrice = (naira: number, currency: Currency) =>
     maximumFractionDigits: currency === 'NGN' ? 0 : 2,
   }).format(naira / nairaPer[currency])
 
-export type CategorySlug = 'gele' | 'ipele' | 'iro' | 'agbada' | 'fila' | 'aso-ebi'
+/** A category's web address part, e.g. "gele" in /shop/gele. Categories are added in the admin. */
+export type CategorySlug = string
 
-export type Category = { slug: CategorySlug; name: string; intro: string; brief: string }
+/** The one category built into the shop: per-guest pricing and the homepage's aso ebi links rely on it. */
+export const asoEbiCategory = 'aso-ebi'
 
-export const categories: Category[] = [
+export type Category = {
+  slug: CategorySlug
+  name: string
+  intro: string
+  /** The homepage tile photo, uploaded in the admin */
+  image?: string | null
+  /** What the tile photo should show; the placeholder's caption and the photo's alt text */
+  brief: string
+}
+
+/** The categories the shop started with, used when the website isn't connected to the API. */
+export const starterCategories: Category[] = [
   { slug: 'gele', name: 'Gele', intro: 'Head ties woven stiff enough to hold a tall, sculpted shape all day.', brief: 'Model in a tied alaari gele, head and shoulders' },
   { slug: 'ipele', name: 'Ipele', intro: 'Shoulder pieces to drape over a buba, or pair with a matching gele.', brief: 'Ipele draped over one shoulder, full length' },
   { slug: 'iro', name: 'Iro', intro: 'Wrappers in full lengths, woven strip by strip and sewn edge to edge.', brief: 'Iro wrapper with buba, full length' },
@@ -26,8 +40,6 @@ export const categories: Category[] = [
   { slug: 'fila', name: 'Fila', intro: 'Caps made to your head size, in cloth to match the rest of your outfit.', brief: 'Fila cap worn with agbada, head and shoulders' },
   { slug: 'aso-ebi', name: 'Aso ebi bundles', intro: 'Matching cloth for your whole party, priced per guest from 10 guests.', brief: 'Group of four in matching cloth' },
 ]
-
-export const categoryBySlug = (slug: string | undefined) => categories.find((c) => c.slug === slug)
 
 export const colours = ['Gold', 'Wine', 'Emerald', 'Coral', 'Navy', 'Sky blue', 'Purple', 'Green', 'Ivory', 'Silver', 'Black', 'Orange'] as const
 export type Colour = (typeof colours)[number]

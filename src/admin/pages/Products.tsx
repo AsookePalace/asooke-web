@@ -1,11 +1,11 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { EyeOff, ImageOff, Plus, Search } from 'lucide-react'
-import { categories, swatchClass } from '../../data/catalog'
+import { swatchClass } from '../../data/catalog'
 import { adminApi } from '../client'
 import { useResource } from '../hooks'
 import { useMe } from '../session'
-import type { AdminProduct } from '../types'
+import type { AdminCategory, AdminProduct } from '../types'
 import { Badge, Empty, LoadError, Loading, PageTitle } from '../ui'
 import { button, focusRing, inputClass } from '../styles'
 import { naira } from '../format'
@@ -14,6 +14,7 @@ import { naira } from '../format'
 export function ProductsPage() {
   const { canWrite } = useMe()
   const { data, error, reload } = useResource('/products', () => adminApi<AdminProduct[]>('/products'))
+  const categories = useResource('/categories', () => adminApi<AdminCategory[]>('/categories')).data ?? []
   const [category, setCategory] = useState<string>('all')
   const [q, setQ] = useState('')
 

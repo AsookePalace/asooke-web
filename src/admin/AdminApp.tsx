@@ -3,6 +3,7 @@ import { Route, Routes } from 'react-router'
 import { Toaster } from 'sonner'
 import logo from '../assets/asooke-palace-logo.png'
 import { apiConfigured } from '../lib/api'
+import { CategoriesPage } from './pages/Categories'
 import { HelpPagesPage } from './pages/HelpPages'
 import { LoginPage } from './pages/Login'
 import { MessagesPage } from './pages/Messages'
@@ -29,6 +30,7 @@ export default function AdminApp() {
             <Route path="orders/:id" element={<OrderDetailPage />} />
             <Route path="products" element={<ProductsPage />} />
             <Route path="products/:id" element={<ProductEditorPage />} />
+            <Route path="categories" element={<CategoriesPage />} />
             <Route path="messages" element={<MessagesPage />} />
             <Route path="help-pages" element={<HelpPagesPage />} />
             <Route path="settings" element={<SettingsPage />} />

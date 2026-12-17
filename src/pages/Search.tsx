@@ -1,18 +1,17 @@
 import { Link, useSearchParams } from 'react-router'
 import { container, pageBottom, primaryButton } from '../components/layout'
 import { PageHeader, ProductList } from '../components/ui'
-import { categories } from '../data/catalog'
 import { useStorefront } from '../state/storefront'
 
 /** /search?q=: matches product names, descriptions and categories. */
 export function SearchPage() {
   const [params] = useSearchParams()
-  const { products } = useStorefront()
+  const { products, categoryBySlug } = useStorefront()
   const q = (params.get('q') ?? '').trim()
   const words = q.toLowerCase().split(/\s+/).filter(Boolean)
   const results = words.length
     ? products.filter((p) => {
-        const text = `${p.name} ${p.description} ${categories.find((c) => c.slug === p.category)?.name} ${p.colours.join(' ')}`.toLowerCase()
+        const text = `${p.name} ${p.description} ${categoryBySlug(p.category)?.name ?? ''} ${p.colours.join(' ')}`.toLowerCase()
         return words.every((w) => text.includes(w))
       })
     : []

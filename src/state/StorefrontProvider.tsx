@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { starterProducts, type Colour, type Product } from '../data/catalog'
+import { starterCategories, starterProducts, type Category, type Colour, type Product } from '../data/catalog'
 import { defaultHelp, type HelpContent } from '../data/help'
 import { site as defaultSite } from '../data/site'
 import { api, apiConfigured } from '../lib/api'
@@ -7,6 +7,7 @@ import { StorefrontContext, type SiteDetails, type Storefront } from './storefro
 
 /** A product as the API sends it. */
 type ApiProduct = Omit<Product, 'isNew' | 'brief' | 'priceNote' | 'colours'> & { newIn: boolean; priceNote: string; colours: Colour[] }
+type ApiCategory = Omit<Category, 'brief'>
 type ApiSettings = Partial<Record<'whatsappNumber' | 'asoEbiWhatsappNumber' | 'email' | 'showroomAddress' | 'mapQuery' | 'hours' | 'instagram' | 'tiktok' | 'facebook', string>>
 
 const fromApi = (p: ApiProduct): Product => ({
@@ -31,8 +32,8 @@ const mergeSite = (s: ApiSettings): SiteDetails => ({
 export function StorefrontProvider({ children }: { children: ReactNode }) {
   const [store, setStore] = useState<Storefront>(() =>
     apiConfigured
-      ? { status: 'loading', products: [], site: defaultSite, help: defaultHelp }
-      : { status: 'ready', products: starterProducts, site: defaultSite, help: defaultHelp },
+      ? { status: 'loading', categories: [], products: [], site: defaultSite, help: defaultHelp }
+      : { status: 'ready', categories: starterCategories, products: starterProducts, site: defaultSite, help: defaultHelp },
   )
   const [attempt, setAttempt] = useState(0)
 
@@ -42,8 +43,9 @@ export function StorefrontProvider({ children }: { children: ReactNode }) {
     const load = async () => {
       for (let tries = 0; tries < 3; tries++) {
         try {
-          const { products, settings, help } = await api<{ products: ApiProduct[]; settings: ApiSettings; help?: HelpContent }>('/storefront')
-          if (live) setStore({ status: 'ready', products: products.map(fromApi), site: mergeSite(settings), help: help ?? defaultHelp })
+          const { categories, products, settings, help } = await api<{ categories?: ApiCategory[]; products: ApiProduct[]; settings: ApiSettings; help?: HelpContent }>('/storefront')
+          const shown = categories ? categories.map((c) => ({ ...c, brief: c.name })) : starterCategories
+          if (live) setStore({ status: 'ready', categories: shown, products: products.map(fromApi), site: mergeSite(settings), help: help ?? defaultHelp })
           return
         } catch {
           await new Promise((r) => setTimeout(r, 1000 * (tries + 1)))

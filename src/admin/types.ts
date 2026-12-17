@@ -19,6 +19,19 @@ export type AdminProduct = {
   updatedAt: string
 }
 
+export type AdminCategory = {
+  _id: string
+  slug: string
+  name: string
+  intro: string
+  image: string | null
+  published: boolean
+  position: number
+  /** Aso ebi: can be renamed, not removed or hidden */
+  builtIn: boolean
+  productCount: number
+}
+
 export const orderStatuses = ['new', 'confirmed', 'paid', 'dispatched', 'delivered', 'cancelled'] as const
 export type OrderStatus = (typeof orderStatuses)[number]
 

@@ -5,7 +5,7 @@ import { afterTitle, container, focus, lightButton, section, sectionInner } from
 import { PhotoSlot } from '../components/PhotoSlot'
 import { Banner, ProductSection, SectionHeader } from '../components/ui'
 import { photoFor } from '../data/photos'
-import { categories, kindLabels, type Kind } from '../data/catalog'
+import { asoEbiCategory, kindLabels, type Kind } from '../data/catalog'
 import { useStorefront } from '../state/storefront'
 
 // AI-generated (Codex) cloth close-ups made for this site; they show regardless of the stock-photo switch
@@ -65,25 +65,29 @@ function Hero() {
 }
 
 function Categories() {
+  const { categories } = useStorefront()
   return (
     <section id="categories" aria-labelledby="categories-title" className={section}>
       <div className={sectionInner}>
         <SectionHeader id="categories-title" title="Shop by category" centred />
         <ul className={`${afterTitle} grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3`}>
-          {categories.map((c, i) => (
+          {categories.map((c, i) => {
+            const photo = c.image || photoFor(`cat-${c.slug}`)
+            return (
             // Phones show the first four; the rest appear from tablet up
             <li key={c.slug} className={i >= 4 ? 'hidden sm:block' : undefined}>
               <Link to={`/shop/${c.slug}`} className={`group relative block ${focus} focus-visible:-outline-offset-2`}>
-                <PhotoSlot brief={c.brief} src={photoFor(`cat-${c.slug}`)} backdrop focal="object-top" className="aspect-[4/5] transition-[filter] group-hover:brightness-95" />
+                <PhotoSlot brief={c.brief} src={photo} backdrop focal="object-top" className="aspect-[4/5] transition-[filter] group-hover:brightness-95" />
                 {/* With a photo, a dark fade keeps the white label readable */}
-                {photoFor(`cat-${c.slug}`) && <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1/3 bg-linear-to-t from-night/70 to-transparent" />}
-                <span className={`absolute right-14 bottom-4 left-4 text-base/snug font-medium sm:text-lg/snug ${photoFor(`cat-${c.slug}`) ? 'text-paper' : ''}`}>{c.name}</span>
+                {photo && <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1/3 bg-linear-to-t from-night/70 to-transparent" />}
+                <span className={`absolute right-14 bottom-4 left-4 text-base/snug font-medium sm:text-lg/snug ${photo ? 'text-paper' : ''}`}>{c.name}</span>
                 <span className="absolute right-4 bottom-4 grid size-8 place-items-center rounded-full bg-paper transition-transform group-hover:translate-x-0.5 sm:size-9">
                   <ArrowIcon />
                 </span>
               </Link>
             </li>
-          ))}
+            )
+          })}
         </ul>
         <Link to="/shop" className={`mt-6 block text-center text-ui font-medium underline underline-offset-4 sm:hidden ${focus}`}>
           See all categories
@@ -96,7 +100,7 @@ function Categories() {
 const asoEbiKinds: Kind[] = ['gele', 'ipele', 'set', 'agbada-fila']
 
 export function HomePage() {
-  const asoEbiProducts = useStorefront().productsIn('aso-ebi').slice(0, 8)
+  const asoEbiProducts = useStorefront().productsIn(asoEbiCategory).slice(0, 8)
   return (
     <>
       <Hero />

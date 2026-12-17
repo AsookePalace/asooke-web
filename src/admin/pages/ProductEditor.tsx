@@ -1,14 +1,14 @@
-import { useRef, useState, type FormEvent } from 'react'
+import { useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
-import { ArrowLeft, ExternalLink, ImagePlus, Trash2 } from 'lucide-react'
+import { ArrowLeft, ExternalLink, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../components/Select'
-import { categories, colours, kindLabels, swatchClass, type CategorySlug, type Colour, type Kind, type ProductAudience } from '../../data/catalog'
-import { errorText } from '../../lib/api'
-import { adminApi, adminUpload } from '../client'
+import { asoEbiCategory, colours, kindLabels, swatchClass, type Colour, type Kind, type ProductAudience } from '../../data/catalog'
+import { adminApi } from '../client'
+import { PhotoField } from '../PhotoField'
 import { useAction, useResource } from '../hooks'
 import { useMe } from '../session'
-import type { AdminProduct } from '../types'
+import type { AdminCategory, AdminProduct } from '../types'
 import { Button, Field, LoadError, Loading, Panel, Toggle } from '../ui'
 import { focusRing, inputClass } from '../styles'
 import { useConfirm } from '../confirm'
@@ -31,8 +31,8 @@ const blank: Draft = {
   position: 0,
 }
 
-/** The type that usually goes with each category, picked for you when the category changes. */
-const usualKind: Record<CategorySlug, Kind> = { gele: 'gele', ipele: 'ipele', iro: 'set', agbada: 'agbada-fila', fila: 'agbada-fila', 'aso-ebi': 'set' }
+/** The type that usually goes with the starting categories, picked for you when the category changes. */
+const usualKind: Partial<Record<string, Kind>> = { gele: 'gele', ipele: 'ipele', iro: 'set', agbada: 'agbada-fila', fila: 'agbada-fila', 'aso-ebi': 'set' }
 const audienceLabels: Record<ProductAudience, string> = { women: 'Women', men: 'Men', both: 'Women and men' }
 const priceNoteLabels = { '': 'Each', 'per guest': 'Per guest (aso ebi)', 'per pair': 'Per pair' } as const
 
@@ -41,19 +41,22 @@ export function ProductEditorPage() {
   const { id = 'new' } = useParams()
   const isNew = id === 'new'
   const existing = useResource(isNew ? null : `/products/${id}`, () => adminApi<AdminProduct>(`/products/${id}`))
+  const categories = useResource('/categories', () => adminApi<AdminCategory[]>('/categories'))
+  if (categories.error && !categories.data) return <LoadError message={categories.error} retry={categories.reload} />
   if (!isNew) {
     if (existing.error && !existing.data) return <LoadError message={existing.error} retry={existing.reload} />
     if (!existing.data) return <Loading />
   }
-  return <Editor key={existing.data?._id ?? 'new'} product={existing.data} />
+  if (!categories.data) return <Loading />
+  return <Editor key={existing.data?._id ?? 'new'} product={existing.data} categories={categories.data} />
 }
 
-function Editor({ product }: { product?: AdminProduct }) {
+function Editor({ product, categories }: { product?: AdminProduct; categories: AdminCategory[] }) {
   const { canWrite } = useMe()
   const navigate = useNavigate()
   const confirm = useConfirm()
   const { run, busy } = useAction()
-  const [draft, setDraft] = useState<Draft>(() => (product ? { ...product } : blank))
+  const [draft, setDraft] = useState<Draft>(() => (product ? { ...product } : { ...blank, category: categories.find((c) => c.slug === blank.category)?.slug ?? categories[0]?.slug ?? '' }))
   const [errors, setErrors] = useState<Partial<Record<keyof Draft, string>>>({})
   const [savedName, setSavedName] = useState(product?.name ?? '')
   const set = <K extends keyof Draft>(key: K, value: Draft[K]) => {
@@ -138,14 +141,14 @@ function Editor({ product }: { product?: AdminProduct }) {
               <Field label="Name" error={errors.name} className="sm:col-span-2">
                 <input value={draft.name} onChange={(e) => set('name', e.target.value)} placeholder="e.g. Alaari gele" className={inputClass} />
               </Field>
-              <Field label="Category">
+              <Field label="Category" hint={<>Add or rename them under <Link to="/admin/categories" className="underline underline-offset-2 hover:text-ink">Categories</Link>.</>}>
                 <Choice
                   value={draft.category}
                   onChange={(v) => {
-                    const category = v as CategorySlug
-                    setDraft((d) => ({ ...d, category, kind: usualKind[category], priceNote: category === 'aso-ebi' ? 'per guest' : d.priceNote === 'per guest' ? '' : d.priceNote }))
+                    const category = v
+                    setDraft((d) => ({ ...d, category, kind: usualKind[category] ?? d.kind, priceNote: category === asoEbiCategory ? 'per guest' : d.priceNote === 'per guest' ? '' : d.priceNote }))
                   }}
-                  options={categories.map((c) => ({ value: c.slug, label: c.name }))}
+                  options={categories.map((c) => ({ value: c.slug, label: c.published ? c.name : `${c.name} (hidden)` }))}
                   label="Category"
                 />
               </Field>
@@ -225,67 +228,5 @@ function Choice({ value, onChange, options, label }: { value: string; onChange: 
         ))}
       </SelectContent>
     </Select>
-  )
-}
-
-/** One photo per product: upload, replace or remove. Uploads straight away; the product saves the address. */
-function PhotoField({ value, onChange }: { value: string | null; onChange: (url: string | null) => void }) {
-  const { canWrite } = useMe()
-  const input = useRef<HTMLInputElement>(null)
-  const [progress, setProgress] = useState<number | null>(null)
-
-  const upload = async (file: File | undefined) => {
-    if (!file) return
-    setProgress(0)
-    try {
-      const { url } = await adminUpload<{ url: string }>('/images', file, setProgress)
-      onChange(url)
-      toast.success('Photo uploaded. Save the product to keep it.')
-    } catch (error) {
-      toast.error(errorText(error))
-    } finally {
-      setProgress(null)
-      if (input.current) input.current.value = ''
-    }
-  }
-
-  return (
-    <Panel title="Photo">
-      <div className="relative aspect-[8/9] overflow-hidden rounded-md bg-stone">
-        {value ? (
-          <img src={value} alt="Product photo" className="size-full object-cover" />
-        ) : (
-          <button
-            type="button"
-            disabled={!canWrite}
-            onClick={() => input.current?.click()}
-            className={`grid size-full cursor-pointer place-items-center text-center text-sm text-muted hover:bg-seam/40 disabled:cursor-default ${focusRing}`}
-          >
-            <span>
-              <ImagePlus className="mx-auto mb-2 size-6" aria-hidden="true" />
-              Add a photo
-              <span className="mt-1 block text-xs">JPG or PNG, up to 15 MB</span>
-            </span>
-          </button>
-        )}
-        {progress !== null && (
-          <div className="absolute inset-0 grid place-items-center bg-paper/80 text-sm">
-            <span>Uploading… {Math.round(progress * 100)}%</span>
-          </div>
-        )}
-      </div>
-      <input ref={input} type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" tabIndex={-1} onChange={(e) => void upload(e.target.files?.[0])} />
-      {value && canWrite && (
-        <div className="mt-3 flex gap-2">
-          <Button variant="secondary" onClick={() => input.current?.click()} disabled={progress !== null} className="flex-1">
-            Replace
-          </Button>
-          <Button variant="secondary" onClick={() => onChange(null)} disabled={progress !== null}>
-            Remove
-          </Button>
-        </div>
-      )}
-      <p className="mt-3 text-xs text-muted">Best on a plain, light background so the colours show true. Portrait photos fit best.</p>
-    </Panel>
   )
 }

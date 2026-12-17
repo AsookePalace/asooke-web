@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router'
 import { Dialog } from 'radix-ui'
-import { ExternalLink, FileText, Inbox, LayoutDashboard, LogOut, Menu, Package, Settings, ShoppingBag, Users, X, type LucideIcon } from 'lucide-react'
+import { ExternalLink, FileText, Inbox, LayoutDashboard, LogOut, Menu, Package, Settings, ShoppingBag, Tags, Users, X, type LucideIcon } from 'lucide-react'
 import logo from '../assets/asooke-palace-logo.png'
 import { adminApi } from './client'
 import { useResource } from './hooks'
@@ -18,6 +18,7 @@ const sections: Section[] = [
   { to: '/admin', label: 'Overview', icon: LayoutDashboard, end: true },
   { to: '/admin/orders', label: 'Orders', icon: ShoppingBag, count: 'newOrders' },
   { to: '/admin/products', label: 'Products', icon: Package },
+  { to: '/admin/categories', label: 'Categories', icon: Tags },
   { to: '/admin/messages', label: 'Messages', icon: Inbox, count: 'newMessages' },
   { to: '/admin/help-pages', label: 'Help pages', icon: FileText },
   { to: '/admin/settings', label: 'Settings', icon: Settings },

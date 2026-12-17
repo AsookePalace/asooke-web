@@ -8,7 +8,7 @@ import { day } from '../format'
 import { useAction, useResource } from '../hooks'
 import { useMe } from '../session'
 import { focusRing, inputClass } from '../styles'
-import { Button, Field, LoadError, Loading, PageTitle, Panel } from '../ui'
+import { Button, Field, IconButton, LoadError, Loading, PageTitle, Panel } from '../ui'
 
 type Saved = HelpContent & { updatedAt?: string; updatedBy?: string | null }
 
@@ -240,20 +240,6 @@ function Tip({ term, children }: { term: string; children: ReactNode }) {
   )
 }
 
-function IconButton({ label, onClick, children, danger, disabled }: { label: string; onClick: () => void; children: ReactNode; danger?: boolean; disabled?: boolean }) {
-  return (
-    <button
-      type="button"
-      aria-label={label}
-      title={label}
-      onClick={onClick}
-      disabled={disabled}
-      className={`grid size-10 shrink-0 cursor-pointer place-items-center rounded-md border border-seam bg-paper transition-colors disabled:cursor-not-allowed disabled:opacity-30 [&_svg]:shrink-0 ${danger ? 'text-danger hover:bg-danger-soft' : 'text-ink hover:bg-shelf'} ${focusRing}`}
-    >
-      {children}
-    </button>
-  )
-}
 
 function MoveButtons({ index, count, onMove, label, vertical }: { index: number; count: number; onMove: (to: number) => void; label: string; vertical?: boolean }) {
   return (

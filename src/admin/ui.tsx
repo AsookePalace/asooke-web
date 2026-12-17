@@ -4,7 +4,7 @@ import { Dialog } from 'radix-ui'
 import { Loader2 } from 'lucide-react'
 import { Switch } from '../components/Switch'
 import { ConfirmContext, type ConfirmOptions } from './confirm'
-import { button } from './styles'
+import { button, focusRing } from './styles'
 
 export function Button({ variant = 'primary', busy, children, className = '', ...props }: ComponentProps<'button'> & { variant?: keyof typeof button; busy?: boolean }) {
   return (
@@ -101,6 +101,22 @@ export function Toggle({ checked, onChange, label, hint, disabled }: { checked: 
         {hint && <span className="block text-sm text-muted">{hint}</span>}
       </span>
     </label>
+  )
+}
+
+/** A square button with only an icon (move up, remove…); the label is read out and shown on hover. */
+export function IconButton({ label, onClick, children, danger, disabled }: { label: string; onClick: () => void; children: ReactNode; danger?: boolean; disabled?: boolean }) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      title={label}
+      onClick={onClick}
+      disabled={disabled}
+      className={`grid size-10 shrink-0 cursor-pointer place-items-center rounded-md border border-seam bg-paper transition-colors disabled:cursor-not-allowed disabled:opacity-30 [&_svg]:shrink-0 ${danger ? 'text-danger hover:bg-danger-soft' : 'text-ink hover:bg-shelf'} ${focusRing}`}
+    >
+      {children}
+    </button>
   )
 }
 
