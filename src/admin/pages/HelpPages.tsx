@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useState } from 'react'
 import { Tabs } from 'radix-ui'
 import { ExternalLink, Plus, Trash2 } from 'lucide-react'
 import type { FaqGroup, HelpContent, PolicyPage } from '../../data/help'
@@ -78,7 +78,7 @@ function Editor({ saved, onSaved }: { saved: Saved; onSaved: (s: Saved) => void 
           </a>
         </div>
 
-        <div className="grid gap-6 lg:grid-cols-[1fr_17rem]">
+        <div className="max-w-4xl">
           <fieldset disabled={!canWrite} className="min-w-0">
             <Tabs.Content value="faqs">
               <FaqEditor groups={draft.faqs} onChange={(faqs) => setDraft((d) => ({ ...d, faqs }))} />
@@ -90,7 +90,6 @@ function Editor({ saved, onSaved }: { saved: Saved; onSaved: (s: Saved) => void 
               <PolicyEditor page={draft.returns} onChange={(returns) => setDraft((d) => ({ ...d, returns }))} />
             </Tabs.Content>
           </fieldset>
-          <WritingTips />
         </div>
       </Tabs.Root>
 
@@ -215,37 +214,3 @@ function PolicyEditor({ page, onChange }: { page: PolicyPage; onChange: (p: Poli
   )
 }
 
-/* ------------------------------------------------------------------ Bits */
-
-function WritingTips() {
-  return (
-    <aside className="self-start rounded-lg border border-seam bg-paper p-5 text-sm lg:sticky lg:top-6">
-      <h2 className="font-medium">Writing tips</h2>
-      <dl className="mt-3 space-y-3 text-muted">
-        <Tip term="New paragraph">Leave an empty line.</Tip>
-        <Tip term="Bullet list">Start each line with a dash: - like this</Tip>
-        <Tip term="Numbered steps">Start each line with 1. 2. 3.</Tip>
-        <Tip term="Table">
-          Put | between columns, one row per line. The first line is the headings:
-          <code className="mt-1 block rounded bg-shelf px-2 py-1 text-xs text-ink">
-            Where | Cost
-            <br />
-            Lagos | From ₦3,500
-          </code>
-        </Tip>
-        <Tip term="Link">
-          <code className="text-ink">[words](/contact)</code> for a page on the site, or <code className="text-ink">[words](whatsapp)</code> to open WhatsApp.
-        </Tip>
-      </dl>
-    </aside>
-  )
-}
-
-function Tip({ term, children }: { term: string; children: ReactNode }) {
-  return (
-    <div>
-      <dt className="font-medium text-ink">{term}</dt>
-      <dd>{children}</dd>
-    </div>
-  )
-}

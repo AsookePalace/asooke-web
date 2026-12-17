@@ -1,5 +1,5 @@
 import { Link } from 'react-router'
-import { CheckCircle2, Circle, Inbox, Package, ShoppingBag, Truck, type LucideIcon } from 'lucide-react'
+import { Inbox, Package, ShoppingBag, Truck, type LucideIcon } from 'lucide-react'
 import { adminApi } from '../client'
 import { useResource } from '../hooks'
 import { useMe } from '../session'
@@ -10,7 +10,6 @@ import { naira, when } from '../format'
 type Dashboard = {
   counts: { newOrders: number; openOrders: number; ordersThisMonth: number; newMessages: number; liveProducts: number; hiddenProducts: number; noPhoto: number }
   recentOrders: { id: string; reference: string; status: OrderStatus; customer: string; subtotal: number; createdAt: string }[]
-  checklist: { key: string; label: string; done: boolean; to: string | null }[]
 }
 
 export function OverviewPage() {
@@ -21,7 +20,6 @@ export function OverviewPage() {
   if (error && !data) return <LoadError message={error} retry={reload} />
   if (!data) return <Loading />
   const { counts } = data
-  const todo = data.checklist.filter((c) => !c.done)
 
   return (
     <>
@@ -34,7 +32,7 @@ export function OverviewPage() {
         <Stat to="/admin/products" label="Products on the website" value={counts.liveProducts} note={counts.hiddenProducts ? `${counts.hiddenProducts} hidden` : 'None hidden'} icon={Package} tone="emerald" />
       </div>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_20rem]">
+      <div className="mt-6">
         <Panel title="Latest orders" actions={<Link to="/admin/orders" className="text-sm underline underline-offset-4">All orders</Link>}>
           {data.recentOrders.length === 0 ? (
             <Empty title="No orders yet">Orders placed on the website appear here, and you’ll get an email for each one.</Empty>
@@ -58,25 +56,6 @@ export function OverviewPage() {
           )}
         </Panel>
 
-        <Panel title={todo.length ? 'Before launch' : 'All set'}>
-          <ul className="space-y-3 text-sm">
-            {data.checklist.map((c) => (
-              <li key={c.key} className="flex items-start gap-2.5">
-                {c.done ? <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-ok" aria-label="Done" /> : <Circle className="mt-0.5 size-4 shrink-0 text-muted" aria-label="To do" />}
-                {c.to && !c.done ? (
-                  <Link to={c.to} className="underline underline-offset-4">
-                    {c.label}
-                  </Link>
-                ) : (
-                  <span className={c.done ? 'text-muted' : ''}>
-                    {c.label}
-                    {!c.done && !c.to && <span className="block text-xs text-muted">Your developer sets this up.</span>}
-                  </span>
-                )}
-              </li>
-            ))}
-          </ul>
-        </Panel>
       </div>
     </>
   )
