@@ -41,6 +41,7 @@ function CurrencySelect({
   )
 }
 
+// The header is sticky: a soft shadow under it separates it from white sections scrolling beneath
 export function Header() {
   const { bagCount, currency, setCurrency: onCurrencyChange } = useShop()
   const navigate = useNavigate()
@@ -48,64 +49,84 @@ export function Header() {
   const [searchOpen, setSearchOpen] = useState(false)
 
   return (
-    <header className="sticky top-0 z-30 bg-paper">
-      {/* Utility row */}
-      <div className="hidden border-b border-seam lg:block">
-        <div className={`${container} flex items-center justify-end gap-6 py-1.5 text-xs text-muted`}>
-          {utilityLinks.map((l) => (
-            <Link key={l.label} to={l.to} className={`hover:text-ink ${focus}`}>
-              {l.label}
-            </Link>
-          ))}
-          <CurrencySelect currency={currency} onChange={onCurrencyChange} className="text-ink" />
+    <header className="sticky top-0 z-30 bg-paper shadow-[0_1px_0_rgb(0_0_0/0.05),0_8px_20px_-12px_rgb(0_0_0/0.25)]">
+      {/* Main row: links left, logo centred, actions right (three columns so the logo stays truly centred) */}
+      <div className={`${container} grid grid-cols-[1fr_auto_1fr] items-center gap-4 py-4 lg:py-5`}>
+        <div className="flex items-center gap-1">
+            <button
+              type="button"
+              className={`relative -ml-2 grid size-10 cursor-pointer place-items-center lg:hidden ${focus}`}
+              aria-expanded={menuOpen}
+              aria-controls="mobile-menu"
+              aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+              onClick={() => setMenuOpen((o) => !o)}
+            >
+              {/* two long lines and a short one; they fold into a cross when open */}
+              <span aria-hidden="true" className={`relative block h-3.5 w-6 transition-transform duration-300 motion-reduce:transition-none ${menuOpen ? 'scale-[0.7]' : ''}`}>
+                <span className={`absolute top-0 left-0 h-0.5 w-6 bg-ink transition-transform duration-300 motion-reduce:transition-none ${menuOpen ? 'translate-y-1.5 rotate-45' : ''}`} />
+                <span className={`absolute top-1.5 left-0 h-0.5 w-6 bg-ink transition-opacity duration-200 motion-reduce:transition-none ${menuOpen ? 'opacity-0' : ''}`} />
+                <span className={`absolute top-3 left-0 h-0.5 bg-ink transition-[width,transform] duration-300 motion-reduce:transition-none ${menuOpen ? 'w-6 -translate-y-1.5 -rotate-45' : 'w-3.5'}`} />
+              </span>
+            </button>
+          <span className="lg:hidden">
+              <button
+                type="button"
+                className={iconButton}
+                aria-label="Search"
+                aria-expanded={searchOpen}
+                onClick={() => setSearchOpen((o) => !o)}
+              >
+                <SearchIcon />
+              </button>
+          </span>
+          <nav aria-label="Main" className="hidden lg:block">
+            <ul className="flex items-center gap-8 text-base font-medium">
+              <li>
+                <Link to="/shop" className={`underline-offset-4 hover:underline ${focus}`}>
+                  Shop
+                </Link>
+              </li>
+              {navAudiences.map((slug) => (
+                <li key={slug}>
+                  <Link to={`/shop/${slug}`} className={`underline-offset-4 hover:underline ${focus}`}>
+                    {audiences[slug].name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
         </div>
-      </div>
 
-      {/* Main row */}
-      <div className={`${container} flex items-center gap-8 py-3`}>
         <Link to="/" onClick={() => setMenuOpen(false)} className={`shrink-0 ${focus}`}>
           <img src={logo} alt="Asòòkè Palace home" className="h-10 w-auto sm:h-11" />
         </Link>
 
-        <nav aria-label="Main" className="hidden lg:block">
-          <ul className="flex items-center gap-8 text-base font-medium">
-            <li>
-              <Link to="/shop" className={`underline-offset-4 hover:underline ${focus}`}>
-                Shop
-              </Link>
-            </li>
-            {navAudiences.map((slug) => (
-              <li key={slug}>
-                <Link to={`/shop/${slug}`} className={`underline-offset-4 hover:underline ${focus}`}>
-                  {audiences[slug].name}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
-
-        <div className="ml-auto flex items-center gap-1">
+        <div className="flex items-center justify-end gap-1">
           <a
             href={whatsappLink('Hello, Asòòkè Palace.')}
             target="_blank"
             rel="noreferrer"
             aria-label="Chat with us on WhatsApp (opens WhatsApp)"
-            className={`mr-2 grid size-10 place-items-center transition-colors hover:bg-shelf md:mr-4 md:flex md:h-auto md:w-auto md:items-center md:gap-2 md:bg-ink md:px-5 md:py-2.5 md:text-paper md:hover:bg-ink/85 ${focus}`}
+            className={`grid size-10 place-items-center transition-colors hover:bg-shelf md:mr-3 md:flex md:h-auto md:w-auto md:items-center md:gap-2 md:bg-ink md:px-5 md:py-2.5 md:text-paper md:hover:bg-ink/85 ${focus}`}
           >
             <ChatIcon className="size-5 md:size-4" />
             <span aria-hidden="true" className="hidden text-sm font-medium md:inline">
               Chat on WhatsApp
             </span>
           </a>
-          <button
-            type="button"
-            className={iconButton}
-            aria-label="Search"
-            aria-expanded={searchOpen}
-            onClick={() => setSearchOpen((o) => !o)}
-          >
-            <SearchIcon />
-          </button>
+          {/* currency (desktop; on mobile it's in the menu) */}
+          <CurrencySelect currency={currency} onChange={onCurrencyChange} className="mr-2 hidden text-sm lg:inline-flex" />
+          <span className="hidden lg:block">
+            <button
+              type="button"
+              className={iconButton}
+              aria-label="Search"
+              aria-expanded={searchOpen}
+              onClick={() => setSearchOpen((o) => !o)}
+            >
+              <SearchIcon />
+            </button>
+          </span>
           <Link to="/bag" onClick={() => setMenuOpen(false)} className={`${iconButton} relative`} aria-label={`Bag, ${bagCount} ${bagCount === 1 ? 'item' : 'items'}`}>
             <BagIcon />
             {bagCount > 0 && (
@@ -117,21 +138,6 @@ export function Header() {
               </span>
             )}
           </Link>
-          <button
-            type="button"
-            className={`relative ml-1 grid size-10 cursor-pointer place-items-center lg:hidden ${focus}`}
-            aria-expanded={menuOpen}
-            aria-controls="mobile-menu"
-            aria-label={menuOpen ? 'Close menu' : 'Open menu'}
-            onClick={() => setMenuOpen((o) => !o)}
-          >
-            {/* two long lines and a short one; they fold into a cross when open */}
-            <span aria-hidden="true" className={`relative block h-3.5 w-6 transition-transform duration-300 motion-reduce:transition-none ${menuOpen ? 'scale-[0.7]' : ''}`}>
-              <span className={`absolute top-0 right-0 h-0.5 w-6 bg-ink transition-transform duration-300 motion-reduce:transition-none ${menuOpen ? 'translate-y-1.5 rotate-45' : ''}`} />
-              <span className={`absolute top-1.5 right-0 h-0.5 w-6 bg-ink transition-opacity duration-200 motion-reduce:transition-none ${menuOpen ? 'opacity-0' : ''}`} />
-              <span className={`absolute top-3 right-0 h-0.5 bg-ink transition-[width,transform] duration-300 motion-reduce:transition-none ${menuOpen ? 'w-6 -translate-y-1.5 -rotate-45' : 'w-3.5'}`} />
-            </span>
-          </button>
         </div>
       </div>
 

@@ -8,10 +8,12 @@ import { photoFor } from '../data/photos'
 import { asoEbiProducts, categories, kindLabels, type Kind } from '../data/catalog'
 
 // AI-generated (Codex) cloth close-ups made for this site; they show regardless of the stock-photo switch
+// The client's own model photos. Desktop gets a landscape version (the plain studio backdrop extended
+// at the sides); phones get the original upright photo.
 const heroSlides = [
-  { src: '/brand/hero-1.jpg', alt: 'Wine and gold aṣọ-òkè in deep folds, a hand lifting the cloth' },
-  { src: '/brand/hero-2.jpg', alt: 'Indigo and ivory aṣọ-òkè stretched out by hand against a dark wall' },
-  { src: '/brand/hero-3.jpg', alt: 'Golden sanyan aṣọ-òkè draped in a diagonal sweep, held by hand in warm light' },
+  { src: '/brand/hero-1.jpg', portrait: '/brand/hero-1-portrait.jpg', alt: 'A woman in a sky-blue buba with a navy and blue striped aṣọ-òkè iro, ipele and gele' },
+  { src: '/brand/hero-2.jpg', portrait: '/brand/hero-2-portrait.jpg', alt: 'A smiling woman with her arms open, in blue striped aṣọ-òkè iro, ipele and gele' },
+  { src: '/brand/hero-3.jpg', portrait: '/brand/hero-3-portrait.jpg', alt: 'A woman in a plum aṣọ-òkè outfit and gele, holding a blue clutch' },
 ]
 
 function Hero() {
@@ -26,16 +28,18 @@ function Hero() {
 
   return (
     <section className="relative">
-      <div className="relative h-[calc(100svh-4rem)] min-h-[32rem] w-full overflow-hidden bg-night lg:h-[calc(100svh-6.125rem)]">
+      <div className="relative h-[calc(100svh-4.5rem)] min-h-[32rem] w-full overflow-hidden bg-night sm:h-[calc(100svh-4.75rem)] lg:h-[calc(100svh-5.25rem)]">
         {heroSlides.map((s, i) => (
-          <img
-            key={s.src}
-            src={s.src}
-            alt={i === slide ? s.alt : ''}
-            aria-hidden={i !== slide}
-            fetchPriority={i === 0 ? 'high' : 'low'}
-            className={`absolute inset-0 size-full object-cover transition-opacity duration-[1600ms] ease-in-out ${i === slide ? 'opacity-100' : 'opacity-0'}`}
-          />
+          <picture key={s.src}>
+            <source media="(max-width: 639px)" srcSet={s.portrait} />
+            <img
+              src={s.src}
+              alt={i === slide ? s.alt : ''}
+              aria-hidden={i !== slide}
+              fetchPriority={i === 0 ? 'high' : 'low'}
+              className={`absolute inset-0 size-full object-cover object-[50%_20%] transition-opacity duration-[1600ms] ease-in-out ${i === slide ? 'opacity-100' : 'opacity-0'}`}
+            />
+          </picture>
         ))}
       </div>
       {/* Darken the lower half so white type reads over any photo */}
@@ -101,10 +105,10 @@ export function HomePage() {
         title="Dress the whole party"
         subline="Matching cloth for 10 guests or more"
         cta={{ to: '/shop/aso-ebi', label: 'Shop aso ebi' }}
-        brief="A bride seated in ivory aṣọ-òkè with four bridesmaids in matching dusty-rose aṣọ-òkè against a tall warm wall, two whispering and laughing"
+        brief="A family in matching green, cream and gold striped aṣọ-òkè: a couple on a sofa beside a mother and her three daughters"
         photo="banner-aso-ebi"
-        textAt="top-left"
-        focal="object-[72%_bottom] lg:object-[60%_bottom]"
+        textAt="bottom-left"
+        focal="object-[85%_40%] sm:object-center"
         className="h-[clamp(30rem,48vw,52rem)]"
       />
       <ProductSection
@@ -121,7 +125,7 @@ export function HomePage() {
         eyebrow="Our weavers"
         title="Woven strip by strip"
         subline="Every piece is made on a narrow loom, then sewn into full lengths"
-        brief="Weaver at a narrow-strip loom, hands and shuttle in frame"
+        brief="Close-up of a wine, navy and gold striped aṣọ-òkè kaftan with fringed pockets, worn"
         photo="banner-weavers"
         textAt="bottom-left"
         className="h-[clamp(26rem,40vw,44rem)]"

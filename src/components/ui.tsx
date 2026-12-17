@@ -128,7 +128,13 @@ export function Banner({ id, heading: Heading, eyebrow, title, subline, cta, bri
       <PhotoSlot brief={brief} src={photo ? photoFor(photo) : undefined} focal={focal} className={`w-full bg-photo-deep ${className}`} />
       {bottomLeft ? (
         // dark fade rising from the bottom edge behind the text, top of the photo stays bright
-        <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-night/80 via-night/30 via-45% to-transparent to-75%" />
+        <>
+          {/* warm, slightly muted grade over the whole photo so white type sits better */}
+          <div className="pointer-events-none absolute inset-0 bg-night/15 mix-blend-multiply" />
+          {/* deeper fade from the bottom, plus a soft dark pool behind the text in the bottom-left */}
+          <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-night/85 via-night/40 via-40% to-transparent to-75%" />
+          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_65%_70%_at_12%_95%,rgb(0_0_0/0.55),rgb(0_0_0/0.2)_55%,transparent_80%)]" />
+        </>
       ) : (
         <>
           {/* Light overall wash, plus a darker soft pool behind the text so the rest of the photo stays bright */}
