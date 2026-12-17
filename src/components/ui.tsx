@@ -5,6 +5,7 @@ import { photoFor } from '../data/photos'
 import { useShop } from '../state/shop'
 import { afterTitle, container, focus, gutter, lightButton, sectionTitle, sectionTitleSmall, sectionY } from './layout'
 import { PhotoSlot } from './PhotoSlot'
+import { RadioGroup, RadioGroupItem } from './RadioGroup'
 
 /** Internal routes use the router; "#anchors" and external links use a plain <a>. */
 export function SmartLink({ to, className, children }: { to: string; className?: string; children: ReactNode }) {
@@ -213,29 +214,19 @@ export function ProductCard({ product: p }: { product: Product }) {
       </Link>
 
       <div className="mt-2 hidden items-center text-note text-muted sm:flex">
-        <fieldset className="flex min-w-0 items-center gap-2.5">
-          <legend className="sr-only">Colour for {p.name}</legend>
-          <span className="flex items-center gap-1">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <RadioGroup value={colour} onValueChange={(c) => setColour(c as Colour)} aria-label={`Colour for ${p.name}`} className="flex items-center gap-1">
             {p.colours.map((c) => (
-              <label key={c} title={c} className="grid size-6 cursor-pointer place-items-center">
-                <input
-                  type="radio"
-                  name={`colour-${p.id}`}
-                  value={c}
-                  checked={colour === c}
-                  onChange={() => setColour(c)}
-                  className="peer sr-only"
-                />
+              <RadioGroupItem key={c} value={c} title={c} aria-label={c} className={`group grid size-6 place-items-center ${focus}`}>
                 <span
                   aria-hidden="true"
-                  className={`size-3.5 rounded-full ring-offset-2 ring-offset-paper transition-shadow peer-checked:ring-1 peer-checked:ring-ink peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4 peer-focus-visible:outline-ink ${colour === c ? '' : 'ring-1 ring-ink/15 ring-offset-1'} ${swatchClass[c]}`}
+                  className={`size-3.5 rounded-full ring-1 ring-ink/15 ring-offset-1 ring-offset-paper transition-shadow group-data-[state=checked]:ring-ink group-data-[state=checked]:ring-offset-2 ${swatchClass[c]}`}
                 />
-                <span className="sr-only">{c}</span>
-              </label>
+              </RadioGroupItem>
             ))}
-          </span>
+          </RadioGroup>
           <span className="truncate" aria-live="polite">{colour}</span>
-        </fieldset>
+        </div>
       </div>
     </li>
   )
@@ -295,13 +286,12 @@ export function QuantityStepper({
         −
       </button>
       <input
-        type="number"
+        type="text"
         inputMode="numeric"
-        min={min}
-        max={max}
+        pattern="[0-9]*"
         value={value}
         aria-label={label}
-        onChange={(e) => onChange(Math.min(max, Math.max(min, Number(e.target.value) || min)))}
+        onChange={(e) => onChange(Math.min(max, Math.max(min, Number(e.target.value.replace(/\D/g, '')) || min)))}
         className="w-14 appearance-none bg-transparent text-center text-ui tabular-nums focus:outline-none [&::-webkit-inner-spin-button]:appearance-none"
       />
       <button type="button" className={step} onClick={() => onChange(value + 1)} disabled={value >= max} aria-label={`More: ${label}`}>

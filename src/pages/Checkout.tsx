@@ -1,4 +1,4 @@
-import { useState, type ComponentProps, type FormEvent, type ReactNode } from 'react'
+import { lazy, Suspense, useState, type ComponentProps, type FormEvent, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { container, fieldHint, fieldInput, fieldLabel, focus, pageBottom, primaryButton, textLink } from '../components/layout'
 import { PageHeader } from '../components/ui'
@@ -7,6 +7,9 @@ import { api, ApiError, apiConfigured, errorText } from '../lib/api'
 import { useShop } from '../state/shop'
 import { useStorefront } from '../state/storefront'
 import { useBagLines } from '../state/useBagLines'
+
+// The calendar is only needed for aso ebi orders, so it downloads only then.
+const DatePicker = lazy(() => import('../components/DatePicker').then((m) => ({ default: m.DatePicker })))
 
 type Placed = { reference: string; name: string; phone: string; email: string }
 
@@ -23,6 +26,7 @@ export function CheckoutPage() {
   const [error, setError] = useState<string | null>(null)
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
   const [placed, setPlaced] = useState<Placed | null>(null)
+  const [eventDate, setEventDate] = useState('')
 
   if (placed) return <Confirmation placed={placed} />
   if (loading) return <div aria-busy="true" className="min-h-[70svh]" />
@@ -112,7 +116,27 @@ export function CheckoutPage() {
               <Field name="city" label="Town or city" autoComplete="address-level2" required error={fieldErrors.city} />
               <Field name="country" label="Country" autoComplete="country-name" defaultValue="Nigeria" error={fieldErrors.country} />
             </div>
-            {hasAsoEbi && <Field name="eventDate" label="Event date" type="date" hint="So we can plan the weaving for your party." error={fieldErrors.eventDate} />}
+            {hasAsoEbi && (
+              <div>
+                <label htmlFor="eventDate" className={fieldLabel}>
+                  Event date
+                </label>
+                <Suspense fallback={<div className={`${fieldInput} text-muted`}>Choose the date of your event</div>}>
+                  <DatePicker
+                    id="eventDate"
+                    name="eventDate"
+                    value={eventDate}
+                    onChange={setEventDate}
+                    placeholder="Choose the date of your event"
+                    aria-describedby="eventDate-hint"
+                    className={fieldInput}
+                  />
+                </Suspense>
+                <span id="eventDate-hint" className={`${fieldHint} block`}>
+                  {fieldErrors.eventDate ?? 'So we can plan the weaving for your party.'}
+                </span>
+              </div>
+            )}
             <label className="block">
               <span className={fieldLabel}>Anything else we should know? (optional)</span>
               <textarea name="notes" rows={4} className={`${fieldInput} resize-y`} />

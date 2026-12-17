@@ -1,7 +1,9 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { container, focus, pageBottom, primaryButton, textLink } from '../components/layout'
+import { Checkbox } from '../components/Checkbox'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/Select'
+import { Toggle } from '../components/Toggle'
 import { PageBanner, ProductList } from '../components/ui'
 import {
   audiences,
@@ -70,13 +72,7 @@ function CheckRow({ label, count, checked, onChange }: { label: ReactNode; count
   const disabled = count === 0 && !checked
   return (
     <label className={`flex cursor-pointer items-center gap-3 py-1.5 text-ui ${disabled ? 'cursor-default text-muted/60' : ''}`}>
-      <input
-        type="checkbox"
-        checked={checked}
-        disabled={disabled}
-        onChange={onChange}
-        className="size-4 shrink-0 cursor-pointer accent-ink disabled:cursor-default"
-      />
+      <Checkbox checked={checked} disabled={disabled} onCheckedChange={onChange} />
       <span className="flex-1">{label}</span>
       <span className="text-sm text-muted tabular-nums">{count}</span>
     </label>
@@ -114,13 +110,17 @@ function FilterPanel({ filters, toggle }: { filters: Filters; toggle: (g: Group,
             const checked = filters.colour.includes(c)
             const n = count('colour', c)
             return (
-              <label key={c} title={c} className={n === 0 && !checked ? 'opacity-40' : 'cursor-pointer'}>
-                <input type="checkbox" className="peer sr-only" checked={checked} disabled={n === 0 && !checked} onChange={() => toggle('colour', c)} />
-                <span className="flex items-center gap-2 rounded-full border border-seam py-1.5 pr-3 pl-1.5 text-sm transition-colors peer-checked:border-ink peer-checked:ring-1 peer-checked:ring-ink peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ink hover:border-ink">
-                  <span aria-hidden="true" className={`size-4 rounded-full ring-1 ring-ink/15 ${swatchClass[c]}`} />
-                  {c}
-                </span>
-              </label>
+              <Toggle
+                key={c}
+                title={c}
+                pressed={checked}
+                disabled={n === 0 && !checked}
+                onPressedChange={() => toggle('colour', c)}
+                className={`flex items-center gap-2 rounded-full border border-seam py-1.5 pr-3 pl-1.5 text-sm transition-colors hover:border-ink disabled:opacity-40 disabled:hover:border-seam data-[state=on]:border-ink data-[state=on]:ring-1 data-[state=on]:ring-ink ${focus}`}
+              >
+                <span aria-hidden="true" className={`size-4 rounded-full ring-1 ring-ink/15 ${swatchClass[c]}`} />
+                {c}
+              </Toggle>
             )
           })}
         </div>

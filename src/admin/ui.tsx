@@ -2,8 +2,9 @@
 import { useCallback, useState, type ComponentProps, type ReactNode } from 'react'
 import { Dialog } from 'radix-ui'
 import { Loader2 } from 'lucide-react'
+import { Switch } from '../components/Switch'
 import { ConfirmContext, type ConfirmOptions } from './confirm'
-import { button, focusRing } from './styles'
+import { button } from './styles'
 
 export function Button({ variant = 'primary', busy, children, className = '', ...props }: ComponentProps<'button'> & { variant?: keyof typeof button; busy?: boolean }) {
   return (
@@ -94,16 +95,7 @@ export function Badge({ tone = 'grey', children }: { tone?: keyof typeof tones; 
 export function Toggle({ checked, onChange, label, hint, disabled }: { checked: boolean; onChange: (v: boolean) => void; label: string; hint?: string; disabled?: boolean }) {
   return (
     <label className={`flex cursor-pointer items-start gap-3 ${disabled ? 'cursor-not-allowed opacity-60' : ''}`}>
-      <button
-        type="button"
-        role="switch"
-        aria-checked={checked}
-        disabled={disabled}
-        onClick={() => onChange(!checked)}
-        className={`relative mt-0.5 inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full transition-colors disabled:cursor-not-allowed ${checked ? 'bg-ink' : 'bg-seam'} ${focusRing}`}
-      >
-        <span className={`absolute top-0.5 left-0.5 size-5 rounded-full bg-paper shadow transition-transform ${checked ? 'translate-x-5' : ''}`} />
-      </button>
+      <Switch checked={checked} onCheckedChange={onChange} disabled={disabled} className="mt-0.5" />
       <span>
         <span className="block text-sm font-medium">{label}</span>
         {hint && <span className="block text-sm text-muted">{hint}</span>}

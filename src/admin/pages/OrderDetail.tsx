@@ -111,13 +111,12 @@ function OrderView({ order, onSaved }: { order: Order; onSaved: (o: Order) => vo
         <div className="space-y-6">
           <Panel title="Status">
             <p className="mb-4 text-sm text-muted">{info.hint}</p>
-            <div className="grid gap-1.5" role="radiogroup" aria-label="Order status">
+            <div className="grid gap-1.5" role="group" aria-label="Change status">
               {orderStatuses.map((s) => (
                 <button
                   key={s}
                   type="button"
-                  role="radio"
-                  aria-checked={order.status === s}
+                  aria-pressed={order.status === s}
                   disabled={!canWrite || busy}
                   onClick={() => s !== order.status && save({ status: s }, `Marked as ${orderStatusInfo[s].label.toLowerCase()}.`)}
                   className={`flex cursor-pointer items-center justify-between rounded-md border px-3.5 py-2.5 text-left text-sm transition-colors disabled:cursor-not-allowed ${order.status === s ? 'border-ink bg-ink text-paper' : 'border-seam hover:border-ink disabled:hover:border-seam'}`}

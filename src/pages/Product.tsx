@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router'
 import { container, focus, primaryButton, sectionTop, textLink } from '../components/layout'
 import { PhotoSlot } from '../components/PhotoSlot'
+import { RadioGroup, RadioGroupItem } from '../components/RadioGroup'
 import { PageHeader, ProductSection, QuantityStepper } from '../components/ui'
 import { asoEbiMinimum, categoryBySlug, formatPrice, swatchClass, type Colour } from '../data/catalog'
 import { photoFor } from '../data/photos'
@@ -83,27 +84,25 @@ function ProductView({ productId }: { productId: string }) {
               <legend className="text-sm">
                 <span className="font-medium">Colour</span> <span className="text-muted">{colour}</span>
               </legend>
-              <div className="mt-3 flex flex-wrap gap-3">
+              <RadioGroup
+                value={colour}
+                onValueChange={(c) => {
+                  setColour(c as Colour)
+                  setAdded(false)
+                }}
+                aria-label="Colour"
+                className="mt-3 flex flex-wrap gap-3"
+              >
                 {p.colours.map((c) => (
-                  <label key={c} className="cursor-pointer" title={c}>
-                    <input
-                      type="radio"
-                      name="colour"
-                      value={c}
-                      checked={colour === c}
-                      onChange={() => {
-                        setColour(c)
-                        setAdded(false)
-                      }}
-                      className="peer sr-only"
-                    />
-                    <span
-                      className={`block size-9 rounded-full ring-1 ring-ink/15 outline-1 outline-offset-3 outline-transparent transition-[outline-color] peer-checked:outline-ink peer-focus-visible:outline-2 peer-focus-visible:outline-ink hover:outline-seam ${swatchClass[c]}`}
-                    />
-                    <span className="sr-only">{c}</span>
-                  </label>
+                  <RadioGroupItem
+                    key={c}
+                    value={c}
+                    title={c}
+                    aria-label={c}
+                    className={`block size-9 rounded-full ring-1 ring-ink/15 outline-1 outline-offset-3 outline-transparent transition-[outline-color] hover:outline-seam focus-visible:outline-2 focus-visible:outline-ink data-[state=checked]:outline-ink ${swatchClass[c]}`}
+                  />
                 ))}
-              </div>
+              </RadioGroup>
               <p className="mt-3 text-sm text-muted">Other colours on request.</p>
             </fieldset>
 
