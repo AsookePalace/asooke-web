@@ -1,4 +1,4 @@
-// The catalogue's fixed lists (types, colours) and the built-in aso ebi category. Products and categories come from the
+// The catalogue's fixed lists (types and colours). Products and categories come from the
 // API (VITE_API_URL) and are managed in the admin; there are no built-in products. Types and colours here must match
 // the API's (asooke-api/src/config/catalog.ts). `starterCategories` is only used when there's no API.
 
@@ -17,9 +17,6 @@ export const formatPrice = (naira: number, currency: Currency) =>
 /** A category's web address part, e.g. "gele" in /shop/gele. Categories are added in the admin. */
 export type CategorySlug = string
 
-/** The one category built into the shop: per-guest pricing and the homepage's aso ebi links rely on it. */
-export const asoEbiCategory = 'aso-ebi'
-
 export type Category = {
   slug: CategorySlug
   name: string
@@ -30,10 +27,8 @@ export type Category = {
   brief: string
 }
 
-/** Used only when the website isn't connected to the API: the built-in aso ebi category (the client creates the rest). */
-export const starterCategories: Category[] = [
-  { slug: 'aso-ebi', name: 'Aso ebi bundles', intro: 'Matching cloth for your whole party, priced per guest from 10 guests.', brief: 'Group of four in matching cloth' },
-]
+/** Categories when the website isn't connected to the API: none (the client creates them in the admin). */
+export const starterCategories: Category[] = []
 
 export const colours = ['Gold', 'Wine', 'Emerald', 'Coral', 'Navy', 'Sky blue', 'Purple', 'Green', 'Ivory', 'Silver', 'Black', 'Orange'] as const
 export type Colour = (typeof colours)[number]

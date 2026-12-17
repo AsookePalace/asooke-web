@@ -1,4 +1,4 @@
-import { asoEbiCategory, asoEbiMinimum, maxQuantity } from '../data/catalog'
+import { asoEbiMinimum, maxQuantity } from '../data/catalog'
 import { useShop } from './shop'
 import { useStorefront } from './storefront'
 
@@ -26,6 +26,6 @@ export function useBagLines() {
     unavailable,
     count: lines.reduce((n, l) => n + l.quantity, 0),
     subtotal: lines.reduce((sum, l) => sum + l.product.price * l.quantity, 0),
-    hasAsoEbi: lines.some((l) => l.product.category === asoEbiCategory),
+    hasAsoEbi: lines.some((l) => l.product.priceNote === 'per guest'),
   }
 }

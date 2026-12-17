@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router'
 import { ArrowLeft, ExternalLink, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../components/Select'
-import { asoEbiCategory, colours, kindLabels, swatchClass, type Colour, type Kind, type ProductAudience } from '../../data/catalog'
+import { colours, kindLabels, swatchClass, type Colour, type Kind, type ProductAudience } from '../../data/catalog'
 import { adminApi } from '../client'
 import { PhotoField } from '../PhotoField'
 import { useAction, useResource } from '../hooks'
@@ -31,8 +31,6 @@ const blank: Draft = {
   position: 0,
 }
 
-/** The type that usually goes with the starting categories, picked for you when the category changes. */
-const usualKind: Partial<Record<string, Kind>> = { gele: 'gele', ipele: 'ipele', iro: 'set', agbada: 'agbada-fila', fila: 'agbada-fila', 'aso-ebi': 'set' }
 const audienceLabels: Record<ProductAudience, string> = { women: 'Women', men: 'Men', both: 'Women and men' }
 const priceNoteLabels = { '': 'Each', 'per guest': 'Per guest (aso ebi)', 'per pair': 'Per pair' } as const
 
@@ -157,9 +155,8 @@ function Editor({ product, categories }: { product?: AdminProduct; categories: A
                 <Choice
                   value={draft.category}
                   onChange={(v) => {
-                    const category = v
                     setErrors((e) => ({ ...e, category: undefined }))
-                    setDraft((d) => ({ ...d, category, kind: usualKind[category] ?? d.kind, priceNote: category === asoEbiCategory ? 'per guest' : d.priceNote === 'per guest' ? '' : d.priceNote }))
+                    setDraft((d) => ({ ...d, category: v }))
                   }}
                   options={categories.map((c) => ({ value: c.slug, label: c.published ? c.name : `${c.name} (hidden)` }))}
                   label="Category"

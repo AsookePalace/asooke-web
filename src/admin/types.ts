@@ -27,8 +27,6 @@ export type AdminCategory = {
   image: string | null
   published: boolean
   position: number
-  /** Aso ebi: can be renamed, not removed or hidden */
-  builtIn: boolean
   productCount: number
 }
 

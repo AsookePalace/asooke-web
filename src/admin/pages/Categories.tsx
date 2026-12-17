@@ -64,7 +64,6 @@ export function CategoriesPage() {
                 <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
                   <span className="font-medium">{c.name}</span>
                   {!c.published && <Badge>Hidden</Badge>}
-                  {c.builtIn && <Badge tone="violet">Built in</Badge>}
                 </p>
                 <p className="mt-0.5 text-sm text-muted">
                   {c.productCount} product{c.productCount === 1 ? '' : 's'}
@@ -212,14 +211,13 @@ function CategoryEditor({ category, taken, onDone }: { category?: AdminCategory;
             checked={draft.published}
             onChange={(v) => set('published', v)}
             label="Show on the website"
-            hint={category?.builtIn ? 'Aso ebi is built into the shop, so it always shows.' : 'When off, the category and its products are hidden from the shop.'}
-            disabled={category?.builtIn}
+            hint="When off, the category and its products are hidden from the shop."
           />
         </div>
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-seam px-6 py-4">
-        {category && !category.builtIn ? (
+        {category ? (
           <Button variant="danger" onClick={() => void remove()} disabled={busy}>
             <Trash2 className="size-4" aria-hidden="true" /> Delete
           </Button>

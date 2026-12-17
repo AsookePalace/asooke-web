@@ -4,7 +4,7 @@ import { container, focus, primaryButton, sectionTop, textLink } from '../compon
 import { PhotoSlot } from '../components/PhotoSlot'
 import { RadioGroup, RadioGroupItem } from '../components/RadioGroup'
 import { PageHeader, ProductSection, QuantityStepper } from '../components/ui'
-import { asoEbiCategory, asoEbiMinimum, formatPrice, swatchClass, type Colour } from '../data/catalog'
+import { asoEbiMinimum, formatPrice, swatchClass, type Colour } from '../data/catalog'
 import { photoFor } from '../data/photos'
 import { useShop } from '../state/shop'
 import { useStorefront } from '../state/storefront'
@@ -27,9 +27,9 @@ function ProductView({ productId }: { productId: string }) {
   const p = productById(productId)!
   const { currency, addToBag } = useShop()
   const category = categoryBySlug(p.category) ?? { slug: p.category, name: 'Shop' }
-  const isAsoEbi = p.category === asoEbiCategory
-  // Only aso ebi sold per guest needs a number; everything else is added one at a time (change it in the bag)
+  // Aso ebi is whatever is priced per guest: it needs a number of guests; everything else is added one at a time
   const perGuest = p.priceNote === 'per guest'
+  const isAsoEbi = perGuest
 
   // a colour picked on the listing arrives as ?colour=
   const [params] = useSearchParams()

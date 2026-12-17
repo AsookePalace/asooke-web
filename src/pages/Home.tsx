@@ -5,7 +5,6 @@ import { afterTitle, container, focus, lightButton, section, sectionInner } from
 import { PhotoSlot } from '../components/PhotoSlot'
 import { Banner, ProductSection, SectionHeader } from '../components/ui'
 import { photoFor } from '../data/photos'
-import { asoEbiCategory, kindLabels, type Kind } from '../data/catalog'
 import { useStorefront } from '../state/storefront'
 
 // AI-generated (Codex) cloth close-ups made for this site; they show regardless of the stock-photo switch
@@ -100,10 +99,9 @@ function Categories() {
   )
 }
 
-const asoEbiKinds: Kind[] = ['gele', 'ipele', 'set', 'agbada-fila']
-
 export function HomePage() {
-  const asoEbiProducts = useStorefront().productsIn(asoEbiCategory).slice(0, 8)
+  // Aso ebi = pieces priced per guest, whatever category they're in
+  const asoEbiProducts = useStorefront().products.filter((p) => p.priceNote === 'per guest').slice(0, 8)
   return (
     <>
       <Hero />
@@ -113,7 +111,7 @@ export function HomePage() {
         eyebrow="Aso ebi"
         title="Dress the whole party"
         subline="Matching cloth for 10 guests or more"
-        cta={{ to: '/shop/aso-ebi', label: 'Shop aso ebi' }}
+        cta={{ to: '/shop', label: 'Shop aso ebi' }}
         brief="A family in matching green, cream and gold striped aṣọ-òkè: a couple on a sofa beside a mother and her three daughters"
         photo="banner-aso-ebi"
         textAt="bottom-left"
@@ -124,10 +122,7 @@ export function HomePage() {
         id="shop-aso-ebi"
         title="Shop aso ebi"
         products={asoEbiProducts}
-        links={[
-          ...asoEbiKinds.map((k) => ({ label: kindLabels[k], to: `/shop/aso-ebi?kind=${k}` })),
-          { label: 'View all', to: '/shop/aso-ebi' },
-        ]}
+        links={[{ label: 'View all', to: '/shop' }]}
       />
       <Banner
         heading="h2"
