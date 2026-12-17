@@ -1,5 +1,6 @@
 import { createContext, useContext } from 'react'
 import { type AudienceSlug, type CategorySlug, type Product, isFor } from '../data/catalog'
+import type { HelpContent } from '../data/help'
 import { site as defaultSite, whatsappLink as linkTo } from '../data/site'
 
 export type SiteDetails = typeof defaultSite & { instagram?: string; tiktok?: string; facebook?: string }
@@ -9,6 +10,8 @@ export type Storefront = {
   status: 'loading' | 'ready' | 'error'
   products: Product[]
   site: SiteDetails
+  /** The FAQ and the Shipping and Returns pages, as edited in the admin */
+  help: HelpContent
 }
 
 export const StorefrontContext = createContext<Storefront | null>(null)
