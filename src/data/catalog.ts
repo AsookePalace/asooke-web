@@ -1,6 +1,6 @@
-// The catalogue's fixed lists (types, colours) and the starting categories. Products and categories come from the
+// The catalogue's fixed lists (types, colours) and the built-in aso ebi category. Products and categories come from the
 // API (VITE_API_URL) and are managed in the admin; there are no built-in products. Types and colours here must match
-// the API's (asooke-api/src/config/catalog.ts). The starting categories are only used when there's no API.
+// the API's (asooke-api/src/config/catalog.ts). `starterCategories` is only used when there's no API.
 
 export type Currency = 'NGN' | 'GBP' | 'USD'
 
@@ -30,13 +30,8 @@ export type Category = {
   brief: string
 }
 
-/** The categories the shop started with, used when the website isn't connected to the API. */
+/** Used only when the website isn't connected to the API: the built-in aso ebi category (the client creates the rest). */
 export const starterCategories: Category[] = [
-  { slug: 'gele', name: 'Gele', intro: 'Head ties woven stiff enough to hold a tall, sculpted shape all day.', brief: 'Model in a tied alaari gele, head and shoulders' },
-  { slug: 'ipele', name: 'Ipele', intro: 'Shoulder pieces to drape over a buba, or pair with a matching gele.', brief: 'Ipele draped over one shoulder, full length' },
-  { slug: 'iro', name: 'Iro', intro: 'Wrappers in full lengths, woven strip by strip and sewn edge to edge.', brief: 'Iro wrapper with buba, full length' },
-  { slug: 'agbada', name: 'Agbada cloth', intro: 'Enough cloth for a full agbada, with buba and sokoto to match.', brief: 'Man in a full etu agbada, full length' },
-  { slug: 'fila', name: 'Fila', intro: 'Caps made to your head size, in cloth to match the rest of your outfit.', brief: 'Fila cap worn with agbada, head and shoulders' },
   { slug: 'aso-ebi', name: 'Aso ebi bundles', intro: 'Matching cloth for your whole party, priced per guest from 10 guests.', brief: 'Group of four in matching cloth' },
 ]
 

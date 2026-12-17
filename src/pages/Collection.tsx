@@ -81,6 +81,8 @@ function FilterPanel({ filters, toggle }: { filters: Filters; toggle: (g: Group,
   const { currency } = useShop()
   const { products: allProducts, categories } = useStorefront()
   // How many pieces this option would show, given the other groups' choices
+  // Categories with nothing in them yet stay out of the list (unless ticked, e.g. from a link)
+  const shownCategories = categories.filter((c) => allProducts.some((p) => p.category === c.slug) || filters.cat.includes(c.slug))
   const count = (g: Group, v: string) => allProducts.filter((p) => matches(p, { ...filters, [g]: [v] } as Filters)).length
 
   const priceLabel = (b: (typeof priceBands)[number]) =>
@@ -97,11 +99,13 @@ function FilterPanel({ filters, toggle }: { filters: Filters; toggle: (g: Group,
           <CheckRow key={a} label={a === 'women' ? 'Women' : 'Men'} count={count('for', a)} checked={filters.for.includes(a)} onChange={() => toggle('for', a)} />
         ))}
       </FilterGroup>
-      <FilterGroup title="Category">
-        {categories.map((c) => (
-          <CheckRow key={c.slug} label={c.name} count={count('cat', c.slug)} checked={filters.cat.includes(c.slug)} onChange={() => toggle('cat', c.slug)} />
-        ))}
-      </FilterGroup>
+      {shownCategories.length > 0 && (
+        <FilterGroup title="Category">
+          {shownCategories.map((c) => (
+            <CheckRow key={c.slug} label={c.name} count={count('cat', c.slug)} checked={filters.cat.includes(c.slug)} onChange={() => toggle('cat', c.slug)} />
+          ))}
+        </FilterGroup>
+      )}
       <FilterGroup title="Colour">
         <div className="flex flex-wrap gap-2">
           {colourList.map((c) => {
