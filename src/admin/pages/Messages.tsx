@@ -31,7 +31,7 @@ export function MessagesPage() {
             type="button"
             onClick={() => setFilter(f)}
             aria-pressed={filter === f}
-            className={`cursor-pointer rounded-full border px-3.5 py-1.5 text-sm transition-colors ${focusRing} ${filter === f ? 'border-ink bg-ink text-paper' : 'border-seam bg-paper hover:border-ink'}`}
+            className={`cursor-pointer rounded-full border px-3.5 py-1.5 text-sm transition-colors ${focusRing} ${filter === f ? 'border-cloth-wine bg-cloth-wine text-paper' : 'border-seam bg-paper hover:border-ink'}`}
           >
             {{ new: 'To reply', done: 'Done', all: 'All' }[f]}
           </button>

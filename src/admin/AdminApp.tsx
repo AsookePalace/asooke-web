@@ -1,4 +1,5 @@
 // The admin area, loaded only when someone opens /admin so shoppers never download it.
+import { useEffect } from 'react'
 import { Route, Routes } from 'react-router'
 import { Toaster } from 'sonner'
 import logo from '../assets/asooke-palace-logo.png'
@@ -18,6 +19,13 @@ import { SignedInShell } from './Shell'
 import { ConfirmProvider } from './ui'
 
 export default function AdminApp() {
+  // Warm admin colours (see body[data-theme='admin'] in index.css); the shop keeps its black and white
+  useEffect(() => {
+    document.body.dataset.theme = 'admin'
+    return () => {
+      delete document.body.dataset.theme
+    }
+  }, [])
   if (!apiConfigured) return <NotConnected />
   return (
     <div className="min-h-svh font-sans text-ink">
@@ -46,7 +54,7 @@ export default function AdminApp() {
 /** Shown when the website has no API address (VITE_API_URL) yet. */
 function NotConnected() {
   return (
-    <div className="flex min-h-svh flex-col items-center justify-center bg-night px-6 text-center text-paper">
+    <div className="flex min-h-svh flex-col items-center justify-center bg-wine-deep px-6 text-center text-paper">
       <img src={logo} alt="Asòòkè Palace" className="mb-8 h-14 w-auto" />
       <h1 className="text-xl font-medium">The admin isn’t connected yet</h1>
       <p className="mt-2 max-w-sm text-sm text-paper/70">This website doesn’t have its server address set. Ask your developer to set VITE_API_URL and redeploy.</p>

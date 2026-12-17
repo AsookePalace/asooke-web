@@ -38,7 +38,7 @@ export function OrdersPage() {
               type="button"
               onClick={() => setFilter({ status: s })}
               aria-pressed={status === s}
-              className={`shrink-0 cursor-pointer rounded-full border px-3.5 py-1.5 text-sm transition-colors ${focusRing} ${status === s ? 'border-ink bg-ink text-paper' : 'border-seam bg-paper hover:border-ink'}`}
+              className={`shrink-0 cursor-pointer rounded-full border px-3.5 py-1.5 text-sm transition-colors ${focusRing} ${status === s ? 'border-cloth-wine bg-cloth-wine text-paper' : 'border-seam bg-paper hover:border-ink'}`}
             >
               {s ? orderStatusInfo[s].label : 'All'}
             </button>

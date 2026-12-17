@@ -206,7 +206,7 @@ function Editor({ product, categories }: { product?: AdminProduct; categories: A
                     type="button"
                     aria-pressed={on}
                     onClick={() => set('colours', on ? draft.colours.filter((x) => x !== c) : ([...draft.colours, c] as Colour[]))}
-                    className={`flex cursor-pointer items-center gap-2 rounded-full border py-1.5 pr-3.5 pl-2 text-sm transition-colors disabled:cursor-not-allowed ${focusRing} ${on ? 'border-ink bg-ink text-paper' : 'border-seam bg-paper hover:border-ink'}`}
+                    className={`flex cursor-pointer items-center gap-2 rounded-full border py-1.5 pr-3.5 pl-2 text-sm transition-colors disabled:cursor-not-allowed ${focusRing} ${on ? 'border-cloth-wine bg-cloth-wine text-paper' : 'border-seam bg-paper hover:border-ink'}`}
                   >
                     <span className={`size-4 rounded-full ring-1 ${on ? 'ring-paper/40' : 'ring-ink/10'} ${swatchClass[c]}`} aria-hidden="true" />
                     {c}

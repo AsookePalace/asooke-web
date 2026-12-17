@@ -119,7 +119,7 @@ function OrderView({ order, onSaved }: { order: Order; onSaved: (o: Order) => vo
                   aria-pressed={order.status === s}
                   disabled={!canWrite || busy}
                   onClick={() => s !== order.status && save({ status: s }, `Marked as ${orderStatusInfo[s].label.toLowerCase()}.`)}
-                  className={`flex cursor-pointer items-center justify-between rounded-md border px-3.5 py-2.5 text-left text-sm transition-colors disabled:cursor-not-allowed ${order.status === s ? 'border-ink bg-ink text-paper' : 'border-seam hover:border-ink disabled:hover:border-seam'}`}
+                  className={`flex cursor-pointer items-center justify-between rounded-md border px-3.5 py-2.5 text-left text-sm transition-colors disabled:cursor-not-allowed ${order.status === s ? 'border-cloth-wine bg-cloth-wine text-paper' : 'border-seam hover:border-ink disabled:hover:border-seam'}`}
                 >
                   {orderStatusInfo[s].label}
                   {order.status === s && <span className="text-xs text-paper/70">Current</span>}

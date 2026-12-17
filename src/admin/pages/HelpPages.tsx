@@ -67,7 +67,7 @@ function Editor({ saved, onSaved }: { saved: Saved; onSaved: (s: Saved) => void 
               <Tabs.Trigger
                 key={t.value}
                 value={t.value}
-                className={`shrink-0 cursor-pointer rounded-full border border-seam bg-paper px-3.5 py-1.5 text-sm transition-colors hover:border-ink data-[state=active]:border-ink data-[state=active]:bg-ink data-[state=active]:text-paper ${focusRing}`}
+                className={`shrink-0 cursor-pointer rounded-full border border-seam bg-paper px-3.5 py-1.5 text-sm transition-colors hover:border-ink data-[state=active]:border-cloth-wine data-[state=active]:bg-cloth-wine data-[state=active]:text-paper ${focusRing}`}
               >
                 {t.label}
               </Tabs.Trigger>
@@ -95,7 +95,7 @@ function Editor({ saved, onSaved }: { saved: Saved; onSaved: (s: Saved) => void 
       </Tabs.Root>
 
       {changed && canWrite && (
-        <div className="sticky bottom-4 z-20 mt-8 flex items-center justify-between gap-4 rounded-lg bg-ink px-5 py-3 text-sm text-paper shadow-lg">
+        <div className="sticky bottom-4 z-20 mt-8 flex items-center justify-between gap-4 rounded-lg bg-wine-deep px-5 py-3 text-sm text-paper shadow-lg">
           <span>You have unsaved changes.</span>
           <Button variant="secondary" onClick={() => void save()} busy={busy}>
             Save changes

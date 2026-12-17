@@ -37,7 +37,7 @@ export function SignedInShell() {
 
   if (!me.data) {
     return (
-      <div className="grid min-h-svh place-items-center bg-night px-6 text-paper">
+      <div className="grid min-h-svh place-items-center bg-wine-deep px-6 text-paper">
         {me.error ? (
           <div role="alert" className="max-w-sm text-center">
             <p className="text-sm text-paper/80">{me.error}</p>
@@ -77,9 +77,9 @@ function Layout({ me, children }: { me: Me; children: ReactNode }) {
   const sidebar = <Sidebar me={me} counts={counts.data?.counts} />
   return (
     <>
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 bg-night lg:block">{sidebar}</aside>
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 bg-wine-deep lg:block">{sidebar}</aside>
 
-      <header className="sticky top-0 z-30 flex h-14 items-center justify-between bg-night px-4 lg:hidden">
+      <header className="sticky top-0 z-30 flex h-14 items-center justify-between bg-wine-deep px-4 lg:hidden">
         <img src={logo} alt="Asòòkè Palace admin" className="h-8 w-auto" />
         <button type="button" onClick={() => setMenuOpen(true)} aria-label="Open menu" className={`grid size-10 cursor-pointer place-items-center rounded-md text-paper hover:bg-paper/10 ${focusRing}`}>
           <Menu className="size-5" />
@@ -88,7 +88,7 @@ function Layout({ me, children }: { me: Me; children: ReactNode }) {
       <Dialog.Root open={menuOpen} onOpenChange={setMenuOpen}>
         <Dialog.Portal>
           <Dialog.Overlay className="fixed inset-0 z-40 bg-ink/50 lg:hidden" />
-          <Dialog.Content className="fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] bg-night lg:hidden">
+          <Dialog.Content className="fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] bg-wine-deep lg:hidden">
             <Dialog.Title className="sr-only">Menu</Dialog.Title>
             <Dialog.Description className="sr-only">Admin sections and your account</Dialog.Description>
             <Dialog.Close aria-label="Close menu" className="absolute top-4 right-3 grid size-9 cursor-pointer place-items-center rounded-md text-paper/70 hover:bg-paper/10">
@@ -99,7 +99,7 @@ function Layout({ me, children }: { me: Me; children: ReactNode }) {
         </Dialog.Portal>
       </Dialog.Root>
 
-      <main className="min-h-svh bg-shelf/60 lg:pl-64">
+      <main className="min-h-svh bg-cream lg:pl-64">
         <div className="mx-auto max-w-6xl px-4 py-8 sm:px-8 lg:py-10">{children}</div>
       </main>
     </>
@@ -123,12 +123,12 @@ function Sidebar({ me, counts }: { me: Me; counts?: Counts }) {
                 <NavLink
                   to={to}
                   end={end}
-                  className={({ isActive }) => `${itemClass} text-[15px] ${isActive ? 'bg-paper/12 font-medium text-paper' : 'text-paper/65 hover:bg-paper/6 hover:text-paper'}`}
+                  className={({ isActive }) => `group ${itemClass} text-[15px] ${isActive ? 'active bg-brass font-medium text-wine-deep' : 'text-paper/75 hover:bg-paper/8 hover:text-paper'}`}
                 >
                   <Icon className="size-[18px] shrink-0" aria-hidden="true" />
                   <span className="flex-1">{label}</span>
                   {n > 0 && (
-                    <span className="rounded-full bg-gold px-2 py-0.5 text-xs font-semibold text-paper" aria-label={`${n} new`}>
+                    <span className="rounded-full bg-brass px-2 py-0.5 text-xs font-semibold text-wine-deep group-[.active]:bg-wine-deep group-[.active]:text-brass" aria-label={`${n} new`}>
                       {n}
                     </span>
                   )}
@@ -138,8 +138,8 @@ function Sidebar({ me, counts }: { me: Me; counts?: Counts }) {
           })}
         </ul>
       </nav>
-      <div className="shrink-0 border-t border-paper/10 px-3 py-3">
-        <a href="/" target="_blank" rel="noopener" className={`${itemClass} text-sm text-paper/65 hover:bg-paper/6 hover:text-paper`}>
+      <div className="shrink-0 border-t border-paper/12 px-3 py-3">
+        <a href="/" target="_blank" rel="noopener" className={`${itemClass} text-sm text-paper/75 hover:bg-paper/8 hover:text-paper`}>
           <ExternalLink className="size-[18px]" aria-hidden="true" />
           View website
         </a>
@@ -165,12 +165,12 @@ function Account({ me }: { me: Me }) {
     .join('')
   return (
     <div className="mt-2 flex items-center gap-3 px-3 py-2">
-      <span className="grid size-8 shrink-0 place-items-center rounded-full bg-paper/12 text-xs font-semibold text-paper" aria-hidden="true">
+      <span className="grid size-8 shrink-0 place-items-center rounded-full bg-brass text-xs font-semibold text-wine-deep" aria-hidden="true">
         {initials}
       </span>
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-medium text-paper">{me.name || me.email}</p>
-        <p className="truncate text-xs text-paper/50">{me.role === 'viewer' ? 'View only' : 'Admin'}</p>
+        <p className="truncate text-xs text-paper/60">{me.role === 'viewer' ? 'View only' : 'Admin'}</p>
       </div>
       <Button variant="ghost" onClick={() => void signOut()} className="px-2 text-paper/60 hover:bg-paper/10 hover:text-paper" aria-label="Sign out" title="Sign out">
         <LogOut className="size-4" />

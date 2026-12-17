@@ -43,7 +43,7 @@ export function LoginPage() {
   const showForm = state === 'form' || state === 'sending' || typeof state === 'object'
 
   return (
-    <div className="flex min-h-svh flex-col items-center justify-center bg-night px-4 py-12">
+    <div className="flex min-h-svh flex-col items-center justify-center bg-wine-deep px-4 py-12">
       <img src={logo} alt="Asòòkè Palace" className="mb-8 h-14 w-auto" />
       <div className="w-full max-w-sm rounded-lg bg-paper p-6 sm:p-8">
         <h1 className="text-xl font-medium">Sign in to the admin</h1>

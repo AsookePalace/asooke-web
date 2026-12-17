@@ -4,7 +4,7 @@ export const focusRing = 'focus-visible:outline-2 focus-visible:outline-offset-2
 
 const buttonBase = `inline-flex cursor-pointer items-center justify-center gap-2 rounded-md px-4 py-2.5 text-sm font-medium whitespace-nowrap transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${focusRing}`
 export const button = {
-  primary: `${buttonBase} bg-ink text-paper hover:bg-ink/85`,
+  primary: `${buttonBase} bg-brass text-wine-deep hover:bg-brass-deep`,
   secondary: `${buttonBase} border border-seam bg-paper text-ink hover:bg-shelf`,
   danger: `${buttonBase} border border-seam bg-paper text-danger hover:bg-danger-soft`,
   ghost: `${buttonBase} text-ink hover:bg-shelf`,

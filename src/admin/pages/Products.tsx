@@ -44,7 +44,7 @@ export function ProductsPage() {
               type="button"
               onClick={() => setCategory(c.slug)}
               aria-pressed={category === c.slug}
-              className={`shrink-0 cursor-pointer rounded-full border px-3.5 py-1.5 text-sm transition-colors ${focusRing} ${category === c.slug ? 'border-ink bg-ink text-paper' : 'border-seam bg-paper hover:border-ink'}`}
+              className={`shrink-0 cursor-pointer rounded-full border px-3.5 py-1.5 text-sm transition-colors ${focusRing} ${category === c.slug ? 'border-cloth-wine bg-cloth-wine text-paper' : 'border-seam bg-paper hover:border-ink'}`}
             >
               {c.name}
             </button>

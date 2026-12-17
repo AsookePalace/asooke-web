@@ -58,11 +58,35 @@
   --color-plum: #4c1d95;
   --color-plum-soft: #ede9fe;
 
+  /* Admin palette (wine and gold, from the brand's cloth and logo; the user chose it over black and white) */
+  --color-wine-deep: #4a1421; /* sidebar, sign-in page */
+  --color-wine-ink: #2e0a13; /* admin text: near-black with a wine cast */
+  --color-brass: #d9ad52; /* selected menu item, main buttons (text in wine-deep) */
+  --color-brass-deep: #c99a3c; /* their hover */
+  --color-cream: #fbf6ee; /* admin page background */
+  --color-cream-deep: #f4eadb; /* admin hover and quiet fills */
+  --color-sand: #e7d8c2; /* admin borders */
+  --color-muted-warm: #6f5b55; /* admin hints and labels */
+  --color-emerald-soft: #e2f0e8;
+  --color-navy-soft: #e3e8f2;
+  --color-coral-soft: #fbe6df;
+  --color-gold-soft: #f7ebcf;
+
   --font-sans: 'Satoshi', system-ui, sans-serif;
   --font-display: 'Satoshi', system-ui, sans-serif;
 }
 
 @layer base {
+  /* The admin (src/admin sets data-theme on <body>, so dialogs and dropdowns in portals follow too):
+     the shop's neutral tokens swap for warm ones, so every bg-ink, border-seam, bg-shelf and text-muted in the
+     admin turns wine and cream without changing its classes. */
+  body[data-theme='admin'] {
+    --color-ink: var(--color-wine-ink);
+    --color-seam: var(--color-sand);
+    --color-shelf: var(--color-cream-deep);
+    --color-muted: var(--color-muted-warm);
+    color: var(--color-ink);
+  }
   html {
     @apply bg-paper font-sans text-base/relaxed text-ink antialiased;
     font-synthesis: none;

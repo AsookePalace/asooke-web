@@ -1,5 +1,5 @@
 import { Link } from 'react-router'
-import { CheckCircle2, Circle } from 'lucide-react'
+import { CheckCircle2, Circle, Inbox, Package, ShoppingBag, Truck, type LucideIcon } from 'lucide-react'
 import { adminApi } from '../client'
 import { useResource } from '../hooks'
 import { useMe } from '../session'
@@ -27,11 +27,11 @@ export function OverviewPage() {
     <>
       <PageTitle title={first ? `Hello, ${first}` : 'Overview'} description="What needs your attention today." />
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <Stat to="/admin/orders?status=new" label="New orders" value={counts.newOrders} highlight={counts.newOrders > 0} note="Waiting to be confirmed" />
-        <Stat to="/admin/orders" label="Orders in progress" value={counts.openOrders} note={`${counts.ordersThisMonth} in the last 30 days`} />
-        <Stat to="/admin/messages" label="New messages" value={counts.newMessages} highlight={counts.newMessages > 0} note="From the contact page" />
-        <Stat to="/admin/products" label="Products on the website" value={counts.liveProducts} note={counts.hiddenProducts ? `${counts.hiddenProducts} hidden` : 'None hidden'} />
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <Stat to="/admin/orders?status=new" label="New orders" value={counts.newOrders} note="Waiting to be confirmed" icon={ShoppingBag} tone="gold" />
+        <Stat to="/admin/orders" label="Orders in progress" value={counts.openOrders} note={`${counts.ordersThisMonth} in the last 30 days`} icon={Truck} tone="navy" />
+        <Stat to="/admin/messages" label="New messages" value={counts.newMessages} note="From the contact page" icon={Inbox} tone="coral" />
+        <Stat to="/admin/products" label="Products on the website" value={counts.liveProducts} note={counts.hiddenProducts ? `${counts.hiddenProducts} hidden` : 'None hidden'} icon={Package} tone="emerald" />
       </div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_20rem]">
@@ -82,11 +82,25 @@ export function OverviewPage() {
   )
 }
 
-function Stat({ to, label, value, note, highlight }: { to: string; label: string; value: number; note: string; highlight?: boolean }) {
+/** Each card in its own cloth colour: a tinted card, a solid icon chip and the number in the same colour. */
+const statTones = {
+  gold: { card: 'bg-gold-soft', chip: 'bg-gold', text: 'text-gold' },
+  navy: { card: 'bg-navy-soft', chip: 'bg-cloth-navy', text: 'text-cloth-navy' },
+  coral: { card: 'bg-coral-soft', chip: 'bg-cloth-wine', text: 'text-cloth-wine' },
+  emerald: { card: 'bg-emerald-soft', chip: 'bg-cloth-emerald', text: 'text-cloth-emerald' },
+}
+
+function Stat({ to, label, value, note, icon: Icon, tone }: { to: string; label: string; value: number; note: string; icon: LucideIcon; tone: keyof typeof statTones }) {
+  const t = statTones[tone]
   return (
-    <Link to={to} className={`rounded-lg border p-5 transition-colors hover:border-ink ${highlight ? 'border-gold bg-paper' : 'border-seam bg-paper'}`}>
-      <span className="block text-sm text-muted">{label}</span>
-      <span className="mt-1 block font-display text-4xl tracking-[-0.02em] tabular-nums">{value}</span>
+    <Link to={to} className={`group rounded-xl p-4 ring-1 sm:p-5 ring-ink/5 transition-shadow hover:shadow-md ${t.card}`}>
+      <span className="flex items-start justify-between gap-3">
+        <span className="text-sm/snug font-medium">{label}</span>
+        <span className={`grid size-8 shrink-0 place-items-center rounded-lg text-paper sm:size-9 ${t.chip}`}>
+          <Icon className="size-[18px]" aria-hidden="true" />
+        </span>
+      </span>
+      <span className={`mt-2 block font-display text-3xl sm:text-4xl font-medium tracking-[-0.02em] tabular-nums ${t.text}`}>{value}</span>
       <span className="mt-1 block text-sm text-muted">{note}</span>
     </Link>
   )

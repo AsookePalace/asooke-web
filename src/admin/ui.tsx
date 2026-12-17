@@ -95,7 +95,7 @@ export function Badge({ tone = 'grey', children }: { tone?: keyof typeof tones; 
 export function Toggle({ checked, onChange, label, hint, disabled }: { checked: boolean; onChange: (v: boolean) => void; label: string; hint?: string; disabled?: boolean }) {
   return (
     <label className={`flex cursor-pointer items-start gap-3 ${disabled ? 'cursor-not-allowed opacity-60' : ''}`}>
-      <Switch checked={checked} onCheckedChange={onChange} disabled={disabled} className="mt-0.5" />
+      <Switch checked={checked} onCheckedChange={onChange} disabled={disabled} className="mt-0.5 data-[state=checked]:bg-cloth-emerald!" />
       <span>
         <span className="block text-sm font-medium">{label}</span>
         {hint && <span className="block text-sm text-muted">{hint}</span>}
