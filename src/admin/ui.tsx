@@ -91,15 +91,15 @@ export function Badge({ tone = 'grey', children }: { tone?: keyof typeof tones; 
   return <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap ${tones[tone]}`}>{children}</span>
 }
 
-/** A labelled on/off switch. */
+/** A labelled on/off switch: the label and hint on the left, the switch on the right (the whole row is clickable). */
 export function Toggle({ checked, onChange, label, hint, disabled }: { checked: boolean; onChange: (v: boolean) => void; label: string; hint?: string; disabled?: boolean }) {
   return (
-    <label className={`flex cursor-pointer items-start gap-3 ${disabled ? 'cursor-not-allowed opacity-60' : ''}`}>
-      <Switch checked={checked} onCheckedChange={onChange} disabled={disabled} className="mt-0.5 data-[state=checked]:bg-cloth-emerald!" />
-      <span>
+    <label className={`flex items-center justify-between gap-4 ${disabled ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'}`}>
+      <span className="min-w-0">
         <span className="block text-sm font-medium">{label}</span>
-        {hint && <span className="block text-sm text-muted">{hint}</span>}
+        {hint && <span className="mt-0.5 block text-sm/snug text-muted">{hint}</span>}
       </span>
+      <Switch checked={checked} onCheckedChange={onChange} disabled={disabled} />
     </label>
   )
 }
