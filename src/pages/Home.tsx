@@ -5,7 +5,8 @@ import { afterTitle, container, focus, lightButton, section, sectionInner } from
 import { PhotoSlot } from '../components/PhotoSlot'
 import { Banner, ProductSection, SectionHeader } from '../components/ui'
 import { photoFor } from '../data/photos'
-import { asoEbiProducts, categories, kindLabels, type Kind } from '../data/catalog'
+import { categories, kindLabels, type Kind } from '../data/catalog'
+import { useStorefront } from '../state/storefront'
 
 // AI-generated (Codex) cloth close-ups made for this site; they show regardless of the stock-photo switch
 // The client's own model photos. Desktop gets a landscape version (the plain studio backdrop extended
@@ -95,6 +96,7 @@ function Categories() {
 const asoEbiKinds: Kind[] = ['gele', 'ipele', 'set', 'agbada-fila']
 
 export function HomePage() {
+  const asoEbiProducts = useStorefront().productsIn('aso-ebi').slice(0, 8)
   return (
     <>
       <Hero />

@@ -1,14 +1,19 @@
 import { useState } from 'react'
 import { container, focus, pageBottom, sectionY, textLink } from '../components/layout'
 import { PageBanner, PhotoStrip } from '../components/ui'
-import { directionsLink, formatPhone, mapEmbedUrl, site, whatsappLink } from '../data/site'
+import { directionsLink, formatPhone, mapEmbedUrl } from '../data/site'
+import { api, apiConfigured, errorText } from '../lib/api'
+import { useStorefront } from '../state/storefront'
 
 // Soft filled fields, no borders
 const field = 'block w-full bg-shelf px-4 py-3 text-field placeholder:text-muted focus:bg-seam/60 focus:outline-none focus-visible:outline-2 focus-visible:outline-ink'
 
-/** Contact form. Client-side only for now; the Express backend will receive this (POST /api/messages). */
+/** Contact form: sends the message to the team (POST /messages), or opens WhatsApp when the API isn't connected. */
 function ContactForm() {
+  const { whatsappLink } = useStorefront()
   const [sentTo, setSentTo] = useState<string | null>(null)
+  const [sending, setSending] = useState(false)
+  const [error, setError] = useState<string | null>(null)
 
   if (sentTo) {
     return (
@@ -24,11 +29,24 @@ function ContactForm() {
   return (
     <form
       className="space-y-3"
-      onSubmit={(e) => {
+      onSubmit={async (e) => {
         e.preventDefault()
         const data = new FormData(e.currentTarget)
-        // TODO(backend): POST Object.fromEntries(data) to the messages endpoint
-        setSentTo(String(data.get('name') ?? '').split(' ')[0])
+        const body = { name: String(data.get('name') ?? '').trim(), contact: String(data.get('contact') ?? '').trim(), message: String(data.get('message') ?? '').trim() }
+        if (!apiConfigured) {
+          window.open(whatsappLink(`${body.message}\n\n${body.name} (${body.contact})`), '_blank', 'noopener')
+          return
+        }
+        setSending(true)
+        setError(null)
+        try {
+          await api('/messages', { method: 'POST', body })
+          setSentTo(body.name.split(' ')[0])
+        } catch (err) {
+          setError(errorText(err))
+        } finally {
+          setSending(false)
+        }
       }}
     >
       <label className="block">
@@ -43,9 +61,14 @@ function ContactForm() {
         <span className="sr-only">Message</span>
         <textarea name="message" required rows={5} placeholder="Type your message" className={`${field} resize-y`} />
       </label>
+      {error && (
+        <p role="alert" className="pt-2 text-sm font-medium">
+          {error}
+        </p>
+      )}
       <div className="flex justify-end pt-5">
-        <button type="submit" className={`cursor-pointer bg-ink px-7 py-3.5 text-sm font-medium text-paper transition-colors hover:bg-ink/85 ${focus}`}>
-          Send message
+        <button type="submit" disabled={sending} className={`cursor-pointer bg-ink px-7 py-3.5 text-sm font-medium text-paper transition-colors hover:bg-ink/85 ${focus}`}>
+          {sending ? 'Sending…' : 'Send message'}
         </button>
       </div>
     </form>
@@ -61,6 +84,7 @@ const strip = [
 
 /** /contact: a quiet block (intro, compact form, details) above a full-width strip of four photos. */
 export function ContactPage() {
+  const { site, whatsappLink } = useStorefront()
   const phone = site.whatsappNumber ? formatPhone(site.whatsappNumber) : '+234 000 000 0000'
 
   return (

@@ -3,9 +3,9 @@ import { Link, useNavigate } from 'react-router'
 import logo from '../assets/asooke-palace-logo.png'
 import { audiences, type AudienceSlug, type Currency } from '../data/catalog'
 import { useShop } from '../state/shop'
+import { useStorefront } from '../state/storefront'
 import { container, focus, gutter } from './layout'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './Select'
-import { whatsappLink } from '../data/site'
 import { BagIcon, ChatIcon, SearchIcon } from './icons'
 
 // Direct links next to Shop
@@ -46,6 +46,7 @@ function CurrencySelect({
 
 // The header is sticky: a soft shadow under it separates it from white sections scrolling beneath
 export function Header() {
+  const { whatsappLink } = useStorefront()
   const { bagCount, currency, setCurrency: onCurrencyChange } = useShop()
   const navigate = useNavigate()
   const [menuOpen, setMenuOpen] = useState(false)

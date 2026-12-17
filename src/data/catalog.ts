@@ -1,4 +1,6 @@
-// Placeholder catalogue: replace names, descriptions, prices and photo briefs with the real range.
+// The catalogue's fixed lists (categories, types, colours) and the built-in starting range. When the website is
+// connected to the API (VITE_API_URL), products come from there and are managed in the admin; the lists here must
+// match the API's (asooke-api/src/config/catalog.ts). The starting range is only used when there's no API.
 
 export type Currency = 'NGN' | 'GBP' | 'USD'
 
@@ -27,7 +29,8 @@ export const categories: Category[] = [
 
 export const categoryBySlug = (slug: string | undefined) => categories.find((c) => c.slug === slug)
 
-export type Colour = 'Gold' | 'Wine' | 'Emerald' | 'Coral' | 'Navy'
+export const colours = ['Gold', 'Wine', 'Emerald', 'Coral', 'Navy', 'Sky blue', 'Purple', 'Green', 'Ivory', 'Silver', 'Black', 'Orange'] as const
+export type Colour = (typeof colours)[number]
 
 /** Swatch fill for each colourway (tokens in index.css) */
 export const swatchClass: Record<Colour, string> = {
@@ -36,6 +39,13 @@ export const swatchClass: Record<Colour, string> = {
   Emerald: 'bg-cloth-emerald',
   Coral: 'bg-cloth-coral',
   Navy: 'bg-cloth-navy',
+  'Sky blue': 'bg-cloth-sky',
+  Purple: 'bg-cloth-purple',
+  Green: 'bg-cloth-green',
+  Ivory: 'bg-cloth-ivory',
+  Silver: 'bg-cloth-silver',
+  Black: 'bg-cloth-black',
+  Orange: 'bg-cloth-orange',
 }
 
 /** Kind of piece, used by the filter on listing pages */
@@ -48,7 +58,11 @@ export const kindLabels: Record<Kind, string> = {
   'agbada-fila': 'Agbada and fila',
 }
 
+/** Who a piece is listed for: "For women", "For men", or both. */
+export type ProductAudience = 'women' | 'men' | 'both'
+
 export type Product = {
+  /** The web address part, e.g. "alaari-gele" in /product/alaari-gele */
   id: string
   name: string
   category: CategorySlug
@@ -62,11 +76,16 @@ export type Product = {
   /** What's included, e.g. "2.5 yards" */
   size: string
   description: string
-  /** One photo per product (the client supplies one) */
+  audience: ProductAudience
+  /** The product photo, uploaded in the admin. Without one, a photo from src/assets/brand/<id>.jpg or a placeholder. */
+  image?: string | null
+  /** What the photo should show; the placeholder's caption and the photo's alt text */
   brief: string
 }
 
-export const products: Product[] = [
+/** The range the website launched with, used when it isn't connected to the API. */
+export const starterProducts: Product[] = (
+  [
   // Gele
   { id: 'alaari-gele', name: 'Alaari gele', category: 'gele', kind: 'gele', price: 65000, colours: ['Wine', 'Gold', 'Coral'], isNew: true, size: '2.5 yards', description: 'Alaari is woven with a rich red-family silk that catches the light. Stiff enough to tie high and hold its shape through a long party.', brief: 'Alaari gele on a plain backdrop' },
   { id: 'gold-gele', name: 'Gold-thread gele', category: 'gele', kind: 'gele', price: 48000, colours: ['Gold', 'Navy'], size: '2.5 yards', description: 'A metallic thread runs through the whole piece, so the gele shines from every angle.', brief: 'Gold gele, close-up of the thread' },
@@ -92,7 +111,8 @@ export const products: Product[] = [
   { id: 'ebi-ipele', name: 'Aso ebi ipele', category: 'aso-ebi', kind: 'ipele', price: 40000, priceNote: 'per guest', colours: ['Gold', 'Wine', 'Coral'], size: '2 yards', description: 'A shoulder piece only, for a lighter aso ebi or a large guest list.', brief: 'Ipele over one shoulder, front view' },
   { id: 'ebi-iro-buba', name: 'Iro and buba cloth', category: 'aso-ebi', kind: 'set', price: 120000, priceNote: 'per guest', colours: ['Emerald', 'Navy'], isNew: true, size: '5 yards', description: 'Enough cloth for a matching iro and buba for each guest.', brief: 'Iro and buba worn, full length' },
   { id: 'ebi-couple', name: "Couple's gele and fila", category: 'aso-ebi', kind: 'set', price: 72000, priceNote: 'per pair', colours: ['Gold', 'Wine'], size: 'Gele 2.5 yards and one fila', description: 'A matching gele and fila for couples attending together.', brief: 'Couple in matching gele and fila' },
-]
+  ] satisfies Omit<Product, 'audience'>[]
+).map((p) => ({ ...p, audience: p.id === 'ebi-couple' ? 'both' : p.kind === 'agbada-fila' ? 'men' : 'women' }))
 
 export type AudienceSlug = 'women' | 'men'
 
@@ -102,16 +122,9 @@ export const audiences: Record<AudienceSlug, { name: string; intro: string }> = 
   men: { name: 'For men', intro: 'Agbada cloth and fila, plus matching aso ebi for men guests.' },
 }
 
-/** Who a piece is for. Couple sets show in both. */
-const audiencesOf = (p: Product): AudienceSlug[] =>
-  p.id === 'ebi-couple' ? ['women', 'men'] : p.kind === 'agbada-fila' ? ['men'] : ['women']
-
-export const productsFor = (audience: AudienceSlug) => products.filter((p) => audiencesOf(p).includes(audience))
+/** Whether a piece is listed under "For women" or "For men". Pieces for both show in each. */
+export const isFor = (p: Product, audience: AudienceSlug) => p.audience === audience || p.audience === 'both'
 export const isAudience = (slug: string | undefined): slug is AudienceSlug => slug === 'women' || slug === 'men'
-
-export const productById = (id: string | undefined) => products.find((p) => p.id === id)
-export const productsIn = (category: CategorySlug) => products.filter((p) => p.category === category)
-export const asoEbiProducts = productsIn('aso-ebi')
 
 /** Turn ["gold", "wine", "emerald"] into "gold, wine and emerald" */
 export const listNames = (names: string[]) =>

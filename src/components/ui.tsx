@@ -200,7 +200,7 @@ export function ProductCard({ product: p }: { product: Product }) {
     <li>
       <Link to={href} className={`group block ${focus}`}>
         <div className="relative">
-          <PhotoSlot brief={p.brief} src={photoFor(p.id)} backdrop briefAtBottom className="aspect-[8/9] transition-[filter] group-hover:brightness-95" />
+          <PhotoSlot brief={p.brief} src={p.image ?? photoFor(p.id)} backdrop briefAtBottom className="aspect-[8/9] transition-[filter] group-hover:brightness-95" />
           {p.isNew && <span className="absolute top-3 right-3 bg-paper px-2 py-0.5 text-xs font-medium">New</span>}
         </div>
 

@@ -1,23 +1,16 @@
-import { useState } from 'react'
 import { Link } from 'react-router'
 import { container, focus, pageBottom, primaryButton, textLink } from '../components/layout'
 import { PhotoSlot } from '../components/PhotoSlot'
 import { PageHeader, QuantityStepper } from '../components/ui'
-import { asoEbiMinimum, formatPrice, productById, swatchClass } from '../data/catalog'
+import { asoEbiMinimum, formatPrice, swatchClass } from '../data/catalog'
 import { photoFor } from '../data/photos'
 import { useShop } from '../state/shop'
+import { useBagLines } from '../state/useBagLines'
 
 /** /bag: lines with quantity and remove, and an order summary. */
 export function BagPage() {
-  const { bag, currency, setQuantity, removeFromBag } = useShop()
-  const [checkoutNote, setCheckoutNote] = useState(false)
-
-  const lines = bag.flatMap((line) => {
-    const product = productById(line.productId)
-    return product ? [{ ...line, product }] : []
-  })
-  const subtotal = lines.reduce((sum, l) => sum + l.product.price * l.quantity, 0)
-  const hasAsoEbi = lines.some((l) => l.product.category === 'aso-ebi')
+  const { currency, setQuantity, removeFromBag } = useShop()
+  const { lines, subtotal, hasAsoEbi } = useBagLines()
 
   if (lines.length === 0) {
     return (
@@ -46,7 +39,7 @@ export function BagPage() {
             return (
               <li key={l.key} className="grid grid-cols-[6rem_1fr] gap-4 border-b border-seam py-6 sm:grid-cols-[8rem_1fr] sm:gap-6">
                 <Link to={`/product/${l.product.id}`} className={focus} tabIndex={-1} aria-hidden="true">
-                  <PhotoSlot brief={l.product.brief} src={photoFor(l.product.id)} backdrop className="aspect-[4/5] [&>p]:hidden" />
+                  <PhotoSlot brief={l.product.brief} src={l.product.image ?? photoFor(l.product.id)} backdrop className="aspect-[4/5] [&>p]:hidden" />
                 </Link>
                 <div className="flex flex-col gap-3">
                   <div className="flex flex-col gap-1 sm:flex-row sm:justify-between sm:gap-6">
@@ -94,20 +87,16 @@ export function BagPage() {
             </div>
             <div className="flex justify-between gap-4 text-muted">
               <dt>Delivery</dt>
-              <dd>At checkout</dd>
+              <dd>Confirmed with you</dd>
             </div>
           </dl>
           <p className="mt-6 border-t border-seam pt-6 text-sm/relaxed text-muted">
             Every piece is woven to order. Allow 3 to 4 weeks{hasAsoEbi ? ', or about 6 weeks for aso ebi,' : ''} before dispatch.
           </p>
-          {/* TODO(backend): start checkout via the Express API (create order, then redirect to payment) */}
-          <button type="button" onClick={() => setCheckoutNote(true)} className={`${primaryButton} mt-6 w-full`}>
+          <Link to="/checkout" className={`${primaryButton} mt-6 w-full`}>
             Check out
-          </button>
-          <p role="status" className="mt-3 text-sm text-muted">
-            {checkoutNote && 'Checkout opens once payments are connected.'}
-          </p>
-          <Link to="/shop" className={`mt-2 inline-block text-sm ${textLink}`}>
+          </Link>
+          <Link to="/shop" className={`mt-4 inline-block text-sm ${textLink}`}>
             Continue shopping
           </Link>
         </aside>

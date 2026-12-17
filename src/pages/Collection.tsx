@@ -9,8 +9,7 @@ import {
   categoryBySlug,
   formatPrice,
   isAudience,
-  productsFor,
-  products as allProducts,
+  isFor,
   swatchClass,
   type AudienceSlug,
   type CategorySlug,
@@ -18,6 +17,7 @@ import {
   type Product,
 } from '../data/catalog'
 import { useShop } from '../state/shop'
+import { useStorefront } from '../state/storefront'
 import { NotFoundPage } from './NotFound'
 
 // ---- Filter model: everything lives in the URL (?for=women&cat=gele,ipele&colour=Gold&price=under-50&sort=price-asc)
@@ -47,7 +47,7 @@ const readList = <T extends string>(params: URLSearchParams, key: string, allowe
   (params.get(key) ?? '').split(',').filter((v): v is T => (allowed as readonly string[]).includes(v))
 
 const matches = (p: Product, f: Filters) =>
-  (f.for.length === 0 || f.for.some((a) => productsFor(a).includes(p))) &&
+  (f.for.length === 0 || f.for.some((a) => isFor(p, a))) &&
   (f.cat.length === 0 || f.cat.includes(p.category)) &&
   (f.colour.length === 0 || f.colour.some((c) => p.colours.includes(c))) &&
   (f.price.length === 0 || f.price.some((k) => {
@@ -85,6 +85,7 @@ function CheckRow({ label, count, checked, onChange }: { label: ReactNode; count
 
 function FilterPanel({ filters, toggle }: { filters: Filters; toggle: (g: Group, v: string) => void }) {
   const { currency } = useShop()
+  const { products: allProducts } = useStorefront()
   // How many pieces this option would show, given the other groups' choices
   const count = (g: Group, v: string) => allProducts.filter((p) => matches(p, { ...filters, [g]: [v] } as Filters)).length
 
@@ -141,6 +142,7 @@ export function CollectionPage() {
   const [params] = useSearchParams()
   const navigate = useNavigate()
   const { currency } = useShop()
+  const { products: allProducts } = useStorefront()
   const [sheetOpen, setSheetOpen] = useState(false)
 
   const pathCategory = categoryBySlug(slug)

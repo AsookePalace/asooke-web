@@ -17,6 +17,8 @@ export type Shop = {
   addToBag: (productId: string, colour: Colour, quantity: number) => void
   setQuantity: (key: string, quantity: number) => void
   removeFromBag: (key: string) => void
+  /** Empties the bag, e.g. once an order is placed */
+  clearBag: () => void
 }
 
 export const ShopContext = createContext<Shop | null>(null)

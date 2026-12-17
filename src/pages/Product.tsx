@@ -3,22 +3,26 @@ import { Link, useParams, useSearchParams } from 'react-router'
 import { container, focus, primaryButton, sectionTop, textLink } from '../components/layout'
 import { PhotoSlot } from '../components/PhotoSlot'
 import { PageHeader, ProductSection, QuantityStepper } from '../components/ui'
-import { asoEbiMinimum, categoryBySlug, formatPrice, productById, products, swatchClass, type Colour } from '../data/catalog'
+import { asoEbiMinimum, categoryBySlug, formatPrice, swatchClass, type Colour } from '../data/catalog'
 import { photoFor } from '../data/photos'
-import { whatsappLink } from '../data/site'
 import { useShop } from '../state/shop'
+import { useStorefront } from '../state/storefront'
 import { NotFoundPage } from './NotFound'
 
 /** /product/:id: one photo beside a short buy column, then the piece's details and related pieces. */
 export function ProductPage() {
   const { id } = useParams()
+  const { productById, loading } = useStorefront()
   const product = productById(id)
+  // Products come from the API when the site opens: wait for them rather than flash "not found"
+  if (loading) return <div aria-busy="true" className="min-h-[70svh]" />
   if (!product) return <NotFoundPage />
   // key resets colour and guests when moving between products
   return <ProductView key={product.id} productId={product.id} />
 }
 
 function ProductView({ productId }: { productId: string }) {
+  const { productById, products, whatsappLink } = useStorefront()
   const p = productById(productId)!
   const { currency, addToBag } = useShop()
   const category = categoryBySlug(p.category)!
@@ -53,7 +57,7 @@ function ProductView({ productId }: { productId: string }) {
       {/* Photo and buy column */}
       <div className={`${container} grid gap-8 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:gap-16`}>
         <div className="relative">
-          <PhotoSlot brief={p.brief} src={photoFor(p.id)} backdrop className="aspect-[4/5] w-full" />
+          <PhotoSlot brief={p.brief} src={p.image ?? photoFor(p.id)} backdrop className="aspect-[4/5] w-full" />
           {p.isNew && <span className="absolute top-4 right-4 bg-paper px-2.5 py-1 text-sm font-medium">New</span>}
         </div>
 

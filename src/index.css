@@ -32,12 +32,31 @@
   --color-cloth-emerald: #1e5c45;
   --color-cloth-coral: #e3735d;
   --color-cloth-navy: #1f2a44;
+  --color-cloth-sky: #4f9bd9;
+  --color-cloth-purple: #4b2a6b;
+  --color-cloth-green: #2e7d4f;
+  --color-cloth-ivory: #efe8d8;
+  --color-cloth-silver: #b9bcc0;
+  --color-cloth-black: #151515;
+  --color-cloth-orange: #e07a2e;
   /* Extra text sizes (all shrink a little on phones, see base layer) */
   --text-ui: 0.9375rem; /* 15px: nav, product names, body links */
   --text-note: 0.8125rem; /* 13px: small notes */
   --text-tag: 0.6875rem; /* 11px: eyebrows */
   --text-micro: 0.625rem; /* 10px: bag count */
   --text-field: 0.9375rem; /* form inputs; 16px on phones so iOS doesn't zoom in */
+
+  /* Status colours, admin only (order and message badges, errors) */
+  --color-danger: #b42318;
+  --color-danger-soft: #fef3f2;
+  --color-warn: #93370d;
+  --color-warn-soft: #fef0c7;
+  --color-info: #2d3282;
+  --color-info-soft: #e0eaff;
+  --color-ok: #085d3a;
+  --color-ok-soft: #dcfae6;
+  --color-plum: #4c1d95;
+  --color-plum-soft: #ede9fe;
 
   --font-sans: 'Satoshi', system-ui, sans-serif;
   --font-display: 'Satoshi', system-ui, sans-serif;

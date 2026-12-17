@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { BrowserRouter, Route, Routes, useLocation, type Location } from 'react-router'
 import logo from './assets/asooke-palace-logo.png'
 import { Footer } from './components/Footer'
 import { Header } from './components/Header'
 import { BagPage } from './pages/Bag'
+import { CheckoutPage } from './pages/Checkout'
 import { CollectionPage } from './pages/Collection'
 import { ContactPage } from './pages/Contact'
 import { CreditsPage } from './pages/Credits'
@@ -13,6 +14,10 @@ import { NotFoundPage } from './pages/NotFound'
 import { ProductPage } from './pages/Product'
 import { SearchPage } from './pages/Search'
 import { ShopProvider } from './state/ShopProvider'
+import { StorefrontProvider } from './state/StorefrontProvider'
+
+// The admin area is a separate download, only fetched when someone opens /admin.
+const AdminApp = lazy(() => import('./admin/AdminApp'))
 
 // Curtain transition: two black panels close from top and bottom, the page swaps behind them, then they open.
 const CURTAIN_MS = 550
@@ -92,6 +97,7 @@ function Shell() {
           <Route path="shop/:category" element={<CollectionPage />} />
           <Route path="product/:id" element={<ProductPage />} />
           <Route path="bag" element={<BagPage />} />
+          <Route path="checkout" element={<CheckoutPage />} />
           <Route path="help" element={<HelpPage />} />
           <Route path="help/:topic" element={<HelpPage />} />
           <Route path="contact" element={<ContactPage />} />
@@ -106,14 +112,32 @@ function Shell() {
   )
 }
 
-// The Express server must send index.html for every non-API, non-asset route so these paths work on refresh.
+// The host (Vercel, see vercel.json) sends index.html for every path so these work on refresh.
 function App() {
   return (
-    <ShopProvider>
-      <BrowserRouter>
-        <Shell />
-      </BrowserRouter>
-    </ShopProvider>
+    <BrowserRouter>
+      <Routes>
+        {/* The admin has its own layout: no shop header, footer or page curtain. */}
+        <Route
+          path="admin/*"
+          element={
+            <Suspense fallback={<div className="min-h-svh bg-night" />}>
+              <AdminApp />
+            </Suspense>
+          }
+        />
+        <Route
+          path="*"
+          element={
+            <StorefrontProvider>
+              <ShopProvider>
+                <Shell />
+              </ShopProvider>
+            </StorefrontProvider>
+          }
+        />
+      </Routes>
+    </BrowserRouter>
   )
 }
 

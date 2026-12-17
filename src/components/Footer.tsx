@@ -1,15 +1,14 @@
 import { Link } from 'react-router'
 import logo from '../assets/asooke-palace-logo.png'
 import { audiences } from '../data/catalog'
+import { useStorefront } from '../state/storefront'
 import { useStockPhotos } from '../data/photos'
-import { site, whatsappLink } from '../data/site'
 import { ChatIcon } from './icons'
 import { container, focusOnDark } from './layout'
 
 type FooterLink = { label: string; to: string; external?: boolean }
 
-// Replace the social links with the client's real profiles
-const columns: { title: string; links: FooterLink[] }[] = [
+const shopAndHelp: { title: string; links: FooterLink[] }[] = [
   {
     title: 'Shop',
     links: [
@@ -26,19 +25,23 @@ const columns: { title: string; links: FooterLink[] }[] = [
       { label: 'Contact us', to: '/contact' },
     ],
   },
-  {
-    title: 'Follow us',
-    links: [
-      { label: 'Instagram', to: '#', external: true },
-      { label: 'TikTok', to: '#', external: true },
-      { label: 'Facebook', to: '#', external: true },
-    ],
-  },
 ]
 
 const footerLink = `transition-colors hover:text-paper ${focusOnDark}`
 
 export function Footer() {
+  const { site, whatsappLink } = useStorefront()
+  // Social profiles are set in the admin (Settings); until then the links are placeholders.
+  const socials = [
+    { label: 'Instagram', to: site.instagram },
+    { label: 'TikTok', to: site.tiktok },
+    { label: 'Facebook', to: site.facebook },
+  ]
+  const anySocial = socials.some((s) => s.to)
+  const columns = [
+    ...shopAndHelp,
+    { title: 'Follow us', links: socials.filter((s) => s.to || !anySocial).map((s) => ({ label: s.label, to: s.to || '#', external: true })) },
+  ]
   return (
     <footer className="bg-night text-paper/70">
       <div className={`${container} pt-14 pb-8 lg:pt-20`}>

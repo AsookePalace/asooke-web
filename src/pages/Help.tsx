@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { Link, NavLink, useParams } from 'react-router'
 import { container, focus, focusOnDark, sectionY, textLink } from '../components/layout'
 import { asoEbiMinimum } from '../data/catalog'
-import { whatsappLink } from '../data/site'
+import { WhatsAppLink } from '../components/WhatsAppLink'
 import { FaqPage } from './Faq'
 import { NotFoundPage } from './NotFound'
 
@@ -67,7 +67,7 @@ const topics: Topic[] = [
         </Block>
 
         <Block title="Delivery costs">
-          <p>You’ll see the exact cost at checkout before you pay. As a guide:</p>
+          <p>We’ll confirm the exact cost with you before you pay. As a guide:</p>
           <table className={table}>
             <thead>
               <tr>
@@ -87,9 +87,9 @@ const topics: Topic[] = [
         <Block title="Tracking your order">
           <p>
             When your order is dispatched, we’ll send a tracking link by email and WhatsApp. If it hasn’t moved for a few days,{' '}
-            <a href={whatsappLink('Hello, I’d like an update on my delivery.')} target="_blank" rel="noreferrer" className={textLink}>
+            <WhatsAppLink message="Hello, I’d like an update on my delivery." className={textLink}>
               message us on WhatsApp
-            </a>{' '}
+            </WhatsAppLink>{' '}
             with your order number and we’ll chase it for you.
           </p>
         </Block>

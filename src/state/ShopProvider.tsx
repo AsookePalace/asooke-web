@@ -38,6 +38,7 @@ export function ShopProvider({ children }: { children: ReactNode }) {
       setQuantity: (key: string, quantity: number) =>
         setBag((lines) => lines.map((l) => (l.key === key ? { ...l, quantity: Math.max(1, quantity) } : l))),
       removeFromBag: (key: string) => setBag((lines) => lines.filter((l) => l.key !== key)),
+      clearBag: () => setBag([]),
     }),
     [currency, bag],
   )
