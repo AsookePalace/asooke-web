@@ -45,7 +45,7 @@ export function PhotoField({
   }
 
   return (
-    <Panel title={title}>
+    <Panel title={title} info={hint}>
       <div className={`relative ${aspect} overflow-hidden rounded-md bg-stone`}>
         {value ? (
           <img src={value} alt="" className="size-full object-cover" />
@@ -82,7 +82,6 @@ export function PhotoField({
           </Button>
         </div>
       )}
-      <p className="mt-3 text-xs text-muted">{hint}</p>
     </Panel>
   )
 }

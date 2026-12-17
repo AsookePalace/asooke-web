@@ -1,7 +1,7 @@
 // Building blocks shared by the admin pages. Same fonts and colours as the shop; bigger targets and plainer labels.
-import { useCallback, useState, type ComponentProps, type ReactNode } from 'react'
-import { Dialog } from 'radix-ui'
-import { Loader2 } from 'lucide-react'
+import { cloneElement, isValidElement, useCallback, useId, useRef, useState, type ComponentProps, type ReactElement, type ReactNode } from 'react'
+import { Dialog, Popover } from 'radix-ui'
+import { Info, Loader2 } from 'lucide-react'
 import { Switch } from '../components/Switch'
 import { ConfirmContext, type ConfirmOptions } from './confirm'
 import { button, focusRing } from './styles'
@@ -15,34 +15,106 @@ export function Button({ variant = 'primary', busy, children, className = '', ..
   )
 }
 
-export function Field({ label, hint, error, children, className = '' }: { label: string; hint?: ReactNode; error?: string; children: ReactNode; className?: string }) {
+/**
+ * A small ⓘ button that shows extra help in a bubble: on hover with a mouse, on tap or Enter otherwise. Used instead
+ * of grey hint text under fields, so forms stay calm (the user asked for this).
+ */
+export function InfoTip({ label, children }: { label: string; children: ReactNode }) {
+  const [open, setOpen] = useState(false)
+  const closing = useRef<number | undefined>(undefined)
+  const hover = (next: boolean) => (e: { pointerType: string }) => {
+    if (e.pointerType !== 'mouse') return
+    window.clearTimeout(closing.current)
+    if (next) setOpen(true)
+    else closing.current = window.setTimeout(() => setOpen(false), 120)
+  }
   return (
-    <label className={`block ${className}`}>
-      <span className="mb-1.5 block text-sm font-medium">{label}</span>
-      {children}
-      {error ? <span className="mt-1.5 block text-sm font-medium text-danger">{error}</span> : hint && <span className="mt-1.5 block text-sm text-muted">{hint}</span>}
-    </label>
+    <Popover.Root open={open} onOpenChange={setOpen}>
+      <Popover.Trigger
+        type="button"
+        aria-label={`About ${label}`}
+        onPointerEnter={hover(true)}
+        onPointerLeave={hover(false)}
+        className={`inline-grid size-5 shrink-0 cursor-pointer place-items-center rounded-full text-muted transition-colors hover:text-ink data-[state=open]:text-cloth-wine ${focusRing}`}
+      >
+        <Info className="size-4" aria-hidden="true" />
+      </Popover.Trigger>
+      <Popover.Portal>
+        <Popover.Content
+          side="top"
+          align="start"
+          sideOffset={6}
+          collisionPadding={12}
+          onPointerEnter={hover(true)}
+          onPointerLeave={hover(false)}
+          onOpenAutoFocus={(e) => e.preventDefault()}
+          className="z-[60] max-w-72 rounded-lg bg-wine-deep px-3.5 py-2.5 text-sm/snug text-paper shadow-lg data-[state=open]:animate-select-in [&_a]:underline"
+        >
+          {children}
+          <Popover.Arrow className="fill-wine-deep" width={12} height={6} />
+        </Popover.Content>
+      </Popover.Portal>
+    </Popover.Root>
   )
 }
 
+/**
+ * A labelled form field. A hint becomes an ⓘ beside the label; errors still show under the field. With a hint the
+ * label points at the control by id (a button inside a <label> would steal its clicks).
+ */
+export function Field({ label, hint, error, children, className = '' }: { label: string; hint?: ReactNode; error?: string; children: ReactNode; className?: string }) {
+  const id = useId()
+  const errorText = error && <span className="mt-1.5 block text-sm font-medium text-danger">{error}</span>
+  if (!hint) {
+    return (
+      <label className={`block ${className}`}>
+        <span className="mb-1.5 block text-sm font-medium">{label}</span>
+        {children}
+        {errorText}
+      </label>
+    )
+  }
+  // Give the control the id, unless it's a plain wrapper <div> (e.g. the price box), which keeps its own
+  const control =
+    isValidElement(children) && children.type !== 'div' && !(children.props as { id?: string }).id ? cloneElement(children as ReactElement<{ id?: string }>, { id }) : children
+  return (
+    <div className={className}>
+      <div className="mb-1.5 flex items-center gap-1.5">
+        <label htmlFor={id} className="text-sm font-medium">
+          {label}
+        </label>
+        <InfoTip label={label}>{hint}</InfoTip>
+      </div>
+      {control}
+      {errorText}
+    </div>
+  )
+}
+
+/** The page heading; its description sits behind an ⓘ beside the title. */
 export function PageTitle({ title, description, actions }: { title: string; description?: ReactNode; actions?: ReactNode }) {
   return (
     <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-      <div>
+      <div className="flex items-center gap-2">
         <h1 className="font-display text-3xl font-normal tracking-[-0.02em]">{title}</h1>
-        {description && <p className="mt-1.5 max-w-2xl text-ui text-muted">{description}</p>}
+        {description && <InfoTip label={title}>{description}</InfoTip>}
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
     </div>
   )
 }
 
-export function Panel({ title, children, className = '', actions }: { title?: string; children: ReactNode; className?: string; actions?: ReactNode }) {
+export function Panel({ title, info, children, className = '', actions }: { title?: string; info?: ReactNode; children: ReactNode; className?: string; actions?: ReactNode }) {
   return (
     <section className={`rounded-lg border border-seam bg-paper p-5 sm:p-6 ${className}`}>
       {(title || actions) && (
         <div className="mb-4 flex items-center justify-between gap-4">
-          {title && <h2 className="text-base font-medium">{title}</h2>}
+          {title && (
+            <span className="flex items-center gap-1.5">
+              <h2 className="text-base font-medium">{title}</h2>
+              {info && <InfoTip label={title}>{info}</InfoTip>}
+            </span>
+          )}
           {actions}
         </div>
       )}
@@ -93,14 +165,17 @@ export function Badge({ tone = 'grey', children }: { tone?: keyof typeof tones; 
 
 /** A labelled on/off switch: the label and hint on the left, the switch on the right (the whole row is clickable). */
 export function Toggle({ checked, onChange, label, hint, disabled }: { checked: boolean; onChange: (v: boolean) => void; label: string; hint?: string; disabled?: boolean }) {
+  const id = useId()
   return (
-    <label className={`flex items-center justify-between gap-4 ${disabled ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'}`}>
-      <span className="min-w-0">
-        <span className="block text-sm font-medium">{label}</span>
-        {hint && <span className="mt-0.5 block text-sm/snug text-muted">{hint}</span>}
+    <div className={`flex items-center justify-between gap-4 ${disabled ? 'opacity-60' : ''}`}>
+      <span className="flex min-w-0 items-center gap-1.5">
+        <label htmlFor={id} className={`text-sm font-medium ${disabled ? 'cursor-not-allowed' : 'cursor-pointer'}`}>
+          {label}
+        </label>
+        {hint && <InfoTip label={label}>{hint}</InfoTip>}
       </span>
-      <Switch checked={checked} onCheckedChange={onChange} disabled={disabled} />
-    </label>
+      <Switch id={id} checked={checked} onCheckedChange={onChange} disabled={disabled} />
+    </div>
   )
 }
 

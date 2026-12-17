@@ -201,8 +201,7 @@ function Editor({ product, categories }: { product?: AdminProduct; categories: A
             </div>
           </Panel>
 
-          <Panel title="Colours">
-            <p className="mb-4 text-sm text-muted">The colours it can be woven in. Shoppers pick one when they order.</p>
+          <Panel title="Colours" info="The colours it can be woven in. Shoppers pick one when they order.">
             <div className="flex flex-wrap gap-2" role="group" aria-label="Colours">
               {colours.map((c) => {
                 const on = draft.colours.includes(c)
@@ -228,10 +227,10 @@ function Editor({ product, categories }: { product?: AdminProduct; categories: A
   )
 }
 
-function Choice({ value, onChange, options, label, placeholder }: { value: string; onChange: (v: string) => void; options: { value: string; label: string }[]; label: string; placeholder?: string }) {
+function Choice({ id, value, onChange, options, label, placeholder }: { id?: string; value: string; onChange: (v: string) => void; options: { value: string; label: string }[]; label: string; placeholder?: string }) {
   return (
     <Select value={value} onValueChange={onChange}>
-      <SelectTrigger aria-label={label} className={`${inputClass} justify-between font-normal`}>
+      <SelectTrigger id={id} aria-label={label} className={`${inputClass} justify-between font-normal`}>
         <SelectValue placeholder={placeholder} />
       </SelectTrigger>
       <SelectContent>

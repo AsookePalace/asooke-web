@@ -126,8 +126,7 @@ function OrderView({ order, onSaved }: { order: Order; onSaved: (o: Order) => vo
         </div>
 
         <div className="space-y-6">
-          <Panel title="Status">
-            <p className="mb-4 text-sm text-muted">{info.hint}</p>
+          <Panel title="Status" info={info.hint}>
             <div className="grid gap-1.5" role="group" aria-label="Change status">
               {orderStatuses.map((s) => (
                 <button
@@ -150,7 +149,7 @@ function OrderView({ order, onSaved }: { order: Order; onSaved: (o: Order) => vo
             )}
           </Panel>
 
-          <Panel title="Team notes">
+          <Panel title="Team notes" info="Only the team sees these. Customers never do.">
             <textarea
               value={note}
               onChange={(e) => setNote(e.target.value)}
@@ -159,7 +158,6 @@ function OrderView({ order, onSaved }: { order: Order; onSaved: (o: Order) => vo
               placeholder="e.g. Delivery ₦6,000, paid by transfer on 3 March"
               className={`${inputClass} resize-y`}
             />
-            <p className="mt-1.5 text-xs text-muted">Only the team sees these.</p>
             {canWrite && (
               <Button variant="secondary" className="mt-3" busy={busy} disabled={note === order.adminNote} onClick={() => void saveNote()}>
                 Save note
