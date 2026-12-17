@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router'
 import { ArrowLeft, Mail, MessageCircle, Phone } from 'lucide-react'
 import { adminApi } from '../client'
 import { useAction, useResource } from '../hooks'
+import { useConfirm } from '../confirm'
 import { useMe } from '../session'
 import { orderStatuses, orderStatusInfo, type Order, type OrderStatus } from '../types'
 import { Badge, Button, LoadError, Loading, Panel } from '../ui'
@@ -21,8 +22,24 @@ export function OrderDetailPage() {
 function OrderView({ order, onSaved }: { order: Order; onSaved: (o: Order) => void }) {
   const { canWrite } = useMe()
   const { run, busy } = useAction()
+  const confirm = useConfirm()
   const [note, setNote] = useState(order.adminNote)
+  // The status picked in the list; nothing changes until "Update status" is pressed and confirmed
+  const [picked, setPicked] = useState<OrderStatus>(order.status)
   const info = orderStatusInfo[order.status]
+
+  const updateStatus = async () => {
+    const label = orderStatusInfo[picked].label
+    const ok = await confirm({
+      title: `Mark this order as ${label.toLowerCase()}?`,
+      description: `Order ${order.reference} for ${order.customer.name} moves from “${info.label}” to “${label}”. It’s added to the order’s history.`,
+      confirmLabel: `Mark as ${label.toLowerCase()}`,
+    })
+    if (ok) await save({ status: picked }, `Marked as ${label.toLowerCase()}.`)
+  }
+  const saveNote = async () => {
+    if (await confirm({ title: 'Save this note?', description: 'Only the team sees team notes.', confirmLabel: 'Save note' })) await save({ adminNote: note }, 'Note saved.')
+  }
 
   const save = async (changes: { status?: OrderStatus; adminNote?: string }, success: string) => {
     const result = await run(() => adminApi<Order>(`/orders/${order.id}`, { method: 'PATCH', body: changes }), success)
@@ -116,16 +133,21 @@ function OrderView({ order, onSaved }: { order: Order; onSaved: (o: Order) => vo
                 <button
                   key={s}
                   type="button"
-                  aria-pressed={order.status === s}
+                  aria-pressed={picked === s}
                   disabled={!canWrite || busy}
-                  onClick={() => s !== order.status && save({ status: s }, `Marked as ${orderStatusInfo[s].label.toLowerCase()}.`)}
-                  className={`flex cursor-pointer items-center justify-between rounded-md border px-3.5 py-2.5 text-left text-sm transition-colors disabled:cursor-not-allowed ${order.status === s ? 'border-cloth-wine bg-cloth-wine text-paper' : 'border-seam hover:border-ink disabled:hover:border-seam'}`}
+                  onClick={() => setPicked(s)}
+                  className={`flex cursor-pointer items-center justify-between rounded-md border px-3.5 py-2.5 text-left text-sm transition-colors disabled:cursor-not-allowed ${picked === s ? 'border-cloth-wine bg-cloth-wine text-paper' : 'border-seam hover:border-ink disabled:hover:border-seam'}`}
                 >
                   {orderStatusInfo[s].label}
-                  {order.status === s && <span className="text-xs text-paper/70">Current</span>}
+                  {order.status === s && <span className={`text-xs ${picked === s ? 'text-paper/75' : 'text-muted'}`}>Current</span>}
                 </button>
               ))}
             </div>
+            {canWrite && (
+              <Button className="mt-4 w-full" busy={busy} disabled={picked === order.status} onClick={() => void updateStatus()}>
+                Update status
+              </Button>
+            )}
           </Panel>
 
           <Panel title="Team notes">
@@ -139,7 +161,7 @@ function OrderView({ order, onSaved }: { order: Order; onSaved: (o: Order) => vo
             />
             <p className="mt-1.5 text-xs text-muted">Only the team sees these.</p>
             {canWrite && (
-              <Button variant="secondary" className="mt-3" busy={busy} disabled={note === order.adminNote} onClick={() => save({ adminNote: note }, 'Note saved.')}>
+              <Button variant="secondary" className="mt-3" busy={busy} disabled={note === order.adminNote} onClick={() => void saveNote()}>
                 Save note
               </Button>
             )}

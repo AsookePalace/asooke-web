@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Check, Mail, MessageCircle, RotateCcw } from 'lucide-react'
 import { adminApi } from '../client'
 import { useAction, useResource } from '../hooks'
+import { useConfirm } from '../confirm'
 import { useMe } from '../session'
 import type { Message } from '../types'
 import { Badge, Button, Empty, LoadError, Loading, PageTitle } from '../ui'
@@ -15,8 +16,15 @@ export function MessagesPage() {
   const key = filter === 'all' ? '/messages' : `/messages?status=${filter}`
   const { data, error, reload, isLoading } = useResource(key, () => adminApi<Message[]>(key))
   const { run, busy } = useAction()
+  const confirm = useConfirm()
 
   const mark = async (m: Message, status: Message['status']) => {
+    const ok = await confirm(
+      status === 'done'
+        ? { title: `Mark ${m.name}’s message as done?`, description: 'It moves to Done. You can move it back later.', confirmLabel: 'Mark as done' }
+        : { title: `Move ${m.name}’s message back to “To reply”?`, description: 'It shows as new again.', confirmLabel: 'Move back' },
+    )
+    if (!ok) return
     const result = await run(() => adminApi(`/messages/${m.id}`, { method: 'PATCH', body: { status } }), status === 'done' ? 'Marked as done.' : 'Moved back to new.')
     if (result.ok) reload()
   }

@@ -27,6 +27,7 @@ const tabs = [
 ] as const
 
 function Editor({ saved, onSaved }: { saved: Saved; onSaved: (s: Saved) => void }) {
+  const confirm = useConfirm()
   const { canWrite } = useMe()
   const { run, busy } = useAction()
   const [draft, setDraft] = useState<HelpContent>({ faqs: saved.faqs, shipping: saved.shipping, returns: saved.returns })
@@ -42,6 +43,7 @@ function Editor({ saved, onSaved }: { saved: Saved; onSaved: (s: Saved) => void 
   }, [changed])
 
   const save = async () => {
+    if (!(await confirm({ title: 'Save the help pages?', description: 'Your changes to the FAQ, Shipping and Returns pages show on the website straight away.', confirmLabel: 'Save changes' }))) return
     const result = await run(() => adminApi<Saved>('/help', { method: 'PUT', body: draft }), 'Saved. The help pages show the change straight away.')
     if (result.ok) onSaved(result.data)
   }

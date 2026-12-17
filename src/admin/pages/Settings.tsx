@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { adminApi } from '../client'
 import { useAction, useResource } from '../hooks'
+import { useConfirm } from '../confirm'
 import { useMe } from '../session'
 import type { Settings } from '../types'
 import { Button, Field, LoadError, Loading, PageTitle, Panel } from '../ui'
@@ -16,6 +17,7 @@ export function SettingsPage() {
 }
 
 function SettingsForm({ settings, onSaved }: { settings: Settings; onSaved: (s: Settings) => void }) {
+  const confirm = useConfirm()
   const { canWrite } = useMe()
   const { run, busy } = useAction()
   const [draft, setDraft] = useState(settings)
@@ -32,6 +34,7 @@ function SettingsForm({ settings, onSaved }: { settings: Settings; onSaved: (s: 
 
   const save = async (e: FormEvent) => {
     e.preventDefault()
+    if (!(await confirm({ title: 'Save these settings?', description: 'The website shows the new details straight away.', confirmLabel: 'Save changes' }))) return
     const body = Object.fromEntries(Object.entries(draft).filter(([k]) => k !== 'updatedAt' && k !== 'updatedBy'))
     const result = await run(() => adminApi<Settings>('/settings', { method: 'PUT', body }), 'Saved. The website shows the change straight away.')
     if (result.ok) onSaved(result.data)

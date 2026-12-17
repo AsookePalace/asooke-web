@@ -77,6 +77,12 @@ function Editor({ product, categories }: { product?: AdminProduct; categories: A
       return
     }
     const body = { ...draft, name: draft.name.trim() }
+    const ok = await confirm(
+      product
+        ? { title: `Save changes to ${body.name}?`, description: draft.published ? 'The website shows the change straight away.' : 'It stays hidden from the website until you turn on “Show on the website”.', confirmLabel: 'Save changes' }
+        : { title: `Add ${body.name}?`, description: draft.published ? 'It shows in the shop straight away.' : 'It’s saved but hidden from the website until you turn on “Show on the website”.', confirmLabel: 'Add product' },
+    )
+    if (!ok) return
     const result = product
       ? await run(() => adminApi<AdminProduct>(`/products/${product._id}`, { method: 'PATCH', body }), 'Saved. The website shows the change straight away.')
       : await run(() => adminApi<AdminProduct>('/products', { method: 'POST', body }), 'Product added.')

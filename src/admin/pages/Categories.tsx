@@ -124,6 +124,12 @@ function CategoryEditor({ category, taken, onDone }: { category?: AdminCategory;
     if (!name) return setNameError('Enter a name.')
     if (!category && taken.includes(slugOf(name))) return setNameError('There’s already a category with this name.')
     const body = { ...draft, name, intro: draft.intro.trim() }
+    const ok = await confirm(
+      category
+        ? { title: `Save changes to ${name}?`, description: 'The website shows the change straight away.', confirmLabel: 'Save changes' }
+        : { title: `Add the category ${name}?`, description: `It gets its own page at /shop/${slugOf(name)}${draft.published ? ' and a tile on the homepage' : ', hidden until you turn on “Show on the website”'}.`, confirmLabel: 'Add category' },
+    )
+    if (!ok) return
     const result = category
       ? await run(() => adminApi(`/categories/${category._id}`, { method: 'PATCH', body }), 'Saved. The website shows the change straight away.')
       : await run(() => adminApi('/categories', { method: 'POST', body }), 'Category added. Choose it when you add or edit a product.')

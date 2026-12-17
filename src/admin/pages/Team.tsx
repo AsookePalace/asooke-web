@@ -25,6 +25,14 @@ export function TeamPage() {
     const result = await run(() => adminApi(`/team/${m.id}`, { method: 'PATCH', body: changes }), success)
     if (result.ok) reload()
   }
+  const changeRole = async (m: TeamMember, role: TeamMember['role']) => {
+    const ok = await confirm({
+      title: `Make ${m.name || m.email} ${role === 'admin' ? 'an admin' : 'view only'}?`,
+      description: role === 'admin' ? 'They’ll be able to change anything in the admin, and get an email for each new order and message.' : 'They’ll be able to look at everything but not change anything.',
+      confirmLabel: 'Change role',
+    })
+    if (ok) await update(m, { role }, 'Role changed.')
+  }
   const remove = async (m: TeamMember) => {
     if (!(await confirm({ title: `Remove ${m.name || m.email}?`, description: 'They won’t be able to sign in any more. You can add them back later.', confirmLabel: 'Remove', danger: true }))) return
     void update(m, { active: false }, 'Removed from the team.')
@@ -71,16 +79,8 @@ export function TeamPage() {
                       {m.protected ? ' · owner' : ''}
                     </Badge>
                   ) : (
-                    <div className="flex items-center gap-2">
-                      <Select value={m.role} onValueChange={(v) => void update(m, { role: v as TeamMember['role'] }, 'Role changed.')}>
-                        <SelectTrigger aria-label={`Role for ${m.email}`} className={`${inputClass} w-36 justify-between py-2 font-normal`}>
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="admin">Admin</SelectItem>
-                          <SelectItem value="viewer">View only</SelectItem>
-                        </SelectContent>
-                      </Select>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <RolePicker key={m.role} member={m} busy={busy} onSave={(role) => void changeRole(m, role)} />
                       <Button variant="danger" busy={busy} onClick={() => void remove(m)}>
                         Remove
                       </Button>
@@ -96,12 +96,43 @@ export function TeamPage() {
   )
 }
 
+/** Choose a role, then press Save (which asks first): nothing changes just by picking from the list. */
+function RolePicker({ member, busy, onSave }: { member: TeamMember; busy: boolean; onSave: (role: TeamMember['role']) => void }) {
+  const [role, setRole] = useState(member.role)
+  return (
+    <>
+      <Select value={role} onValueChange={(v) => setRole(v as TeamMember['role'])}>
+        <SelectTrigger aria-label={`Role for ${member.email}`} className={`${inputClass} w-36 justify-between py-2 font-normal`}>
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="admin">Admin</SelectItem>
+          <SelectItem value="viewer">View only</SelectItem>
+        </SelectContent>
+      </Select>
+      {role !== member.role && (
+        <Button busy={busy} onClick={() => onSave(role)}>
+          Save
+        </Button>
+      )}
+    </>
+  )
+}
+
 function AddDialog({ open, onOpenChange, onAdded }: { open: boolean; onOpenChange: (o: boolean) => void; onAdded: () => void }) {
   const { run, busy } = useAction()
+  const confirm = useConfirm()
   const [role, setRole] = useState<'admin' | 'viewer'>('admin')
   const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     const f = new FormData(e.currentTarget)
+    const who = String(f.get('name') ?? '').trim() || String(f.get('email') ?? '').trim()
+    const ok = await confirm({
+      title: `Add ${who} to the team?`,
+      description: role === 'admin' ? 'As an admin they can change anything, and they’ll be emailed how to sign in.' : 'As view only they can look but not change anything. They’ll be emailed how to sign in.',
+      confirmLabel: 'Add to team',
+    })
+    if (!ok) return
     const result = await run(
       () => adminApi('/team', { method: 'POST', body: { email: String(f.get('email') ?? '').trim(), name: String(f.get('name') ?? '').trim(), role } }),
       'Added. They’ve been emailed how to sign in.',
