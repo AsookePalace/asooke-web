@@ -229,7 +229,7 @@ export function CheckoutPage() {
                 ? `You’ll pay securely through Paystack by card, bank transfer or USSD${currency !== 'NGN' ? ', in naira' : ''}. We start weaving as soon as it’s paid.`
                 : option
                   ? 'We’ll contact you to confirm your order, then send you a secure link to pay.'
-                  : 'No payment is taken now. We’ll contact you to confirm your order and the delivery cost, then send you a secure link to pay online.'}
+                  : 'No payment is taken now. We’ll message you the delivery cost on WhatsApp, then send you a secure link to pay online.'}
             </p>
             <p className="mt-2 max-w-md text-sm/relaxed text-muted">
               By placing your order you agree to our{' '}
@@ -281,10 +281,11 @@ export function CheckoutPage() {
             ) : (
               <div className="flex justify-between gap-4 text-muted">
                 <dt>Delivery</dt>
-                <dd>{askDelivery && choice === null ? 'Choose below' : 'Confirmed with you'}</dd>
+                <dd>{askDelivery && choice === null ? 'Choose below' : 'To be confirmed'}</dd>
               </div>
             )}
           </dl>
+          {choice === QUOTE && <p className="mt-4 border-t border-seam pt-4 text-sm/relaxed">Delivery isn’t included yet. We’ll message you the cost before you pay.</p>}
           <Link to="/bag" className={`mt-6 inline-block text-sm ${textLink}`}>
             Edit bag
           </Link>
@@ -307,11 +308,12 @@ function DeliveryChoice({ options, value, onChange, error }: { options: { name: 
       hint={
         value === QUOTE ? (
           <>
-            For anywhere else (outside Lagos, or abroad),{' '}
+            You can still place your order: delivery isn’t included in your total yet. We’ll message you the delivery cost on WhatsApp, then send you a link
+            to pay. Questions first?{' '}
             <a href={whatsappLink('Hello, I’d like to know the delivery cost to my address.')} target="_blank" rel="noreferrer" className={textLink}>
-              chat with us on WhatsApp
-            </a>{' '}
-            for the delivery cost, or place your order and we’ll confirm it with you before you pay.
+              Chat with us on WhatsApp
+            </a>
+            .
           </>
         ) : (
           'Pick the one that matches your address.'
@@ -319,7 +321,7 @@ function DeliveryChoice({ options, value, onChange, error }: { options: { name: 
       }
       choices={[
         ...options.map((o) => ({ value: o.name, label: o.name, aside: <span className="tabular-nums">{o.fee === 0 ? 'Free' : formatPrice(o.fee, 'NGN')}</span> })),
-        { value: QUOTE, label: 'Somewhere else', aside: <span className="text-muted">Ask us on WhatsApp</span> },
+        { value: QUOTE, label: 'Somewhere else (outside these areas)', aside: <span className="text-muted">Cost to be confirmed</span> },
       ]}
     />
   )
@@ -376,6 +378,11 @@ function Confirmation({ placed }: { placed: Placed }) {
           </p>
           {placed.email && <p>We’re also emailing a copy to {placed.email}.</p>}
         </div>
+        {!placed.deliveryKnown && (
+          <p className="mt-8 max-w-xl border-l-2 border-brass bg-shelf px-4 py-3 text-ui/relaxed">
+            <strong className="font-medium">Delivery cost: to be confirmed.</strong> It isn’t included in your order yet. We’ll message you the cost on WhatsApp before you pay anything.
+          </p>
+        )}
         <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-4">
           <Link to="/shop" className={primaryButton}>
             Continue shopping
