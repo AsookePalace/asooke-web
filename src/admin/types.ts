@@ -58,6 +58,10 @@ export type Order = {
   total: number
   amountPaid: number
   amountRefunded: number
+  /** Refunds sent to Paystack and not confirmed yet */
+  amountRefundPending: number
+  /** The most that may be refunded now */
+  refundable: number
   balance: number
   /** Money the team should give back: kept over the total, or everything kept on a cancelled order */
   toRefund: number
@@ -100,6 +104,9 @@ export type PaymentRecord = {
   recordedBy: string
   paidAt: string | null
   practice: boolean
+  /** A Paystack refund nobody heard back about: the team checks the dashboard and says what happened */
+  needsReview: boolean
+  discountApplied: number
   createdAt: string
 }
 

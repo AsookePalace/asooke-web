@@ -47,7 +47,7 @@ export function PaymentsPage() {
   // Worked out when the period changes, not on every render (it uses the current time)
   const dates = useMemo(() => range(period), [period])
   const query = new URLSearchParams(Object.entries({ ...dates, ...(method === 'all' ? {} : { method }) }) as [string, string][]).toString()
-  const { data, error, reload, isLoading } = useResource(`/payments?${query}`, () => adminApi<{ records: PaymentRecord[]; totals: Totals }>(`/payments?${query}`))
+  const { data, error, reload, isLoading } = useResource(`/payments?${query}`, () => adminApi<{ records: PaymentRecord[]; totals: Totals; count: number; shown: number }>(`/payments?${query}`))
   const [downloading, setDownloading] = useState<string | null>(null)
 
   const download = async (what: 'payments' | 'orders') => {
@@ -123,6 +123,12 @@ export function PaymentsPage() {
               <Empty title="No payments in this period">Payments appear here as customers pay online, or when you record one on an order.</Empty>
             </div>
           ) : (
+            <>
+            {data.shown < data.count && (
+              <p className="mt-6 text-sm text-muted">
+                Showing the latest {data.shown.toLocaleString('en-NG')} of {data.count.toLocaleString('en-NG')}. The totals and the download include all of them.
+              </p>
+            )}
             <div className="mt-6 overflow-hidden rounded-lg border border-seam bg-paper">
               <table className="w-full text-[15px]">
                 <thead className="hidden border-b border-seam bg-shelf/60 text-left text-sm text-muted md:table-header-group">
@@ -162,6 +168,7 @@ export function PaymentsPage() {
                 </tbody>
               </table>
             </div>
+            </>
           )}
         </div>
       )}

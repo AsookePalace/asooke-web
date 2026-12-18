@@ -207,7 +207,8 @@ export function NairaInput({ value, onChange, id, placeholder, autoFocus }: { va
         autoFocus={autoFocus}
         value={value === null ? '' : value.toLocaleString('en-NG')}
         onChange={(e) => {
-          const digits = e.target.value.replace(/\D/g, '')
+          // Whole naira: anything after a decimal point is dropped (so "6,000.00" stays ₦6,000, not ₦600,000)
+          const digits = e.target.value.split('.')[0].replace(/\D/g, '')
           onChange(digits === '' ? null : Math.min(Number(digits), 1_000_000_000))
         }}
         placeholder={placeholder}

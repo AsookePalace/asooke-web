@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { toast } from 'sonner'
-import { errorText } from '../lib/api'
+import { ApiError, errorText } from '../lib/api'
 import { SignedOut } from './client'
 
 /** Runs an admin request; if the session has ended, goes to the sign-in page and resolves to undefined. */
@@ -62,7 +62,7 @@ export function useAction() {
   const call = useAdminCall()
   const [busy, setBusy] = useState(false)
   const run = useCallback(
-    async <T,>(request: () => Promise<T>, success?: string): Promise<{ ok: true; data: T } | { ok: false; error: string | null }> => {
+    async <T,>(request: () => Promise<T>, success?: string): Promise<{ ok: true; data: T } | { ok: false; error: string | null; code?: string; status?: number }> => {
       setBusy(true)
       try {
         const data = await call(request)
@@ -72,7 +72,7 @@ export function useAction() {
       } catch (error) {
         const message = errorText(error)
         toast.error(message)
-        return { ok: false, error: message }
+        return { ok: false, error: message, code: error instanceof ApiError ? error.code : undefined, status: error instanceof ApiError ? error.status : undefined }
       } finally {
         setBusy(false)
       }

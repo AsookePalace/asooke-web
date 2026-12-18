@@ -28,7 +28,7 @@ export function OverviewPage() {
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat to="/admin/orders?status=new" label="New orders" value={counts.newOrders} note={counts.needDeliveryCost ? `${counts.needDeliveryCost} need a delivery cost` : 'Waiting to be confirmed'} icon={ShoppingBag} tone="gold" />
-        <Stat to="/admin/orders?status=confirmed" label="Waiting for payment" value={counts.awaitingPayment} note="Delivery agreed, not fully paid" icon={Clock} tone="navy" />
+        <Stat to="/admin/orders" label="Waiting for payment" value={counts.awaitingPayment} note="Delivery agreed, not fully paid" icon={Clock} tone="navy" />
         <Stat to="/admin/payments" label="Money in, last 30 days" value={naira(data.money.net)} note={data.money.refunded ? `After ${naira(data.money.refunded)} refunded` : `${counts.ordersThisMonth} ${counts.ordersThisMonth === 1 ? 'order' : 'orders'} in 30 days`} icon={TrendingUp} tone="emerald" />
         <Stat to="/admin/orders" label="Still owed" value={naira(data.money.owed)} note="On orders with delivery agreed" icon={Wallet} tone="coral" />
       </div>

@@ -17,8 +17,7 @@ export function OrderDetailPage() {
 
   if (error && !order) return <LoadError message={error} retry={reload} />
   if (!order) return <Loading />
-  // Keyed by status too: when it changes elsewhere (a payment request or payment), the status list starts from it
-  return <OrderView key={`${order.id}-${order.status}`} order={order} onSaved={setData} />
+  return <OrderView key={order.id} order={order} onSaved={setData} />
 }
 
 function OrderView({ order, onSaved }: { order: Order; onSaved: (o: Order) => void }) {
@@ -29,6 +28,12 @@ function OrderView({ order, onSaved }: { order: Order; onSaved: (o: Order) => vo
   const [editing, setEditing] = useState(false)
   // The status picked in the list; nothing changes until "Update status" is pressed and confirmed
   const [picked, setPicked] = useState<OrderStatus>(order.status)
+  // When the status changes some other way (a payment, a payment request), the list follows it; an unsaved note stays
+  const [shownStatus, setShownStatus] = useState(order.status)
+  if (shownStatus !== order.status) {
+    setShownStatus(order.status)
+    setPicked(order.status)
+  }
   const info = orderStatusInfo[order.status]
 
   const updateStatus = async () => {

@@ -102,7 +102,7 @@ export function InvoicePage() {
           <Total label="Delivery">{o.deliveryFee === null ? 'To be confirmed' : naira(o.deliveryFee)}</Total>
           {o.discount > 0 && <Total label="Discount">−{naira(o.discount)}</Total>}
           <Total label="Total" strong>
-            {naira(o.total)}
+            {o.deliveryFee === null ? '–' : naira(o.total)}
           </Total>
           {paid.map((p) => (
             <Total key={p.id} label={`${p.kind === 'refund' ? 'Refund' : 'Paid'} ${p.paidAt ? day(p.paidAt) : ''} (${methodLabel(p)})`}>
@@ -111,7 +111,7 @@ export function InvoicePage() {
             </Total>
           ))}
           <Total label={fullyPaid ? 'Balance' : 'Amount due'} strong>
-            {naira(o.balance)}
+            {o.deliveryFee === null ? 'Once delivery is confirmed' : naira(o.balance)}
           </Total>
         </dl>
 
