@@ -112,7 +112,6 @@ export function InvoicePage() {
               {naira(p.amount)}
             </Total>
           ))}
-          {o.amountRefundPending > 0 && <Total label="Refund processing">+{naira(o.amountRefundPending)}</Total>}
           {cancelled ? (
             <Total label="Order cancelled: to refund" strong>
               {naira(o.toRefund)}
@@ -126,6 +125,7 @@ export function InvoicePage() {
             </>
           )}
         </dl>
+        {o.amountRefundPending > 0 && <p className="mt-2 ml-auto max-w-xs text-right text-sm text-muted">A refund of {naira(o.amountRefundPending)} is on its way and isn’t shown above yet.</p>}
 
         <footer className="mt-10 border-t border-seam pt-6 text-sm text-muted">
           {o.balance > 0 && o.deliveryFee !== null && !cancelled ? (

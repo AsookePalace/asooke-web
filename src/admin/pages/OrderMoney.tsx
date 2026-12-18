@@ -367,8 +367,10 @@ function useRequestKey(target: string | null, order: Order) {
     done: () => update((s) => ({ ...s, key: newRequestKey(), unanswered: false, maybeDone: false })),
     /** No answer (a dropped connection, Paystack silent): keep the key, so a retry can't record it twice */
     noAnswer: () => update((s) => ({ ...s, unanswered: true })),
-    /** Refused, or used for something else: a fresh key */
+    /** Refused: a fresh key */
     fresh: () => update((s) => ({ ...s, key: newRequestKey(), unanswered: false })),
+    /** The server says this key was already used (so the earlier try WAS recorded): a fresh key, and say so */
+    alreadyUsed: () => update((s) => ({ ...s, key: newRequestKey(), unanswered: false, maybeDone: true })),
   }
 }
 
@@ -448,6 +450,7 @@ function RecordDialog({ order, kind, onClose, onSaved, onError }: { order: Order
     } else {
       // No answer, or the order was busy (it may have been recorded): keep the key, so a retry can't record it twice
       if (result.status === undefined || result.status === 0 || result.status >= 500 || result.code === 'ORDER_BUSY') request.noAnswer()
+      else if (result.code === 'KEY_MISMATCH') request.alreadyUsed()
       else request.fresh()
       onError()
     }
@@ -569,6 +572,7 @@ function RefundDialog({
       // the refund twice. Refused, or a different refund: a fresh key.
       const unanswered = result.code === 'REFUND_UNCONFIRMED' || result.code === 'ORDER_BUSY' || result.status === undefined || result.status === 0 || (result.status >= 500 && result.code !== 'REFUND_FAILED' && result.code !== 'PAYSTACK_ERROR')
       if (unanswered) request.noAnswer()
+      else if (result.code === 'KEY_MISMATCH') request.alreadyUsed()
       else request.fresh()
       if (result.code === 'REFUND_UNCONFIRMED') close()
       onError()
