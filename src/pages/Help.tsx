@@ -39,7 +39,7 @@ export function HelpPage() {
 
   return (
     <>
-      <header className="bg-night text-paper">
+      <header className="bg-wine-deep text-paper">
         <div className={`${container} pt-12 pb-14 lg:pt-16 lg:pb-20`}>
           <nav aria-label="Breadcrumb">
             <ol className="flex flex-wrap items-center gap-x-2 text-sm text-paper/60">

@@ -59,7 +59,7 @@ function ProductView({ productId }: { productId: string }) {
       <div className={`${container} grid gap-8 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:gap-16`}>
         <div className="relative">
           <PhotoSlot brief={p.brief} src={p.image ?? photoFor(p.id)} backdrop className="aspect-[4/5] w-full" />
-          {p.isNew && <span className="absolute top-4 right-4 bg-paper px-2.5 py-1 text-sm font-medium">New</span>}
+          {p.isNew && <span className="absolute top-4 right-4 bg-brass px-2.5 py-1 text-sm font-medium text-wine-deep">New</span>}
         </div>
 
         <div className="lg:sticky lg:top-32 lg:self-start lg:max-w-md">

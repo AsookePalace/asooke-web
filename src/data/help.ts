@@ -56,7 +56,7 @@ export const defaultHelp: HelpContent = {
     sections: [
       {
         title: 'How it works',
-        body: 'Because each piece is woven when you order it, delivery happens in two steps: we weave your cloth, then we send it. You’ll get a message from us when weaving starts and again when your order is on its way.\n\n- Single pieces are usually ready to send in 3 to 4 weeks.\n- Aso ebi orders are usually ready in about 6 weeks from your deposit.\n- Need it sooner? Ask before you order and we’ll tell you honestly if we can.',
+        body: 'Because each piece is woven when you order it, delivery happens in two steps: we weave your cloth, then we send it. You’ll get a message from us when weaving starts and again when your order is on its way.\n\n- Single pieces are usually ready to send in 3 to 4 weeks.\n- Aso ebi orders are usually ready in about 6 weeks from when you pay.\n- Need it sooner? Ask before you order and we’ll tell you honestly if we can.',
       },
       {
         title: 'Delivery times',

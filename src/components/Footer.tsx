@@ -43,7 +43,7 @@ export function Footer() {
     { title: 'Follow us', links: socials.filter((s) => s.to || !anySocial).map((s) => ({ label: s.label, to: s.to || '#', external: true })) },
   ]
   return (
-    <footer className="bg-night text-paper/70 print:hidden">
+    <footer className="bg-wine-deep text-paper/75 print:hidden">
       <div className={`${container} pt-14 pb-8 lg:pt-20`}>
         <div className="grid gap-12 lg:grid-cols-[1.3fr_2fr] lg:gap-20">
           {/* Brand */}
@@ -58,7 +58,7 @@ export function Footer() {
               href={whatsappLink('Hello, Asòòkè Palace.')}
               target="_blank"
               rel="noreferrer"
-              className={`mt-6 inline-flex items-center gap-2 bg-paper px-5 py-3 text-sm font-medium text-ink transition-colors hover:bg-shelf ${focusOnDark}`}
+              className={`mt-6 inline-flex items-center gap-2 bg-brass px-5 py-3 text-sm font-medium text-wine-deep transition-colors hover:bg-brass-deep ${focusOnDark}`}
             >
               <ChatIcon className="size-5" />
               Chat on WhatsApp

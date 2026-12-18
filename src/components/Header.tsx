@@ -56,7 +56,7 @@ export function Header() {
   const [searchOpen, setSearchOpen] = useState(false)
 
   return (
-    <header className="sticky top-0 z-30 bg-paper print:hidden shadow-[0_1px_0_rgb(0_0_0/0.05),0_8px_20px_-12px_rgb(0_0_0/0.25)]">
+    <header className="sticky top-0 z-30 bg-cream print:hidden shadow-[0_1px_0_rgb(0_0_0/0.05),0_8px_20px_-12px_rgb(0_0_0/0.25)]">
       {/* Main row: links left, logo centred, actions right (three columns so the logo stays truly centred) */}
       <div className={`${container} grid grid-cols-[1fr_auto_1fr] items-center gap-4 py-3 lg:py-3.5`}>
         <div className="flex items-center gap-1">
@@ -114,7 +114,7 @@ export function Header() {
             target="_blank"
             rel="noreferrer"
             aria-label="Chat with us on WhatsApp (opens WhatsApp)"
-            className={`grid size-10 place-items-center transition-colors hover:bg-shelf md:mr-3 md:flex md:h-auto md:w-auto md:items-center md:gap-2 md:bg-ink md:px-6 md:py-3.5 md:text-paper md:hover:bg-ink/85 ${focus}`}
+            className={`grid size-10 place-items-center transition-colors hover:bg-shelf md:mr-3 md:flex md:h-auto md:w-auto md:items-center md:gap-2 md:bg-cloth-emerald md:px-6 md:py-3.5 md:text-cream md:hover:bg-cloth-emerald/90 ${focus}`}
           >
             <ChatIcon className="size-[1.375rem] md:size-[1.125rem]" />
             <span aria-hidden="true" className="hidden text-sm font-medium md:inline">
@@ -211,3 +211,17 @@ export function Header() {
     </header>
   )
 }
+
+/**
+ * The gold strip above the header (scrolls away; the header stays). Height is fixed (h-9) because the homepage hero
+ * subtracts it with the header's height: change both together.
+ */
+export function AnnouncementBar() {
+  return (
+    <p className="flex h-9 items-center justify-center bg-brass px-4 text-center text-note font-medium text-wine-deep print:hidden">
+      <span className="hidden sm:inline">Hand-woven aṣọ-òkè, made to order for your biggest days. We deliver across Nigeria and abroad.</span>
+      <span className="sm:hidden">Hand-woven to order. Delivery across Nigeria and abroad.</span>
+    </p>
+  )
+}
+

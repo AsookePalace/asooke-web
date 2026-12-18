@@ -16,17 +16,19 @@ export const pageBottom = 'pb-16 lg:pb-24'
 // Content sections: same padding, narrow width option, title style and title-to-content gap
 export const section = `${container} scroll-mt-24 ${sectionY}`
 export const sectionInner = 'mx-auto max-w-6xl'
-export const sectionTitle = 'font-display font-normal tracking-[-0.02em] text-3xl/tight lg:text-4xl/tight'
+export const sectionTitle = 'font-display font-normal tracking-[-0.02em] text-3xl/tight text-wine-deep lg:text-4xl/tight'
 /** Smaller section title for secondary sections (e.g. "You may also like" on product pages). */
-export const sectionTitleSmall = 'font-display font-normal tracking-[-0.02em] text-2xl/tight lg:text-[1.75rem]/tight'
+export const sectionTitleSmall = 'font-display font-normal tracking-[-0.02em] text-2xl/tight text-wine-deep lg:text-[1.75rem]/tight'
 export const afterTitle = 'mt-6 lg:mt-7'
 
 // Buttons (square, sentence case, as in the hero)
 const buttonBase = `inline-flex cursor-pointer items-center justify-center px-7 py-3.5 text-ui font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50`
-export const primaryButton = `${buttonBase} bg-ink text-paper hover:bg-ink/85 ${focus}`
-export const secondaryButton = `${buttonBase} border border-ink text-ink hover:bg-ink hover:text-paper ${focus}`
-export const lightButton = `${buttonBase} bg-paper text-ink hover:bg-shelf ${focusOnDark}`
-export const textLink = `font-medium underline underline-offset-4 hover:text-muted ${focus}`
+// Gold main buttons with wine text, wine outlines for secondary ones (the client's colours, Dec 2026)
+export const primaryButton = `${buttonBase} bg-brass text-wine-deep hover:bg-brass-deep ${focus}`
+export const secondaryButton = `${buttonBase} border border-cloth-wine text-cloth-wine hover:bg-cloth-wine hover:text-paper ${focus}`
+/** On photos and dark bands */
+export const lightButton = `${buttonBase} bg-brass text-wine-deep hover:bg-brass-deep ${focusOnDark}`
+export const textLink = `font-medium underline decoration-brass decoration-2 underline-offset-4 hover:text-cloth-wine ${focus}`
 
 // Form fields
 export const fieldLabel = 'block text-sm font-medium'

@@ -9,14 +9,14 @@
     to { opacity: 1; transform: translateY(0); }
   }
 
-  /* Greys */
+  /* Neutrals, warmed (Dec 2026: the client found the black-and-white site "too dull" and chose rich cloth colours) */
   --color-paper: #ffffff;
   --color-photo: #c9c7c2;
   --color-photo-deep: #a3a19b;
-  --color-shelf: #f1f0ed;
-  --color-seam: #dedcd7;
-  --color-ink: #000000;
-  --color-muted: #5a5a5a;
+  --color-shelf: #f4eadb; /* quiet fills, hovers */
+  --color-seam: #e7d8c2; /* borders and rules */
+  --color-ink: #2e0a13; /* text: near-black with a wine cast */
+  --color-muted: #6f5b55; /* small notes and labels */
   /* Neutral studio backdrop behind product placeholders (matches product-backdrop.jpg); keeps fabric colours true */
   --color-stone: #e3dfda;
   /* Warm clay studio backdrop: default photo placeholder (matches backdrop-clay.jpg) */
@@ -77,18 +77,8 @@
 }
 
 @layer base {
-  /* The admin (src/admin sets data-theme on <body>, so dialogs and dropdowns in portals follow too):
-     the shop's neutral tokens swap for warm ones, so every bg-ink, border-seam, bg-shelf and text-muted in the
-     admin turns wine and cream without changing its classes. */
-  body[data-theme='admin'] {
-    --color-ink: var(--color-wine-ink);
-    --color-seam: var(--color-sand);
-    --color-shelf: var(--color-cream-deep);
-    --color-muted: var(--color-muted-warm);
-    color: var(--color-ink);
-  }
   html {
-    @apply bg-paper font-sans text-base/relaxed text-ink antialiased;
+    @apply bg-cream font-sans text-base/relaxed text-ink antialiased;
     font-synthesis: none;
     scroll-behavior: smooth;
   }

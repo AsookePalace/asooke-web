@@ -30,6 +30,7 @@ export function SectionHeader({
   links = [],
   centred = false,
   small = false,
+  onDark = false,
 }: {
   id: string
   title: string
@@ -37,8 +38,10 @@ export function SectionHeader({
   centred?: boolean
   /** smaller title for secondary sections */
   small?: boolean
+  /** on a coloured band: a light title */
+  onDark?: boolean
 }) {
-  const titleClass = small ? sectionTitleSmall : sectionTitle
+  const titleClass = `${small ? sectionTitleSmall : sectionTitle} ${onDark ? 'text-cream!' : ''}`
   if (centred) {
     return (
       <h2 id={id} className={`text-center ${titleClass}`}>
@@ -202,7 +205,7 @@ export function ProductCard({ product: p }: { product: Product }) {
       <Link to={href} className={`group block ${focus}`}>
         <div className="relative">
           <PhotoSlot brief={p.brief} src={p.image ?? photoFor(p.id)} backdrop briefAtBottom className="aspect-[8/9] transition-[filter] group-hover:brightness-95" />
-          {p.isNew && <span className="absolute top-3 right-3 bg-paper px-2 py-0.5 text-xs font-medium">New</span>}
+          {p.isNew && <span className="absolute top-3 right-3 bg-brass px-2 py-0.5 text-xs font-medium text-wine-deep">New</span>}
         </div>
 
         <div className="mt-3 flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-3">

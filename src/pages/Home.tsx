@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { ArrowIcon } from '../components/icons'
-import { afterTitle, container, focus, lightButton, section, sectionInner } from '../components/layout'
+import { afterTitle, container, focus, focusOnDark, lightButton, section, sectionInner } from '../components/layout'
 import { BlankTile, PhotoSlot } from '../components/PhotoSlot'
 import { Banner, ProductSection, SectionHeader } from '../components/ui'
 import { photoFor } from '../data/photos'
@@ -28,7 +28,7 @@ function Hero() {
 
   return (
     <section className="relative">
-      <div className="relative h-[calc(100svh-4rem)] min-h-[32rem] w-full overflow-hidden bg-night sm:h-[calc(100svh-4.25rem)] md:h-[calc(100svh-4.5rem)] lg:h-[calc(100svh-4.75rem)]">
+      <div className="relative h-[calc(100svh-6.25rem)] min-h-[32rem] w-full overflow-hidden bg-night sm:h-[calc(100svh-6.5rem)] md:h-[calc(100svh-6.75rem)] lg:h-[calc(100svh-7rem)]">
         {heroSlides.map((s, i) => (
           <picture key={s.src}>
             <source media="(max-width: 639px)" srcSet={s.portrait} />
@@ -68,9 +68,11 @@ function Categories() {
   const { categories: all, productsIn } = useStorefront()
   const categories = all.filter((c) => productsIn(c.slug).length > 0)
   return (
+    // A full-width emerald band (the client's colours)
+    <div className="bg-cloth-emerald">
     <section id="categories" aria-labelledby="categories-title" className={section}>
       <div className={sectionInner}>
-        <SectionHeader id="categories-title" title="Shop by category" centred />
+        <SectionHeader id="categories-title" title="Shop by category" centred onDark />
         {categories.length === 0 ? (
           // None yet (or still loading): blank tiles keep the section's space; phones show four, like the real ones
           <ul aria-hidden="true" className={`${afterTitle} grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3`}>
@@ -102,12 +104,13 @@ function Categories() {
         </ul>
         )}
         {categories.length > 0 && (
-          <Link to="/shop" className={`mt-6 block text-center text-ui font-medium underline underline-offset-4 sm:hidden ${focus}`}>
+          <Link to="/shop" className={`mt-6 block text-center text-ui font-medium text-cream underline decoration-brass decoration-2 underline-offset-4 sm:hidden ${focusOnDark}`}>
             See all categories
           </Link>
         )}
       </div>
     </section>
+    </div>
   )
 }
 

@@ -346,7 +346,7 @@ export function CollectionPage() {
       {sheetOpen && (
         <div className="fixed inset-0 z-40 lg:hidden" role="dialog" aria-modal="true" aria-label="Filters">
           <button type="button" aria-label="Close filters" onClick={() => setSheetOpen(false)} className="absolute inset-0 bg-night/40" />
-          <div className="absolute inset-x-0 bottom-0 flex max-h-[85svh] flex-col bg-paper">
+          <div className="absolute inset-x-0 bottom-0 flex max-h-[85svh] flex-col bg-cream">
             <div className="flex items-center justify-between border-b border-seam px-6 py-4">
               <p className="text-lg font-bold">Filter</p>
               <button type="button" onClick={() => setSheetOpen(false)} className={`cursor-pointer text-sm font-medium ${focus}`}>

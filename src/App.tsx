@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { BrowserRouter, Route, Routes, useLocation, type Location } from 'react-router'
 import logo from './assets/asooke-palace-logo.png'
 import { Footer } from './components/Footer'
-import { Header } from './components/Header'
+import { AnnouncementBar, Header } from './components/Header'
 import { BagPage } from './pages/Bag'
 import { CheckoutPage } from './pages/Checkout'
 import { PayPage } from './pages/Pay'
@@ -46,7 +46,7 @@ function ScrollManager({ location }: { location: Location }) {
 }
 
 function Curtain({ closed }: { closed: boolean }) {
-  const panel = `fixed inset-x-0 z-50 h-1/2 bg-night transition-transform duration-[550ms] ease-[cubic-bezier(0.76,0,0.24,1)]`
+  const panel = `fixed inset-x-0 z-50 h-1/2 bg-wine-deep transition-transform duration-[550ms] ease-[cubic-bezier(0.76,0,0.24,1)]`
   return (
     <div aria-hidden="true" className={closed ? '' : 'pointer-events-none'}>
       <div className={`${panel} top-0 ${closed ? 'translate-y-0' : '-translate-y-full'}`} />
@@ -90,6 +90,7 @@ function Shell() {
     // Footer stays at the bottom of the screen on short pages
     <div className="flex min-h-svh flex-col">
       <ScrollManager location={displayed} />
+      <AnnouncementBar />
       <Header />
       <main className="flex-1">
         <Routes location={displayed}>
