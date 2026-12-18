@@ -38,7 +38,7 @@ export function ServicesPage() {
   return (
     <>
       <PageBanner
-        eyebrow="Services"
+        eyebrow="Consultations"
         title="Sewing and consultations"
         subline="Have your aṣọ-òkè sewn into the outfit you want, or talk your colours through with our team."
         photo="services-banner"

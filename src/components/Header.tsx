@@ -102,7 +102,7 @@ export function Header() {
               ))}
               <li>
                 <Link to="/services" className={`underline-offset-4 hover:underline ${focus}`}>
-                  Services
+                  Consultations
                 </Link>
               </li>
             </ul>
