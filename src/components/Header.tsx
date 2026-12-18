@@ -75,17 +75,6 @@ export function Header() {
                 <span className={`absolute top-3 left-0 h-0.5 bg-ink transition-[width,transform] duration-300 motion-reduce:transition-none ${menuOpen ? 'w-6 -translate-y-1.5 -rotate-45' : 'w-3.5'}`} />
               </span>
             </button>
-          <span className="lg:hidden">
-              <button
-                type="button"
-                className={iconButton}
-                aria-label="Search"
-                aria-expanded={searchOpen}
-                onClick={() => setSearchOpen((o) => !o)}
-              >
-                <SearchIcon />
-              </button>
-          </span>
           <nav aria-label="Main" className="hidden lg:block">
             <ul className="flex items-center gap-8 text-base font-medium">
               <li>
@@ -102,6 +91,10 @@ export function Header() {
               ))}
             </ul>
           </nav>
+          {/* Search sits with the shop links (desktop) and by the menu button (phones), at the user's request */}
+          <button type="button" className={`${iconButton} lg:ml-5`} aria-label="Search" aria-expanded={searchOpen} onClick={() => setSearchOpen((o) => !o)}>
+            <SearchIcon />
+          </button>
         </div>
 
         <Link to="/" onClick={() => setMenuOpen(false)} className={`shrink-0 ${focus}`}>
@@ -118,26 +111,15 @@ export function Header() {
             target="_blank"
             rel="noreferrer"
             aria-label="Chat with us on WhatsApp (opens WhatsApp)"
-            className={`grid size-10 place-items-center transition-colors hover:bg-shelf md:mr-3 md:flex md:h-auto md:w-auto md:items-center md:gap-2 md:bg-cloth-wine md:px-6 md:py-3.5 lg:px-4 xl:px-6 md:text-cream md:hover:bg-wine-deep ${focus}`}
+            className={`grid size-10 place-items-center transition-colors hover:bg-shelf md:mr-3 md:flex md:h-auto md:w-auto md:items-center md:gap-2 md:bg-cloth-wine md:px-6 md:py-3.5 md:text-cream md:hover:bg-wine-deep ${focus}`}
           >
             <ChatIcon className="size-[1.375rem] md:size-[1.125rem]" />
-            <span aria-hidden="true" className="hidden text-sm font-medium whitespace-nowrap md:inline lg:hidden xl:inline">
+            <span aria-hidden="true" className="hidden text-sm font-medium whitespace-nowrap md:inline">
               Chat on WhatsApp
             </span>
           </a>
           {/* currency (desktop; on mobile it's in the menu). Hidden for now at the user's request: set showCurrency to bring it back */}
           {showCurrency && <CurrencySelect currency={currency} onChange={onCurrencyChange} className="mr-2 hidden text-sm lg:inline-flex" />}
-          <span className="hidden lg:block">
-            <button
-              type="button"
-              className={iconButton}
-              aria-label="Search"
-              aria-expanded={searchOpen}
-              onClick={() => setSearchOpen((o) => !o)}
-            >
-              <SearchIcon />
-            </button>
-          </span>
           <Link to="/bag" onClick={() => setMenuOpen(false)} className={`${iconButton} relative`} aria-label={`Bag, ${bagCount} ${bagCount === 1 ? 'item' : 'items'}`}>
             <BagIcon />
             {bagCount > 0 && (
