@@ -5,6 +5,11 @@ import { site as defaultSite, whatsappLink as linkTo } from '../data/site'
 
 export type SiteDetails = typeof defaultSite & { instagram?: string; tiktok?: string; facebook?: string }
 
+/** A fixed delivery price the customer can choose at checkout (set in the admin). */
+export type DeliveryOption = { name: string; fee: number }
+/** A service on the Sewing and consultations page (set in the admin). price is the team's own wording. */
+export type Service = { name: string; description: string; price: string }
+
 export type Storefront = {
   /** 'loading' while the API's answer is on its way; 'error' if it couldn't be reached (the site offers a retry). */
   status: 'loading' | 'ready' | 'error'
@@ -14,6 +19,13 @@ export type Storefront = {
   site: SiteDetails
   /** The FAQ and the Shipping and Returns pages, as edited in the admin */
   help: HelpContent
+  /** Fixed delivery prices; empty means the team quotes delivery on every order */
+  deliveryOptions: DeliveryOption[]
+  services: Service[]
+  /** Whether the shop takes payment online (Paystack is set up), so checkout can go straight to paying */
+  onlinePayment: boolean
+  /** Loads everything again (e.g. after checkout is told a price changed) */
+  refresh: () => Promise<void>
 }
 
 export const StorefrontContext = createContext<Storefront | null>(null)

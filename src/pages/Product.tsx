@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router'
 import { container, focus, primaryButton, sectionTop, textLink } from '../components/layout'
+import { ColourHelp } from '../components/ColourHelp'
 import { PhotoSlot } from '../components/PhotoSlot'
 import { RadioGroup, RadioGroupItem } from '../components/RadioGroup'
 import { PageHeader, ProductSection, QuantityStepper } from '../components/ui'
@@ -103,7 +104,7 @@ function ProductView({ productId }: { productId: string }) {
                   />
                 ))}
               </RadioGroup>
-              <p className="mt-3 text-sm text-muted">Other colours on request.</p>
+              <ColourHelp productName={p.name} colour={colour} asoEbi={isAsoEbi} />
             </fieldset>
 
             {perGuest && (

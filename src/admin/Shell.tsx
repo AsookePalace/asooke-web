@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router'
 import { Dialog } from 'radix-ui'
-import { ExternalLink, FileText, Inbox, LayoutDashboard, LogOut, Menu, Package, Settings, ShoppingBag, Tags, Users, Wallet, X, type LucideIcon } from 'lucide-react'
+import { CalendarCheck, ExternalLink, FileText, Inbox, LayoutDashboard, LogOut, Menu, Package, Settings, ShoppingBag, Tags, Users, Wallet, X, type LucideIcon } from 'lucide-react'
 import logo from '../assets/asooke-palace-logo.png'
 import { adminApi } from './client'
 import { useResource } from './hooks'
@@ -10,7 +10,7 @@ import { Button } from './ui'
 import { focusRing } from './styles'
 import { useConfirm } from './confirm'
 
-type Counts = { newOrders: number; newMessages: number }
+type Counts = { newOrders: number; newMessages: number; newBookings: number }
 type Section = { to: string; label: string; icon: LucideIcon; end?: boolean; count?: keyof Counts }
 
 /** The admin's sections, in sidebar order. */
@@ -20,6 +20,7 @@ const sections: Section[] = [
   { to: '/admin/payments', label: 'Payments', icon: Wallet },
   { to: '/admin/products', label: 'Products', icon: Package },
   { to: '/admin/categories', label: 'Categories', icon: Tags },
+  { to: '/admin/bookings', label: 'Bookings', icon: CalendarCheck, count: 'newBookings' },
   { to: '/admin/messages', label: 'Messages', icon: Inbox, count: 'newMessages' },
   { to: '/admin/help-pages', label: 'Help pages', icon: FileText },
   { to: '/admin/settings', label: 'Settings', icon: Settings },

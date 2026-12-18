@@ -1,14 +1,26 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { starterCategories, type Category, type Colour, type Product } from '../data/catalog'
 import { defaultHelp, type HelpContent } from '../data/help'
 import { site as defaultSite } from '../data/site'
 import { api, apiConfigured } from '../lib/api'
-import { StorefrontContext, type SiteDetails, type Storefront } from './storefront'
+import { StorefrontContext, type DeliveryOption, type Service, type SiteDetails, type Storefront } from './storefront'
 
 /** A product as the API sends it. */
 type ApiProduct = Omit<Product, 'isNew' | 'brief' | 'priceNote' | 'colours'> & { newIn: boolean; priceNote: string; colours: Colour[] }
 type ApiCategory = Omit<Category, 'brief'>
-type ApiSettings = Partial<Record<'whatsappNumber' | 'asoEbiWhatsappNumber' | 'email' | 'showroomAddress' | 'mapQuery' | 'hours' | 'instagram' | 'tiktok' | 'facebook', string>>
+type ApiSettings = Partial<Record<'whatsappNumber' | 'asoEbiWhatsappNumber' | 'email' | 'showroomAddress' | 'mapQuery' | 'hours' | 'instagram' | 'tiktok' | 'facebook', string>> & {
+  deliveryOptions?: DeliveryOption[]
+  services?: Service[]
+}
+type ApiStorefront = { categories?: ApiCategory[]; products: ApiProduct[]; settings: ApiSettings; help?: HelpContent; payments?: { online: boolean } }
+
+/** Without the API (or before it answers): the two services the client offers, to confirm with them. */
+const defaultServices: Service[] = [
+  { name: 'Sewing', description: 'We sew your aṣọ-òkè into the outfit you want: agbada, buba and sokoto, iro and buba, or a style you bring us.', price: '' },
+  { name: 'Colour and style consultation', description: 'Not sure which colours to pick for your event? Talk it through with our team and we’ll help you match colours, cloth and styles.', price: '' },
+]
+
+type Loaded = Omit<Storefront, 'refresh'>
 
 const fromApi = (p: ApiProduct): Product => ({
   ...p,
@@ -24,16 +36,30 @@ const mergeSite = (s: ApiSettings): SiteDetails => ({
   mapQuery: s.mapQuery || s.showroomAddress || defaultSite.mapQuery,
 })
 
+const fromStorefront = ({ categories, products, settings, help, payments }: ApiStorefront): Loaded => {
+  const { deliveryOptions, services, ...details } = settings
+  return {
+    status: 'ready',
+    categories: categories ? categories.map((c) => ({ ...c, brief: c.name })) : starterCategories,
+    products: products.map(fromApi),
+    site: mergeSite(details),
+    help: { ...defaultHelp, ...help },
+    deliveryOptions: deliveryOptions ?? [],
+    services: services ?? [],
+    onlinePayment: payments?.online ?? false,
+  }
+}
+
 /**
  * Loads the live products and contact details from the API when the site opens, retrying quietly a couple of times.
  * If it still can't be reached, a bar offers to try again: the site never shows built-in products in place of the
  * real ones (their prices could be wrong). Without an API at all it runs on the built-in range.
  */
 export function StorefrontProvider({ children }: { children: ReactNode }) {
-  const [store, setStore] = useState<Storefront>(() =>
+  const [store, setStore] = useState<Loaded>(() =>
     apiConfigured
-      ? { status: 'loading', categories: [], products: [], site: defaultSite, help: defaultHelp }
-      : { status: 'ready', categories: starterCategories, products: [], site: defaultSite, help: defaultHelp },
+      ? { status: 'loading', categories: [], products: [], site: defaultSite, help: defaultHelp, deliveryOptions: [], services: [], onlinePayment: false }
+      : { status: 'ready', categories: starterCategories, products: [], site: defaultSite, help: defaultHelp, deliveryOptions: [], services: defaultServices, onlinePayment: false },
   )
   const [attempt, setAttempt] = useState(0)
 
@@ -43,9 +69,8 @@ export function StorefrontProvider({ children }: { children: ReactNode }) {
     const load = async () => {
       for (let tries = 0; tries < 3; tries++) {
         try {
-          const { categories, products, settings, help } = await api<{ categories?: ApiCategory[]; products: ApiProduct[]; settings: ApiSettings; help?: HelpContent }>('/storefront')
-          const shown = categories ? categories.map((c) => ({ ...c, brief: c.name })) : starterCategories
-          if (live) setStore({ status: 'ready', categories: shown, products: products.map(fromApi), site: mergeSite(settings), help: { ...defaultHelp, ...help } })
+          const data = await api<ApiStorefront>('/storefront')
+          if (live) setStore(fromStorefront(data))
           return
         } catch {
           await new Promise((r) => setTimeout(r, 1000 * (tries + 1)))
@@ -59,8 +84,18 @@ export function StorefrontProvider({ children }: { children: ReactNode }) {
     }
   }, [attempt])
 
+  // A quiet reload: the page keeps showing what it has until the new answer arrives
+  const refresh = useCallback(async () => {
+    if (!apiConfigured) return
+    try {
+      setStore(fromStorefront(await api<ApiStorefront>('/storefront')))
+    } catch {
+      // Keep what's shown; the next action will say if the connection is down
+    }
+  }, [])
+
   return (
-    <StorefrontContext.Provider value={store}>
+    <StorefrontContext.Provider value={{ ...store, refresh }}>
       {children}
       {store.status === 'error' && (
         <div role="alert" className="fixed inset-x-4 bottom-4 z-50 mx-auto flex max-w-xl flex-wrap items-center justify-between gap-3 bg-ink px-5 py-4 text-ui text-paper shadow-lg">

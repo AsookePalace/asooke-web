@@ -1,5 +1,6 @@
 import { lazy, Suspense, useState, type ComponentProps, type FormEvent, type ReactNode } from 'react'
-import { Link } from 'react-router'
+import { Link, useNavigate } from 'react-router'
+import { ChoiceRows } from '../components/ChoiceRows'
 import { container, fieldHint, fieldInput, fieldLabel, focus, pageBottom, primaryButton, textLink } from '../components/layout'
 import { PageHeader } from '../components/ui'
 import { formatPrice } from '../data/catalog'
@@ -12,24 +13,40 @@ import { useBagLines } from '../state/useBagLines'
 // The calendar is only needed for aso ebi orders, so it downloads only then.
 const DatePicker = lazy(() => import('../components/DatePicker').then((m) => ({ default: m.DatePicker })))
 
-type Placed = { reference: string; name: string; phone: string; email: string }
+type Placed = { reference: string; name: string; phone: string; email: string; deliveryKnown: boolean }
+
+/** The "somewhere else" delivery choice: the team quotes the price, then sends a payment link. */
+const QUOTE = ''
+
+type PlacedOrder = { reference: string; total: number; payToken: string; payNow: boolean }
 
 /**
- * /checkout: the customer's details, then the order goes to the team (POST /orders). There's no online payment yet:
- * the team confirms each order, the delivery cost and payment with the customer. Without the API, the order is sent
- * on WhatsApp instead.
+ * /checkout: the customer's details and where to deliver, then the order goes to the team (POST /orders).
+ * With one of the shop's set delivery prices chosen, the total is known, so the customer goes straight on to pay
+ * through Paystack (the payment page, /pay/:token, takes over from there). Anywhere else, the team confirms the
+ * delivery cost first and sends a payment link. Without the API, the order is sent on WhatsApp instead.
  */
 export function CheckoutPage() {
   const { currency, clearBag } = useShop()
-  const { site, whatsappLink, loading } = useStorefront()
+  const { site, whatsappLink, loading, deliveryOptions, onlinePayment, refresh } = useStorefront()
+  const navigate = useNavigate()
+  // null until the customer chooses; QUOTE for "somewhere else"
+  const [choice, setChoice] = useState<string | null>(null)
   const { lines, subtotal, hasAsoEbi, unavailable } = useBagLines()
   const [sending, setSending] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
+  const clearError = (key: string) => setFieldErrors((e) => Object.fromEntries(Object.entries(e).filter(([k]) => k !== key)))
   const [placed, setPlaced] = useState<Placed | null>(null)
   const [eventDate, setEventDate] = useState('')
   // One key per checkout: if "Place order" is pressed twice or the connection retries, the shop makes one order
   const [clientKey] = useState(newRequestKey)
+
+  const option = deliveryOptions.find((o) => o.name === choice) ?? null
+  const askDelivery = apiConfigured && deliveryOptions.length > 0
+  const total = subtotal + (option?.fee ?? 0)
+  // Straight on to Paystack once the order is placed
+  const payNow = apiConfigured && onlinePayment && option !== null && total > 0
 
   if (placed) return <Confirmation placed={placed} />
   if (loading) return <div aria-busy="true" className="min-h-[70svh]" />
@@ -60,6 +77,12 @@ export function CheckoutPage() {
       notes: value('notes'),
     }
 
+    if (askDelivery && choice === null) {
+      setFieldErrors({ deliveryOption: 'Choose where we’re delivering to.' })
+      document.getElementById('delivery-choice')?.scrollIntoView({ block: 'center', behavior: 'smooth' })
+      return
+    }
+
     // Not connected to the API yet: send the order as a WhatsApp message instead
     if (!apiConfigured) {
       const text = [
@@ -80,22 +103,48 @@ export function CheckoutPage() {
     setSending(true)
     setError(null)
     setFieldErrors({})
+    let order: PlacedOrder
     try {
-      const result = await api<{ reference: string }>('/orders', {
+      order = await api<PlacedOrder>('/orders', {
         method: 'POST',
-        body: { ...details, clientKey, items: lines.map((l) => ({ productId: l.product.id, colour: l.colour, quantity: l.quantity })) },
+        body: {
+          ...details,
+          clientKey,
+          deliveryOption: option?.name ?? QUOTE,
+          // The total shown here: if a price changed meanwhile, the order isn't placed and the new total shows
+          expectedTotal: total,
+          items: lines.map((l) => ({ productId: l.product.id, colour: l.colour, quantity: l.quantity })),
+        },
       })
-      setPlaced({ reference: result.reference, name: details.customer.name, phone: details.customer.phone, email: details.customer.email })
-      clearBag()
-      window.scrollTo(0, 0)
     } catch (err) {
       const fields = err instanceof ApiError ? (err.fields ?? []) : []
       setFieldErrors(Object.fromEntries(fields.filter((x) => !x.field.startsWith('items')).map((x) => [x.field.split('.').at(-1) ?? x.field, x.message])))
       // A problem with the bag itself has no field on this form: point to the bag instead
       setError(fields.some((x) => x.field.startsWith('items')) ? 'Something in your bag needs changing. Go back to your bag and check the quantities.' : errorText(err))
-    } finally {
+      if (err instanceof ApiError && (err.code === 'TOTAL_CHANGED' || err.code === 'DELIVERY_CHANGED')) {
+        // Show the new prices before they try again
+        await refresh()
+        if (err.code === 'DELIVERY_CHANGED') setChoice(null)
+      }
       setSending(false)
+      return
     }
+
+    clearBag()
+    if (payNow && order.payNow) {
+      // Straight on to Paystack for the total they were shown. If that can't start, the payment page explains and
+      // offers the Pay button (the order is placed either way).
+      try {
+        const { url } = await api<{ url: string }>(`/pay/${order.payToken}/start`, { method: 'POST', body: { email: details.customer.email, expected: order.total } })
+        window.location.assign(url)
+      } catch {
+        navigate(`/pay/${order.payToken}`)
+      }
+      return
+    }
+    setPlaced({ reference: order.reference, name: details.customer.name, phone: details.customer.phone, email: details.customer.email, deliveryKnown: option !== null })
+    setSending(false)
+    window.scrollTo(0, 0)
   }
 
   return (
@@ -111,7 +160,15 @@ export function CheckoutPage() {
           <Fieldset legend="Your details">
             <Field name="name" label="Full name" autoComplete="name" required error={fieldErrors.name} />
             <Field name="phone" label="Phone or WhatsApp number" type="tel" autoComplete="tel" required hint="We’ll contact you here to confirm your order." error={fieldErrors.phone} />
-            <Field name="email" label="Email (optional)" type="email" autoComplete="email" hint="For a copy of your order." error={fieldErrors.email} />
+            <Field
+              name="email"
+              label={payNow ? 'Email' : 'Email (optional)'}
+              type="email"
+              autoComplete="email"
+              required={payNow}
+              hint={payNow ? 'For your receipt.' : 'For a copy of your order.'}
+              error={fieldErrors.email}
+            />
           </Fieldset>
 
           <Fieldset legend="Delivery">
@@ -120,6 +177,17 @@ export function CheckoutPage() {
               <Field name="city" label="Town or city" autoComplete="address-level2" required error={fieldErrors.city} />
               <Field name="country" label="Country" autoComplete="country-name" defaultValue="Nigeria" error={fieldErrors.country} />
             </div>
+            {askDelivery && (
+              <DeliveryChoice
+                options={deliveryOptions}
+                value={choice}
+                onChange={(v) => {
+                  setChoice(v)
+                  clearError('deliveryOption')
+                }}
+                error={fieldErrors.deliveryOption}
+              />
+            )}
             {hasAsoEbi && (
               <div>
                 <label htmlFor="eventDate" className={fieldLabel}>
@@ -154,10 +222,14 @@ export function CheckoutPage() {
               </p>
             )}
             <button type="submit" disabled={sending} className={`${primaryButton} w-full sm:w-auto`}>
-              {apiConfigured ? (sending ? 'Placing your order…' : 'Place order') : 'Send order on WhatsApp'}
+              {!apiConfigured ? 'Send order on WhatsApp' : payNow ? (sending ? 'Taking you to payment…' : `Pay ${formatPrice(total, 'NGN')}`) : sending ? 'Placing your order…' : 'Place order'}
             </button>
             <p className="mt-4 max-w-md text-sm/relaxed text-muted">
-              No payment is taken now. We’ll contact you to confirm your order and the delivery cost, then send you a secure link to pay online.
+              {payNow
+                ? `You’ll pay securely through Paystack by card, bank transfer or USSD${currency !== 'NGN' ? ', in naira' : ''}. We start weaving as soon as it’s paid.`
+                : option
+                  ? 'We’ll contact you to confirm your order, then send you a secure link to pay.'
+                  : 'No payment is taken now. We’ll contact you to confirm your order and the delivery cost, then send you a secure link to pay online.'}
             </p>
             <p className="mt-2 max-w-md text-sm/relaxed text-muted">
               By placing your order you agree to our{' '}
@@ -195,10 +267,23 @@ export function CheckoutPage() {
               <dt>Subtotal</dt>
               <dd className="tabular-nums">{formatPrice(subtotal, currency)}</dd>
             </div>
-            <div className="flex justify-between gap-4 text-muted">
-              <dt>Delivery</dt>
-              <dd>Confirmed with you</dd>
-            </div>
+            {option ? (
+              <>
+                <div className="flex justify-between gap-4">
+                  <dt>Delivery</dt>
+                  <dd className="tabular-nums">{option.fee === 0 ? 'Free' : formatPrice(option.fee, currency)}</dd>
+                </div>
+                <div className="flex justify-between gap-4 border-t border-seam pt-3 text-base font-medium">
+                  <dt>Total</dt>
+                  <dd className="tabular-nums">{formatPrice(total, currency)}</dd>
+                </div>
+              </>
+            ) : (
+              <div className="flex justify-between gap-4 text-muted">
+                <dt>Delivery</dt>
+                <dd>{askDelivery && choice === null ? 'Choose below' : 'Confirmed with you'}</dd>
+              </div>
+            )}
           </dl>
           <Link to="/bag" className={`mt-6 inline-block text-sm ${textLink}`}>
             Edit bag
@@ -206,6 +291,24 @@ export function CheckoutPage() {
         </aside>
       </div>
     </>
+  )
+}
+
+/** The shop's set delivery prices, plus "somewhere else" for a quote. */
+function DeliveryChoice({ options, value, onChange, error }: { options: { name: string; fee: number }[]; value: string | null; onChange: (v: string) => void; error?: string }) {
+  return (
+    <ChoiceRows
+      id="delivery-choice"
+      label="Where are we delivering to?"
+      value={value}
+      onChange={onChange}
+      error={error}
+      hint={value === QUOTE ? 'We’ll confirm the delivery cost with you, then send you a link to pay.' : 'Pick the one that matches your address.'}
+      choices={[
+        ...options.map((o) => ({ value: o.name, label: o.name, aside: <span className="tabular-nums">{o.fee === 0 ? 'Free' : formatPrice(o.fee, 'NGN')}</span> })),
+        { value: QUOTE, label: 'Somewhere else', aside: <span className="text-muted">We’ll quote</span> },
+      ]}
+    />
   )
 }
 
@@ -255,7 +358,7 @@ function Confirmation({ placed }: { placed: Placed }) {
         <p className="mt-1 font-display text-3xl tracking-[-0.02em] tabular-nums">{placed.reference}</p>
         <div className="mt-8 max-w-xl space-y-4 text-base/relaxed">
           <p>
-            Every piece is woven to order, so we’ll contact you on <strong className="font-medium">{placed.phone}</strong> to confirm the details and the delivery cost.
+            Every piece is woven to order, so we’ll contact you on <strong className="font-medium">{placed.phone}</strong> to confirm the details{placed.deliveryKnown ? '' : ' and the delivery cost'}.
             Then we’ll send you a secure link to pay online by card, bank transfer or USSD, and we start weaving once you’ve paid.
           </p>
           {placed.email && <p>We’re also emailing a copy to {placed.email}.</p>}

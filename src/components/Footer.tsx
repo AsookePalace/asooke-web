@@ -14,6 +14,7 @@ const shopAndHelp: { title: string; links: FooterLink[] }[] = [
     links: [
       { label: 'Shop all', to: '/shop' },
       ...(['women', 'men'] as const).map((slug) => ({ label: audiences[slug].name, to: `/shop/${slug}` })),
+      { label: 'Sewing and consultations', to: '/services' },
     ],
   },
   {

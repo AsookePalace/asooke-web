@@ -47,7 +47,8 @@ export type Order = {
   reference: string
   status: OrderStatus
   customer: { name: string; phone: string; email: string }
-  delivery: { address: string; city: string; country: string }
+  /** option: the delivery price the customer chose at checkout ('' when you quote it) */
+  delivery: { address: string; city: string; country: string; option?: string }
   eventDate: string
   notes: string
   items: { slug: string; name: string; colour: string; quantity: number; unitPrice: number; priceNote: string; image: string | null }[]
@@ -124,6 +125,27 @@ export const methodLabel = (p: Pick<PaymentRecord, 'method' | 'channel'>) =>
 
 export type Message = { id: string; name: string; contact: string; message: string; status: 'new' | 'done'; handledBy: string | null; createdAt: string }
 
+export type DeliveryOption = { name: string; fee: number }
+export type Service = { name: string; description: string; price: string }
+
+export type BookingStatus = 'new' | 'confirmed' | 'done' | 'cancelled'
+export type Booking = {
+  id: string
+  service: string
+  name: string
+  phone: string
+  email: string
+  /** YYYY-MM-DD */
+  date: string
+  time: 'morning' | 'afternoon' | 'evening'
+  place: 'showroom' | 'call' | 'video'
+  eventDate: string
+  notes: string
+  status: BookingStatus
+  handledBy: string | null
+  createdAt: string
+}
+
 export type Settings = {
   whatsappNumber: string
   asoEbiWhatsappNumber: string
@@ -137,6 +159,10 @@ export type Settings = {
   bankName: string
   accountName: string
   accountNumber: string
+  /** Fixed delivery prices customers choose at checkout (then they can pay straight away) */
+  deliveryOptions: DeliveryOption[]
+  /** What customers can book on the Sewing and consultations page */
+  services: Service[]
   updatedAt?: string
   updatedBy?: string | null
 }

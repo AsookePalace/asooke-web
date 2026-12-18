@@ -8,6 +8,7 @@ import { BagPage } from './pages/Bag'
 import { CheckoutPage } from './pages/Checkout'
 import { PayPage } from './pages/Pay'
 import { CollectionPage } from './pages/Collection'
+import { ServicesPage } from './pages/Services'
 import { ContactPage } from './pages/Contact'
 import { CreditsPage } from './pages/Credits'
 import { HelpPage } from './pages/Help'
@@ -112,6 +113,7 @@ function Shell() {
           <Route path="help" element={<HelpPage />} />
           <Route path="help/:topic" element={<HelpPage />} />
           <Route path="contact" element={<ContactPage />} />
+          <Route path="services" element={<ServicesPage />} />
           <Route path="search" element={<SearchPage />} />
           <Route path="credits" element={<CreditsPage />} />
           <Route path="*" element={<NotFoundPage />} />

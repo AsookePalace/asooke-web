@@ -124,6 +124,7 @@ function OrderView({ order, onSaved }: { order: Order; onSaved: (o: Order) => vo
                 <br />
                 {order.delivery.city}, {order.delivery.country}
               </Detail>
+              <Detail label="Delivery chosen">{order.delivery.option ? `${order.delivery.option} (set price, chosen at checkout)` : 'Somewhere else: you quote the cost'}</Detail>
               {order.eventDate && <Detail label="Event date">{/^\d{4}-\d{2}-\d{2}$/.test(order.eventDate) ? day(`${order.eventDate}T12:00:00Z`) : order.eventDate}</Detail>}
               {order.notes && (
                 <div className="sm:col-span-2">
@@ -236,7 +237,7 @@ function CustomerDialog({ order, open, onClose, onSaved }: { order: Order; open:
 function CustomerForm({ order, onClose, onSaved }: { order: Order; onClose: () => void; onSaved: (o: Order) => void }) {
   const confirm = useConfirm()
   const { run, busy } = useAction()
-  const [draft, setDraft] = useState(() => ({ ...order.customer, ...order.delivery }))
+  const [draft, setDraft] = useState(() => ({ ...order.customer, address: order.delivery.address, city: order.delivery.city, country: order.delivery.country }))
   const set = (key: keyof typeof draft) => (e: { target: { value: string } }) => setDraft((d) => ({ ...d, [key]: e.target.value }))
 
   const submit = async (e: FormEvent) => {

@@ -4,7 +4,8 @@ import { useAction, useResource } from '../hooks'
 import { useConfirm } from '../confirm'
 import { useMe } from '../session'
 import type { Settings } from '../types'
-import { Button, Field, LoadError, Loading, PageTitle, Panel } from '../ui'
+import { Plus, Trash2 } from 'lucide-react'
+import { Button, Field, IconButton, LoadError, Loading, NairaInput, PageTitle, Panel } from '../ui'
 import { inputClass } from '../styles'
 import { day } from '../format'
 
@@ -21,8 +22,10 @@ function SettingsForm({ settings, onSaved }: { settings: Settings; onSaved: (s: 
   const { canWrite } = useMe()
   const { run, busy } = useAction()
   const [draft, setDraft] = useState(settings)
+  // Delivery prices are edited as rows; a price can be empty while it's being typed
+  const [delivery, setDelivery] = useState<{ name: string; fee: number | null }[]>(settings.deliveryOptions)
   const [errors, setErrors] = useState<Record<string, string>>({})
-  const changed = (Object.keys(draft) as (keyof Settings)[]).some((k) => draft[k] !== settings[k])
+  const changed = (Object.keys(draft) as (keyof Settings)[]).some((k) => draft[k] !== settings[k]) || JSON.stringify(delivery) !== JSON.stringify(settings.deliveryOptions)
   const bind = (key: keyof Settings) => ({
     value: (draft[key] as string) ?? '',
     onChange: (e: { target: { value: string } }) => {
@@ -34,10 +37,23 @@ function SettingsForm({ settings, onSaved }: { settings: Settings; onSaved: (s: 
 
   const save = async (e: FormEvent) => {
     e.preventDefault()
+    const rows = delivery.map((d) => ({ name: d.name.trim(), fee: d.fee }))
+    if (rows.some((d) => !d.name || d.fee === null)) {
+      setErrors({ delivery: 'Give every delivery price a place and an amount (0 for free), or remove it.' })
+      return
+    }
+    if (new Set(rows.map((d) => d.name.toLowerCase())).size !== rows.length) {
+      setErrors({ delivery: 'Two delivery prices have the same name. Give each its own.' })
+      return
+    }
     if (!(await confirm({ title: 'Save these settings?', description: 'The website shows the new details straight away.', confirmLabel: 'Save changes' }))) return
-    const body = Object.fromEntries(Object.entries(draft).filter(([k]) => k !== 'updatedAt' && k !== 'updatedBy'))
+    // Services are saved from the Bookings page
+    const body = { ...Object.fromEntries(Object.entries(draft).filter(([k]) => !['updatedAt', 'updatedBy', 'services', 'deliveryOptions'].includes(k))), deliveryOptions: rows }
     const result = await run(() => adminApi<Settings>('/settings', { method: 'PUT', body }), 'Saved. The website shows the change straight away.')
-    if (result.ok) onSaved(result.data)
+    if (result.ok) {
+      onSaved(result.data)
+      setDelivery(result.data.deliveryOptions)
+    }
     else if (result.error) {
       // The API names the field in its message list; show the general message under the form instead
       setErrors({ form: result.error })
@@ -98,6 +114,67 @@ function SettingsForm({ settings, onSaved }: { settings: Settings; onSaved: (s: 
               <input {...bind('accountNumber')} inputMode="numeric" maxLength={10} placeholder="10 digits" />
             </Field>
           </div>
+        </Panel>
+
+        <Panel
+          title="Delivery prices"
+          info="Prices customers can choose at checkout, e.g. Lagos ₦5,000. With one chosen, they see the full total and pay straight away. Anyone outside these picks “Somewhere else” and you quote the delivery cost first, as before. Leave empty to quote every order."
+          className="lg:col-span-2"
+        >
+          {delivery.length === 0 ? (
+            <p className="text-sm text-muted">No set prices: you agree the delivery cost on every order.</p>
+          ) : (
+            <ul className="grid gap-3">
+              {delivery.map((d, i) => (
+                <li key={i} className="flex items-end gap-3">
+                  <Field label="Delivers to" className="flex-1">
+                    <input
+                      value={d.name}
+                      maxLength={60}
+                      placeholder="e.g. Lagos"
+                      onChange={(e) => {
+                        setDelivery((list) => list.map((x, n) => (n === i ? { ...x, name: e.target.value } : x)))
+                        setErrors((x) => ({ ...x, delivery: '' }))
+                      }}
+                      className={inputClass}
+                    />
+                  </Field>
+                  <Field label="Price" className="w-40">
+                    <NairaInput
+                      value={d.fee}
+                      placeholder="0 for free"
+                      onChange={(fee) => {
+                        setDelivery((list) => list.map((x, n) => (n === i ? { ...x, fee } : x)))
+                        setErrors((x) => ({ ...x, delivery: '' }))
+                      }}
+                    />
+                  </Field>
+                  {canWrite && (
+                    <IconButton
+                      label={`Remove ${d.name || 'this delivery price'}`}
+                      danger
+                      onClick={async () => {
+                        if (!(await confirm({ title: `Remove ${d.name ? `“${d.name}”` : 'this delivery price'}?`, description: 'Customers can’t choose it at checkout once you save. Orders already placed keep their price.', confirmLabel: 'Remove', danger: true }))) return
+                        setDelivery((list) => list.filter((_, n) => n !== i))
+                      }}
+                    >
+                      <Trash2 className="size-4" aria-hidden="true" />
+                    </IconButton>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+          {errors.delivery && (
+            <p role="alert" className="mt-3 text-sm font-medium text-danger">
+              {errors.delivery}
+            </p>
+          )}
+          {canWrite && delivery.length < 20 && (
+            <Button type="button" variant="secondary" className="mt-4" onClick={() => setDelivery((list) => [...list, { name: '', fee: null }])}>
+              <Plus className="size-4" aria-hidden="true" /> Add a delivery price
+            </Button>
+          )}
         </Panel>
 
         <Panel title="Social media" className="lg:col-span-2">

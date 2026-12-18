@@ -6,11 +6,14 @@ import { asoEbiMinimum, formatPrice, swatchClass } from '../data/catalog'
 import { photoFor } from '../data/photos'
 import { useShop } from '../state/shop'
 import { useBagLines } from '../state/useBagLines'
+import { useStorefront } from '../state/storefront'
+import { ColourHelp } from '../components/ColourHelp'
 
 /** /bag: lines with quantity and remove, and an order summary. */
 export function BagPage() {
   const { currency, setQuantity, removeFromBag } = useShop()
   const { lines, subtotal, hasAsoEbi, unavailable } = useBagLines()
+  const { deliveryOptions } = useStorefront()
 
   if (lines.length === 0) {
     return (
@@ -93,7 +96,7 @@ export function BagPage() {
             </div>
             <div className="flex justify-between gap-4 text-muted">
               <dt>Delivery</dt>
-              <dd>Confirmed with you</dd>
+              <dd>{deliveryOptions.length ? 'Chosen at checkout' : 'Confirmed with you'}</dd>
             </div>
           </dl>
           <p className="mt-6 border-t border-seam pt-6 text-sm/relaxed text-muted">
@@ -105,6 +108,9 @@ export function BagPage() {
           <Link to="/shop" className={`mt-4 inline-block text-sm ${textLink}`}>
             Continue shopping
           </Link>
+          <div className="mt-6 border-t border-seam pt-5">
+            <ColourHelp asoEbi={hasAsoEbi} compact />
+          </div>
         </aside>
       </div>
     </>

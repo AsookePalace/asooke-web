@@ -10,6 +10,7 @@ import { InvoicePage } from './pages/Invoice'
 import { PaymentsPage } from './pages/Payments'
 import { LoginPage } from './pages/Login'
 import { MessagesPage } from './pages/Messages'
+import { BookingsPage } from './pages/Bookings'
 import { OrderDetailPage } from './pages/OrderDetail'
 import { OrdersPage } from './pages/Orders'
 import { OverviewPage } from './pages/Overview'
@@ -44,6 +45,7 @@ export default function AdminApp() {
             <Route path="products/:id" element={<ProductEditorPage />} />
             <Route path="categories" element={<CategoriesPage />} />
             <Route path="messages" element={<MessagesPage />} />
+            <Route path="bookings" element={<BookingsPage />} />
             <Route path="help-pages" element={<HelpPagesPage />} />
             <Route path="settings" element={<SettingsPage />} />
             <Route path="team" element={<TeamPage />} />

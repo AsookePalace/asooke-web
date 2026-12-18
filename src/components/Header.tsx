@@ -100,6 +100,11 @@ export function Header() {
                   </Link>
                 </li>
               ))}
+              <li>
+                <Link to="/services" className={`underline-offset-4 hover:underline ${focus}`}>
+                  Services
+                </Link>
+              </li>
             </ul>
           </nav>
         </div>
@@ -191,7 +196,7 @@ export function Header() {
             className={`max-h-[80svh] overflow-y-auto border-t border-seam pt-4 pb-6 transition-[opacity,translate] duration-300 motion-reduce:transition-none ${gutter} ${menuOpen ? 'translate-y-0 opacity-100 delay-75' : '-translate-y-2 opacity-0'}`}
           >
             <ul className="flex flex-col gap-0.5 text-lg font-medium">
-              {[{ to: '/shop', label: 'Shop' }, ...navAudiences.map((a) => ({ to: `/shop/${a}`, label: audiences[a].name })), ...utilityLinks].map((l) => (
+              {[{ to: '/shop', label: 'Shop' }, ...navAudiences.map((a) => ({ to: `/shop/${a}`, label: audiences[a].name })), { to: '/services', label: 'Sewing and consultations' }, ...utilityLinks].map((l) => (
                 <li key={l.label}>
                   <Link to={l.to} onClick={() => setMenuOpen(false)} className={`block py-1 ${focus}`}>
                     {l.label}
