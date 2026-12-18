@@ -8,7 +8,7 @@ import { button, focusRing, inputClass } from './styles'
 
 export function Button({ variant = 'primary', busy, children, className = '', ...props }: ComponentProps<'button'> & { variant?: keyof typeof button; busy?: boolean }) {
   return (
-    <button type="button" className={`${button[variant]} ${className}`} disabled={busy || props.disabled} {...props}>
+    <button type="button" className={`${button[variant]} ${className}`} {...props} disabled={busy || props.disabled}>
       {busy && <Loader2 className="size-4 animate-spin" aria-hidden="true" />}
       {children}
     </button>
@@ -64,7 +64,11 @@ export function InfoTip({ label, children }: { label: string; children: ReactNod
  */
 export function Field({ label, hint, error, children, className = '' }: { label: string; hint?: ReactNode; error?: string; children: ReactNode; className?: string }) {
   const id = useId()
-  const errorText = error && <span className="mt-1.5 block text-sm font-medium text-danger">{error}</span>
+  const errorText = error && (
+    <span role="alert" className="mt-1.5 block text-sm font-medium text-danger">
+      {error}
+    </span>
+  )
   if (!hint) {
     return (
       <label className={`block ${className}`}>
@@ -197,6 +201,9 @@ export function IconButton({ label, onClick, children, danger, disabled }: { lab
 
 /** An amount in naira: ₦ in front, digits only, shown with thousands commas. */
 export function NairaInput({ value, onChange, id, placeholder, autoFocus }: { value: number | null; onChange: (v: number | null) => void; id?: string; placeholder?: string; autoFocus?: boolean }) {
+  // Plain digits while typing (so the cursor stays put), with thousands commas once you leave the field
+  const [focused, setFocused] = useState(false)
+  const shown = value === null ? '' : focused ? String(value) : value.toLocaleString('en-NG')
   return (
     <div className="relative">
       <span className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-muted">₦</span>
@@ -205,10 +212,12 @@ export function NairaInput({ value, onChange, id, placeholder, autoFocus }: { va
         inputMode="numeric"
         autoComplete="off"
         autoFocus={autoFocus}
-        value={value === null ? '' : value.toLocaleString('en-NG')}
+        value={shown}
+        onFocus={() => setFocused(true)}
+        onBlur={() => setFocused(false)}
         onChange={(e) => {
           // Whole naira: anything after a decimal point is dropped (so "6,000.00" stays ₦6,000, not ₦600,000)
-          const digits = e.target.value.split('.')[0].replace(/\D/g, '')
+          const digits = e.target.value.split('.')[0].replace(/\D/g, '').slice(0, 10)
           onChange(digits === '' ? null : Math.min(Number(digits), 1_000_000_000))
         }}
         placeholder={placeholder}

@@ -112,6 +112,7 @@ export function InvoicePage() {
               {naira(p.amount)}
             </Total>
           ))}
+          {o.amountRefundPending > 0 && <Total label="Refund processing">+{naira(o.amountRefundPending)}</Total>}
           {cancelled ? (
             <Total label="Order cancelled: to refund" strong>
               {naira(o.toRefund)}

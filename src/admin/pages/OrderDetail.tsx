@@ -152,19 +152,25 @@ function OrderView({ order, onSaved }: { order: Order; onSaved: (o: Order) => vo
         <div className="space-y-6">
           <Panel title="Status" info={info.hint}>
             <div className="grid gap-1.5" role="group" aria-label="Change status">
-              {orderStatuses.map((s) => (
+              {orderStatuses.map((s) => {
+                // "Paid" follows the money: not while money is owed, and a paid order can't go back to new or confirmed
+                const blocked = order.status !== s && ((s === 'paid' && (order.deliveryFee === null || order.balance > 0)) || ((s === 'new' || s === 'confirmed') && order.paymentStatus === 'paid'))
+                return (
                 <button
                   key={s}
                   type="button"
                   aria-pressed={picked === s}
-                  disabled={!canWrite || busy}
+                  disabled={!canWrite || busy || blocked}
+                  title={blocked ? (s === 'paid' ? 'Turns Paid by itself once the total is paid' : 'Paid in full, so it stays Paid') : undefined}
                   onClick={() => setPicked(s)}
-                  className={`flex cursor-pointer items-center justify-between rounded-md border px-3.5 py-2.5 text-left text-sm transition-colors disabled:cursor-not-allowed ${picked === s ? 'border-cloth-wine bg-cloth-wine text-paper' : 'border-seam hover:border-ink disabled:hover:border-seam'}`}
+                  className={`flex cursor-pointer items-center justify-between rounded-md border px-3.5 py-2.5 text-left text-sm transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${picked === s ? 'border-cloth-wine bg-cloth-wine text-paper' : 'border-seam hover:border-ink disabled:hover:border-seam'}`}
                 >
                   {orderStatusInfo[s].label}
                   {order.status === s && <span className={`text-xs ${picked === s ? 'text-paper/75' : 'text-muted'}`}>Current</span>}
+                  {blocked && <span className="text-xs text-muted">{s === 'paid' ? 'Once paid' : 'Paid in full'}</span>}
                 </button>
-              ))}
+                )
+              })}
             </div>
             {canWrite && (
               <Button className="mt-4 w-full" busy={busy} disabled={picked === order.status} onClick={() => void updateStatus()}>

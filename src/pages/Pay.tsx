@@ -51,7 +51,8 @@ export function PayPage() {
   const { token = '' } = useParams()
   const [params] = useSearchParams()
   const navigate = useNavigate()
-  const returning = params.get('reference') ?? params.get('trxref')
+  // The payment they came back with. Kept after the address is tidied, so the page still says "Checking your payment…"
+  const [returning] = useState(() => params.get('reference') ?? params.get('trxref'))
   const [page, setPage] = useState<PayPage | null>(null)
   const [problem, setProblem] = useState<string | null>(null)
   /** The payment they just came back with, once Paystack has answered (success or failed) */
@@ -76,7 +77,7 @@ export function PayPage() {
         return status === 'pending' || result.checkFailed ? 'pending' : 'done'
       } catch (error) {
         // The link or payment doesn't exist: a real problem, not "still confirming"
-        if (error instanceof ApiError && error.status === 404) {
+        if (error instanceof ApiError && error.code === 'PAY_LINK_NOT_FOUND') {
           setProblem(errorText(error))
           return 'gone'
         }
@@ -277,10 +278,15 @@ function PayPanel({
 
   // Coming back to this page with the browser's Back button (from Paystack) restores it as it was: re-enable Pay
   useEffect(() => {
-    const onShow = (e: PageTransitionEvent) => e.persisted && setStarting(false)
+    // …and load the figures again, in case anything changed meanwhile
+    const onShow = (e: PageTransitionEvent) => {
+      if (!e.persisted) return
+      setStarting(false)
+      void onRefused()
+    }
     window.addEventListener('pageshow', onShow)
     return () => window.removeEventListener('pageshow', onShow)
-  }, [])
+  }, [onRefused])
 
   const pay = async (e: FormEvent) => {
     e.preventDefault()
@@ -288,7 +294,7 @@ function PayPanel({
     setStarting(true)
     setError(null)
     try {
-      const { url } = await api<{ url: string }>(`/pay/${token}/start`, { method: 'POST', body: page.hasEmail ? {} : { email } })
+      const { url } = await api<{ url: string }>(`/pay/${token}/start`, { method: 'POST', body: { ...(page.hasEmail ? {} : { email }), expected: page.balance } })
       window.location.assign(url)
     } catch (err) {
       setError(errorText(err))
@@ -368,16 +374,6 @@ function PayPanel({
     )
   }
 
-  // Couldn't check with Paystack just now and the payment isn't known to be clearing: still never "not paid"
-  if (polling) {
-    return (
-      <Box>
-        <p className="font-medium">Checking your payment…</p>
-        <p className="mt-2 text-muted">This page updates by itself. Please don’t pay again while it checks.</p>
-      </Box>
-    )
-  }
-
   if (page.paymentStatus === 'paid') {
     return (
       <Box>
@@ -387,6 +383,16 @@ function PayPanel({
         <button type="button" onClick={() => window.print()} className={`${secondaryButton} mt-6 print:hidden`}>
           Print receipt
         </button>
+      </Box>
+    )
+  }
+
+  // Couldn't check with Paystack just now and the payment isn't known to be clearing: still never "not paid"
+  if (polling) {
+    return (
+      <Box>
+        <p className="font-medium">Checking your payment…</p>
+        <p className="mt-2 text-muted">This page updates by itself. Please don’t pay again while it checks.</p>
       </Box>
     )
   }

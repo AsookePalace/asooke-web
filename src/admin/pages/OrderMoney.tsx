@@ -52,13 +52,13 @@ export function OrderMoney({ order, onSaved }: { order: Order; onSaved: (o: Orde
 
   const cancelled = order.status === 'cancelled'
   const feeChanged = fee !== order.deliveryFee || (discount ?? 0) !== order.discount
-  const newTotal = Math.max(0, order.subtotal + (fee ?? 0) - (discount ?? 0))
+  const newTotal = Math.max(0, order.subtotal + (fee ?? 0) - (discount ?? 0) - order.refundDiscount)
 
   const saveFee = async () => {
     if (fee === null) return
     const ok = await confirm({
       title: `Save the total as ${naira(newTotal)}?`,
-      description: `Pieces ${naira(order.subtotal)} + delivery ${naira(fee)}${discount ? ` − discount ${naira(discount)}` : ''}.${order.paymentRequestedAt ? ' If you already sent a payment link, it shows the new total straight away.' : ''}`,
+      description: `Pieces ${naira(order.subtotal)} + delivery ${naira(fee)}${discount ? ` − discount ${naira(discount)}` : ''}${order.refundDiscount ? ` − ${naira(order.refundDiscount)} taken off with refunds` : ''}.${order.paymentRequestedAt ? ' If you already sent a payment link, it shows the new total straight away.' : ''}`,
       confirmLabel: 'Save',
     })
     if (!ok) return
@@ -351,20 +351,24 @@ function refundLeft(payment: PaymentRecord, records: PaymentRecord[]) {
  */
 function useRequestKey(target: string | null, order: Order) {
   const figures = `${order.amountPaid}|${order.amountRefunded}|${order.amountRefundPending}|${order.total}`
-  const [state, setState] = useState(() => ({ key: newRequestKey(), target, figures, unanswered: false, maybeDone: false }))
-  if (target !== null && (state.target !== target || state.figures !== figures)) {
-    setState({ key: newRequestKey(), target, figures, unanswered: false, maybeDone: state.unanswered && state.target === target })
+  type Slot = { key: string; figures: string; unanswered: boolean; maybeDone: boolean }
+  // One slot per kind of money (a payment, a refund, each online payment), so switching dialogs loses nothing
+  const [slots, setSlots] = useState<Record<string, Slot>>({})
+  const slot = target === null ? undefined : slots[target]
+  if (target !== null && (!slot || slot.figures !== figures)) {
+    setSlots((all) => ({ ...all, [target]: { key: newRequestKey(), figures, unanswered: false, maybeDone: Boolean(slot?.unanswered) } }))
   }
+  const update = (change: (s: Slot) => Slot) => target !== null && setSlots((all) => (all[target] ? { ...all, [target]: change(all[target]) } : all))
   return {
-    key: state.key,
+    key: slot?.key ?? '',
     /** The last try for this money got no answer and the order changed since: it was probably recorded */
-    maybeDone: state.maybeDone,
+    maybeDone: slot?.maybeDone ?? false,
     /** After it's recorded: the next one gets a fresh key */
-    done: () => setState((s) => ({ ...s, key: newRequestKey(), unanswered: false, maybeDone: false })),
+    done: () => update((s) => ({ ...s, key: newRequestKey(), unanswered: false, maybeDone: false })),
     /** No answer (a dropped connection, Paystack silent): keep the key, so a retry can't record it twice */
-    noAnswer: () => setState((s) => ({ ...s, unanswered: true })),
+    noAnswer: () => update((s) => ({ ...s, unanswered: true })),
     /** Refused, or used for something else: a fresh key */
-    fresh: () => setState((s) => ({ ...s, key: newRequestKey(), unanswered: false })),
+    fresh: () => update((s) => ({ ...s, key: newRequestKey(), unanswered: false })),
   }
 }
 
@@ -389,6 +393,19 @@ function RecordDialog({ order, kind, onClose, onSaved, onError }: { order: Order
   const [error, setError] = useState<string>()
   const request = useRequestKey(kind, order)
   const isRefund = kind === 'refund'
+  // Each opening starts with empty fields (what was typed for a payment never appears in a refund)
+  const [openedAs, setOpenedAs] = useState<string | null>(null)
+  if (kind !== openedAs) {
+    setOpenedAs(kind)
+    if (kind !== null) {
+      setAmount(null)
+      setMethod('transfer')
+      setDate(lagosToday())
+      setNote('')
+      setLowerTotal(true)
+      setError(undefined)
+    }
+  }
 
   const clear = () => {
     setAmount(null)
@@ -403,6 +420,7 @@ function RecordDialog({ order, kind, onClose, onSaved, onError }: { order: Order
     e.preventDefault()
     if (busy) return
     if (!amount) return setError('Enter the amount.')
+    if (!request.key) return
     if (isRefund && amount > order.refundable) return setError(`You can refund at most ${naira(order.refundable)}.`)
     const how = { transfer: 'by bank transfer', cash: 'in cash', other: 'another way' }[method]
     const takesOff = isRefund && lowerTotal ? owedAfterRefund(order, amount) : 0
@@ -428,7 +446,8 @@ function RecordDialog({ order, kind, onClose, onSaved, onError }: { order: Order
       clear()
       onClose()
     } else {
-      if (result.status === undefined || result.status === 0 || result.status >= 500) request.noAnswer()
+      // No answer, or the order was busy (it may have been recorded): keep the key, so a retry can't record it twice
+      if (result.status === undefined || result.status === 0 || result.status >= 500 || result.code === 'ORDER_BUSY') request.noAnswer()
       else request.fresh()
       onError()
     }
@@ -513,6 +532,8 @@ function RefundDialog({
   if (payment && openFor !== payment.id) {
     setOpenFor(payment.id)
     setAmount(left)
+    setNote('')
+    setLowerTotal(true)
     setError(undefined)
   }
 
@@ -523,7 +544,7 @@ function RefundDialog({
 
   const submit = async (e: FormEvent) => {
     e.preventDefault()
-    if (!payment || busy) return
+    if (!payment || busy || !request.key) return
     if (!amount) return setError('Enter the amount.')
     if (amount > left) return setError(`You can refund at most ${naira(left)} of this payment.`)
     const takesOff = lowerTotal ? owedAfterRefund(order, amount) : 0
@@ -546,7 +567,7 @@ function RefundDialog({
     } else {
       // No answer at all (a dropped connection, or Paystack silent): the same key stays, so trying again can't send
       // the refund twice. Refused, or a different refund: a fresh key.
-      const unanswered = result.code === 'REFUND_UNCONFIRMED' || result.status === undefined || result.status === 0 || (result.status >= 500 && result.code !== 'REFUND_FAILED' && result.code !== 'PAYSTACK_ERROR')
+      const unanswered = result.code === 'REFUND_UNCONFIRMED' || result.code === 'ORDER_BUSY' || result.status === undefined || result.status === 0 || (result.status >= 500 && result.code !== 'REFUND_FAILED' && result.code !== 'PAYSTACK_ERROR')
       if (unanswered) request.noAnswer()
       else request.fresh()
       if (result.code === 'REFUND_UNCONFIRMED') close()
