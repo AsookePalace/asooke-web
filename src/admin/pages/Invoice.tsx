@@ -21,7 +21,8 @@ export function InvoicePage() {
   const o = order.data
   const s = settings.data
   const paid = payments.data.filter((p) => p.status === 'success').sort((a, b) => String(a.paidAt).localeCompare(String(b.paidAt)))
-  const fullyPaid = o.paymentStatus === 'paid'
+  const cancelled = o.status === 'cancelled'
+  const fullyPaid = o.paymentStatus === 'paid' && !cancelled
 
   return (
     <>
@@ -45,11 +46,11 @@ export function InvoicePage() {
             </div>
           </div>
           <div className="text-right">
-            <h1 className="font-display text-3xl font-normal tracking-[-0.02em]">{fullyPaid ? 'Receipt' : 'Invoice'}</h1>
+            <h1 className="font-display text-3xl font-normal tracking-[-0.02em]">{cancelled ? 'Cancelled order' : fullyPaid ? 'Receipt' : 'Invoice'}</h1>
             <dl className="mt-3 space-y-0.5 text-sm">
               <Pair label="Order">{o.reference}</Pair>
               <Pair label="Date">{day(o.createdAt)}</Pair>
-              <Pair label="Payment">{paymentStatusInfo[o.paymentStatus].label}</Pair>
+              <Pair label="Payment">{cancelled ? 'Cancelled' : paymentStatusInfo[o.paymentStatus].label}</Pair>
             </dl>
           </div>
         </header>
@@ -101,6 +102,7 @@ export function InvoicePage() {
           <Total label="Pieces">{naira(o.subtotal)}</Total>
           <Total label="Delivery">{o.deliveryFee === null ? 'To be confirmed' : naira(o.deliveryFee)}</Total>
           {o.discount > 0 && <Total label="Discount">−{naira(o.discount)}</Total>}
+          {o.refundDiscount > 0 && <Total label="Price reduced">−{naira(o.refundDiscount)}</Total>}
           <Total label="Total" strong>
             {o.deliveryFee === null ? '–' : naira(o.total)}
           </Total>
@@ -110,13 +112,22 @@ export function InvoicePage() {
               {naira(p.amount)}
             </Total>
           ))}
-          <Total label={fullyPaid ? 'Balance' : 'Amount due'} strong>
-            {o.deliveryFee === null ? 'Once delivery is confirmed' : naira(o.balance)}
-          </Total>
+          {cancelled ? (
+            <Total label="Order cancelled: to refund" strong>
+              {naira(o.toRefund)}
+            </Total>
+          ) : (
+            <>
+              <Total label={fullyPaid ? 'Balance' : 'Amount due'} strong>
+                {o.deliveryFee === null ? 'Once delivery is confirmed' : naira(o.balance)}
+              </Total>
+              {o.toRefund > 0 && <Total label="Paid over the total: to refund">{naira(o.toRefund)}</Total>}
+            </>
+          )}
         </dl>
 
         <footer className="mt-10 border-t border-seam pt-6 text-sm text-muted">
-          {o.balance > 0 && o.deliveryFee !== null ? (
+          {o.balance > 0 && o.deliveryFee !== null && !cancelled ? (
             <>
               <p>
                 Pay online at <span className="font-medium break-all text-ink">{o.payLink}</span>
@@ -128,7 +139,7 @@ export function InvoicePage() {
               )}
             </>
           ) : (
-            <p>Thank you for your order.</p>
+            <p>{cancelled ? (o.toRefund > 0 ? `This order was cancelled. ${naira(o.toRefund)} will be refunded.` : 'This order was cancelled.') : 'Thank you for your order.'}</p>
           )}
           <p className="mt-4">Hand-woven aṣọ-òkè by Asòòkè Palace. Prices in Nigerian naira.</p>
         </footer>

@@ -54,7 +54,10 @@ export type Order = {
   subtotal: number
   /** Null until the team adds it */
   deliveryFee: number | null
+  /** The team's discount */
   discount: number
+  /** Taken off the total by refunds that lowered it */
+  refundDiscount: number
   total: number
   amountPaid: number
   amountRefunded: number
@@ -83,8 +86,11 @@ export const paymentStatusInfo: Record<PaymentStatus, { label: string; tone: 'am
 }
 
 /** The payment badge beside an order's status, unless it would just repeat it (a "Paid" order that's paid in full) or the order is cancelled with nothing paid. */
-export const showPaymentBadge = (o: { status: OrderStatus; paymentStatus: PaymentStatus }) =>
-  !(o.paymentStatus === 'paid' && o.status === 'paid') && !(o.status === 'cancelled' && o.paymentStatus === 'unpaid')
+export const showPaymentBadge = (o: { status: OrderStatus; paymentStatus: PaymentStatus; toRefund?: number }) =>
+  !(o.paymentStatus === 'paid' && o.status === 'paid') && !(o.status === 'cancelled' && o.paymentStatus === 'unpaid') && !(o.toRefund && o.toRefund > 0)
+
+/** "To refund ₦X" on orders where money should go back (cancelled with money kept, or overpaid). */
+export const refundBadge = (o: { toRefund?: number }) => (o.toRefund && o.toRefund > 0 ? `To refund ₦${Math.round(o.toRefund).toLocaleString('en-NG')}` : null)
 
 export type PaymentMethod = 'paystack' | 'transfer' | 'cash' | 'other'
 export type PaymentRecord = {
@@ -104,6 +110,7 @@ export type PaymentRecord = {
   recordedBy: string
   paidAt: string | null
   practice: boolean
+  testMode: boolean
   /** A Paystack refund nobody heard back about: the team checks the dashboard and says what happened */
   needsReview: boolean
   discountApplied: number

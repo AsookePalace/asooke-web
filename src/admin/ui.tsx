@@ -269,10 +269,11 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
             <Dialog.Title className="text-lg font-medium">{state?.title}</Dialog.Title>
             {state?.description && <Dialog.Description className="mt-2 text-ui text-muted">{state.description}</Dialog.Description>}
             <div className="mt-6 flex justify-end gap-2">
-              <Button variant="secondary" onClick={() => close(false)}>
+              {/* For irreversible actions the focus starts on Cancel, so pressing Enter twice can't confirm by accident */}
+              <Button variant="secondary" onClick={() => close(false)} autoFocus={state?.danger}>
                 Cancel
               </Button>
-              <Button variant={state?.danger ? 'danger' : 'primary'} onClick={() => close(true)} autoFocus>
+              <Button variant={state?.danger ? 'danger' : 'primary'} onClick={() => close(true)} autoFocus={!state?.danger}>
                 {state?.confirmLabel}
               </Button>
             </div>

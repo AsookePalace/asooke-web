@@ -3,14 +3,14 @@ import { Clock, ShoppingBag, TrendingUp, Wallet, type LucideIcon } from 'lucide-
 import { adminApi } from '../client'
 import { useResource } from '../hooks'
 import { useMe } from '../session'
-import { orderStatusInfo, paymentStatusInfo, showPaymentBadge, type OrderStatus, type PaymentStatus } from '../types'
+import { orderStatusInfo, paymentStatusInfo, refundBadge, showPaymentBadge, type OrderStatus, type PaymentStatus } from '../types'
 import { Badge, Empty, LoadError, Loading, PageTitle, Panel } from '../ui'
 import { naira, when } from '../format'
 
 type Dashboard = {
   counts: { newOrders: number; openOrders: number; ordersThisMonth: number; newMessages: number; liveProducts: number; hiddenProducts: number; noPhoto: number; awaitingPayment: number; needDeliveryCost: number }
   money: { received: number; refunded: number; net: number; owed: number }
-  recentOrders: { id: string; reference: string; status: OrderStatus; customer: string; subtotal: number; total: number; paymentStatus: PaymentStatus; createdAt: string }[]
+  recentOrders: { id: string; reference: string; status: OrderStatus; customer: string; subtotal: number; total: number; paymentStatus: PaymentStatus; toRefund: number; createdAt: string }[]
 }
 
 export function OverviewPage() {
@@ -52,6 +52,7 @@ export function OverviewPage() {
                     <span className="flex flex-wrap justify-end gap-1.5">
                       <Badge tone={orderStatusInfo[o.status].tone}>{orderStatusInfo[o.status].label}</Badge>
                       {showPaymentBadge(o) && <Badge tone={paymentStatusInfo[o.paymentStatus].tone}>{paymentStatusInfo[o.paymentStatus].label}</Badge>}
+                      {refundBadge(o) && <Badge tone="red">{refundBadge(o)}</Badge>}
                     </span>
                   </Link>
                 </li>

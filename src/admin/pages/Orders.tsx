@@ -5,7 +5,7 @@ import { toast } from 'sonner'
 import { errorText } from '../../lib/api'
 import { adminApi, adminDownload } from '../client'
 import { useResource } from '../hooks'
-import { orderStatuses, orderStatusInfo, paymentStatusInfo, showPaymentBadge, type Order, type OrderStatus } from '../types'
+import { orderStatuses, orderStatusInfo, paymentStatusInfo, refundBadge, showPaymentBadge, type Order, type OrderStatus } from '../types'
 import { Badge, Button, Empty, LoadError, Loading, PageTitle } from '../ui'
 import { focusRing, inputClass } from '../styles'
 import { naira, when } from '../format'
@@ -124,6 +124,7 @@ export function OrdersPage() {
                     <span className="flex flex-wrap gap-1.5">
                       <Badge tone={orderStatusInfo[o.status].tone}>{orderStatusInfo[o.status].label}</Badge>
                       {showPaymentBadge(o) && <Badge tone={paymentStatusInfo[o.paymentStatus].tone}>{paymentStatusInfo[o.paymentStatus].label}</Badge>}
+                      {refundBadge(o) && <Badge tone="red">{refundBadge(o)}</Badge>}
                     </span>
                   </td>
                 </tr>

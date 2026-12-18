@@ -62,7 +62,11 @@ export function OrderMoney({ order, onSaved }: { order: Order; onSaved: (o: Orde
       confirmLabel: 'Save',
     })
     if (!ok) return
-    const result = await run(() => adminApi<Order>(`/orders/${order.id}`, { method: 'PATCH', body: { deliveryFee: fee, discount: discount ?? 0 } }), 'Saved.')
+    // Only what changed, with the figures this page was showing: if they've changed since, the server refuses
+    const body: Record<string, unknown> = { expected: { deliveryFee: order.deliveryFee, discount: order.discount } }
+    if (fee !== order.deliveryFee) body.deliveryFee = fee
+    if ((discount ?? 0) !== order.discount) body.discount = discount ?? 0
+    const result = await run(() => adminApi<Order>(`/orders/${order.id}`, { method: 'PATCH', body }), 'Saved.')
     if (result.ok) onSaved(result.data)
     else void refresh()
   }
@@ -134,6 +138,7 @@ export function OrderMoney({ order, onSaved }: { order: Order; onSaved: (o: Orde
         <Row label="Pieces">{naira(order.subtotal)}</Row>
         <Row label="Delivery">{order.deliveryFee === null ? <span className="text-muted">Not set yet</span> : naira(order.deliveryFee)}</Row>
         {order.discount > 0 && <Row label="Discount">−{naira(order.discount)}</Row>}
+        {order.refundDiscount > 0 && <Row label="Taken off with refunds">−{naira(order.refundDiscount)}</Row>}
         <Row label="Total" strong>
           {order.deliveryFee === null ? '–' : naira(order.total)}
         </Row>
@@ -213,7 +218,7 @@ export function OrderMoney({ order, onSaved }: { order: Order; onSaved: (o: Orde
                     {p.kind === 'refund' ? '−' : ''}
                     {naira(p.amount)}
                   </span>
-                  {canWrite && p.kind === 'payment' && p.method === 'paystack' && p.status === 'success' && (
+                  {canWrite && p.kind === 'payment' && p.method === 'paystack' && p.status === 'success' && order.refundable > 0 && refundLeft(p, records) > 0 && (
                     <Button variant="ghost" className="px-2.5 py-1.5" onClick={() => setRefunding(p)}>
                       Refund
                     </Button>
@@ -333,6 +338,45 @@ function LowerTotal({ order, amount, checked, onChange }: { order: Order; amount
   )
 }
 
+/** What's left of an online payment to refund (refunds made or still on their way count). */
+function refundLeft(payment: PaymentRecord, records: PaymentRecord[]) {
+  return payment.amount - records.filter((r) => r.refundOf === payment.id && r.status !== 'failed').reduce((s, r) => s + r.amount, 0)
+}
+
+/**
+ * The request key for a dialog. The same key is reused only while it's for the same money (same kind or payment)
+ * and nothing has changed on the order since it was made, so a retry after a lost answer counts once while a new,
+ * different payment or refund always gets its own key. `unanswered` says the last try got no answer: if the order
+ * has changed since, that try was probably recorded, and the dialog says so.
+ */
+function useRequestKey(target: string | null, order: Order) {
+  const figures = `${order.amountPaid}|${order.amountRefunded}|${order.amountRefundPending}|${order.total}`
+  const [state, setState] = useState(() => ({ key: newRequestKey(), target, figures, unanswered: false, maybeDone: false }))
+  if (target !== null && (state.target !== target || state.figures !== figures)) {
+    setState({ key: newRequestKey(), target, figures, unanswered: false, maybeDone: state.unanswered && state.target === target })
+  }
+  return {
+    key: state.key,
+    /** The last try for this money got no answer and the order changed since: it was probably recorded */
+    maybeDone: state.maybeDone,
+    /** After it's recorded: the next one gets a fresh key */
+    done: () => setState((s) => ({ ...s, key: newRequestKey(), unanswered: false, maybeDone: false })),
+    /** No answer (a dropped connection, Paystack silent): keep the key, so a retry can't record it twice */
+    noAnswer: () => setState((s) => ({ ...s, unanswered: true })),
+    /** Refused, or used for something else: a fresh key */
+    fresh: () => setState((s) => ({ ...s, key: newRequestKey(), unanswered: false })),
+  }
+}
+
+/** Shown when the last try for this money got no answer and the order has changed since. */
+function MaybeRecorded() {
+  return (
+    <p role="alert" className="rounded-md bg-warn-soft px-3 py-2.5 text-sm text-warn">
+      Your last try didn’t get an answer, and the order has changed since: it was probably recorded. Check the payments list before recording it again.
+    </p>
+  )
+}
+
 /** Record money received (or paid back) by transfer, cash or another way. */
 function RecordDialog({ order, kind, onClose, onSaved, onError }: { order: Order; kind: 'payment' | 'refund' | null; onClose: () => void; onSaved: (o: Order) => void; onError: () => void }) {
   const confirm = useConfirm()
@@ -343,8 +387,7 @@ function RecordDialog({ order, kind, onClose, onSaved, onError }: { order: Order
   const [note, setNote] = useState('')
   const [lowerTotal, setLowerTotal] = useState(true)
   const [error, setError] = useState<string>()
-  // Kept until the server has recorded it (closing the dialog keeps it), so a retry after a lost answer counts once
-  const [requestKey, setRequestKey] = useState(newRequestKey)
+  const request = useRequestKey(kind, order)
   const isRefund = kind === 'refund'
 
   const clear = () => {
@@ -375,18 +418,18 @@ function RecordDialog({ order, kind, onClose, onSaved, onError }: { order: Order
       () =>
         adminApi<Order>(`/orders/${order.id}/payments`, {
           method: 'POST',
-          body: { kind, method, amount, note: note.trim(), paidAt: `${date}T12:00:00Z`, idempotencyKey: requestKey, lowerTotal: isRefund && lowerTotal },
+          body: { kind, method, amount, note: note.trim(), paidAt: `${date}T12:00:00Z`, idempotencyKey: request.key, lowerTotal: takesOff > 0 },
         }),
       isRefund ? 'Refund recorded.' : 'Payment recorded.',
     )
     if (result.ok) {
       onSaved(result.data)
-      setRequestKey(newRequestKey())
+      request.done()
       clear()
       onClose()
     } else {
-      // Used before for different money: start afresh with a new key
-      if (result.code === 'KEY_MISMATCH') setRequestKey(newRequestKey())
+      if (result.status === undefined || result.status === 0 || result.status >= 500) request.noAnswer()
+      else request.fresh()
       onError()
     }
   }
@@ -399,6 +442,7 @@ function RecordDialog({ order, kind, onClose, onSaved, onError }: { order: Order
       description={isRefund ? 'For money you paid back yourself, e.g. by bank transfer. To refund an online payment, use Refund beside it.' : 'For money received by bank transfer, cash or another way. Online payments are recorded by themselves.'}
     >
       <form onSubmit={submit} className="grid gap-4">
+        {request.maybeDone && <MaybeRecorded />}
         <Field label="Amount" error={error}>
           <NairaInput value={amount} onChange={(v) => (setAmount(v), setError(undefined))} placeholder={!isRefund && order.balance > 0 ? order.balance.toLocaleString('en-NG') : undefined} autoFocus />
         </Field>
@@ -460,16 +504,21 @@ function RefundDialog({
   const [note, setNote] = useState('')
   const [lowerTotal, setLowerTotal] = useState(true)
   const [error, setError] = useState<string>()
-  const [requestKey, setRequestKey] = useState(newRequestKey)
   const [openFor, setOpenFor] = useState<string | null>(null)
-  const already = payment ? payments.filter((p) => p.refundOf === payment.id && p.status !== 'failed').reduce((s, p) => s + p.amount, 0) : 0
-  const left = payment ? Math.max(0, Math.min(payment.amount - already, order.refundable)) : 0
+  const request = useRequestKey(payment?.id ?? null, order)
+  const already = payment ? payment.amount - refundLeft(payment, payments) : 0
+  const left = payment ? Math.max(0, Math.min(refundLeft(payment, payments), order.refundable)) : 0
 
   // Opening for a payment fills in the most that can be refunded; the field can then be cleared and typed freely
   if (payment && openFor !== payment.id) {
     setOpenFor(payment.id)
     setAmount(left)
     setError(undefined)
+  }
+
+  const close = () => {
+    setOpenFor(null)
+    onClose()
   }
 
   const submit = async (e: FormEvent) => {
@@ -486,23 +535,21 @@ function RefundDialog({
     })
     if (!ok) return
     const result = await run(
-      () => adminApi<Order>(`/orders/${order.id}/refunds`, { method: 'POST', body: { paymentId: payment.id, amount, note: note.trim(), idempotencyKey: requestKey, lowerTotal } }),
+      () => adminApi<Order>(`/orders/${order.id}/refunds`, { method: 'POST', body: { paymentId: payment.id, amount, note: note.trim(), idempotencyKey: request.key, lowerTotal: takesOff > 0 } }),
       'Refund sent through Paystack.',
     )
     if (result.ok) {
       onSaved(result.data)
-      setRequestKey(newRequestKey())
+      request.done()
       setNote('')
-      setOpenFor(null)
-      onClose()
+      close()
     } else {
-      // Refused (nothing was sent) or a different refund: a fresh key. No answer at all (a dropped connection, or
-      // Paystack not answering) keeps the key, so trying again can't send the refund twice.
-      if (result.code === 'KEY_MISMATCH' || result.code === 'REFUND_FAILED' || (result.status !== undefined && result.status >= 400 && result.status < 500 && result.code !== 'REFUND_UNCONFIRMED')) setRequestKey(newRequestKey())
-      if (result.code === 'REFUND_UNCONFIRMED') {
-        setOpenFor(null)
-        onClose()
-      }
+      // No answer at all (a dropped connection, or Paystack silent): the same key stays, so trying again can't send
+      // the refund twice. Refused, or a different refund: a fresh key.
+      const unanswered = result.code === 'REFUND_UNCONFIRMED' || result.status === undefined || result.status === 0 || (result.status >= 500 && result.code !== 'REFUND_FAILED' && result.code !== 'PAYSTACK_ERROR')
+      if (unanswered) request.noAnswer()
+      else request.fresh()
+      if (result.code === 'REFUND_UNCONFIRMED') close()
       onError()
     }
   }
@@ -510,16 +557,12 @@ function RefundDialog({
   return (
     <Modal
       open={payment !== null}
-      onOpenChange={(open) => {
-        if (!open) {
-          setOpenFor(null)
-          onClose()
-        }
-      }}
+      onOpenChange={(open) => !open && close()}
       title="Refund an online payment"
       description={payment ? `${naira(payment.amount)} paid online on ${payment.paidAt ? day(payment.paidAt) : ''}${already ? `, ${naira(already)} already refunded or being refunded` : ''}.` : undefined}
     >
       <form onSubmit={submit} className="grid gap-4">
+        {request.maybeDone && <MaybeRecorded />}
         <Field label="Amount to refund" error={error} hint="Filled in with the most you can refund. Change it to refund part of it.">
           <NairaInput value={amount} onChange={(v) => (setAmount(v), setError(undefined))} autoFocus />
         </Field>
@@ -528,13 +571,7 @@ function RefundDialog({
         </Field>
         <LowerTotal order={order} amount={amount ?? 0} checked={lowerTotal} onChange={setLowerTotal} />
         <div className="mt-2 flex justify-end gap-2">
-          <Button
-            variant="secondary"
-            onClick={() => {
-              setOpenFor(null)
-              onClose()
-            }}
-          >
+          <Button variant="secondary" onClick={close}>
             Cancel
           </Button>
           <Button type="submit" variant="danger" busy={busy}>

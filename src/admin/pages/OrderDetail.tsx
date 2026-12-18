@@ -5,7 +5,7 @@ import { adminApi } from '../client'
 import { useAction, useResource } from '../hooks'
 import { useConfirm } from '../confirm'
 import { useMe } from '../session'
-import { orderStatuses, orderStatusInfo, paymentStatusInfo, showPaymentBadge, type Order, type OrderStatus } from '../types'
+import { orderStatuses, orderStatusInfo, paymentStatusInfo, refundBadge, showPaymentBadge, type Order, type OrderStatus } from '../types'
 import { OrderMoney } from './OrderMoney'
 import { Badge, Button, Field, LoadError, Loading, Modal, Panel } from '../ui'
 import { button, inputClass } from '../styles'
@@ -74,6 +74,7 @@ function OrderView({ order, onSaved }: { order: Order; onSaved: (o: Order) => vo
         <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
           <Badge tone={info.tone}>{info.label}</Badge>
           {showPaymentBadge(order) && <Badge tone={paymentStatusInfo[order.paymentStatus].tone}>{paymentStatusInfo[order.paymentStatus].label}</Badge>}
+                      {refundBadge(order) && <Badge tone="red">{refundBadge(order)}</Badge>}
           <Link to={`/admin/orders/${order.id}/invoice`} className={`${button.secondary} ml-1`}>
             <FileText className="size-4" aria-hidden="true" /> Invoice
           </Link>
@@ -218,19 +219,28 @@ function Detail({ label, children }: { label: string; children: ReactNode }) {
 
 /** Correct the customer's contact or delivery details (a typo in an email, a new address). */
 function CustomerDialog({ order, open, onClose, onSaved }: { order: Order; open: boolean; onClose: () => void; onSaved: (o: Order) => void }) {
+  return (
+    <Modal open={open} onOpenChange={(o) => !o && onClose()} title="Customer and delivery" wide>
+      {/* Built fresh each time the dialog opens, from the order as it is now */}
+      {open && <CustomerForm order={order} onClose={onClose} onSaved={onSaved} />}
+    </Modal>
+  )
+}
+
+function CustomerForm({ order, onClose, onSaved }: { order: Order; onClose: () => void; onSaved: (o: Order) => void }) {
   const confirm = useConfirm()
   const { run, busy } = useAction()
-  const start = () => ({ ...order.customer, ...order.delivery })
-  const [draft, setDraft] = useState(start)
-  const set = (key: keyof ReturnType<typeof start>) => (e: { target: { value: string } }) => setDraft((d) => ({ ...d, [key]: e.target.value }))
+  const [draft, setDraft] = useState(() => ({ ...order.customer, ...order.delivery }))
+  const set = (key: keyof typeof draft) => (e: { target: { value: string } }) => setDraft((d) => ({ ...d, [key]: e.target.value }))
 
   const submit = async (e: FormEvent) => {
     e.preventDefault()
+    if (busy) return
     if (!(await confirm({ title: 'Save the customer’s details?', description: 'The order, invoice and any emails from now on use the new details.', confirmLabel: 'Save details' }))) return
-    const body = {
-      customer: { name: draft.name.trim(), phone: draft.phone.trim(), email: draft.email.trim() },
-      delivery: { address: draft.address.trim(), city: draft.city.trim(), country: draft.country.trim() },
-    }
+    // Only what was changed here, so nothing changed elsewhere meanwhile (e.g. an email the customer added) is undone
+    const pick = <T extends Record<string, string>>(before: T, keys: (keyof T)[]) =>
+      Object.fromEntries(keys.filter((k) => draft[k as keyof typeof draft].trim() !== before[k]).map((k) => [k, draft[k as keyof typeof draft].trim()]))
+    const body = { customer: pick(order.customer, ['name', 'phone', 'email']), delivery: pick(order.delivery, ['address', 'city', 'country']) }
     const result = await run(() => adminApi<Order>(`/orders/${order.id}`, { method: 'PATCH', body }), 'Details saved.')
     if (result.ok) {
       onSaved(result.data)
@@ -239,43 +249,33 @@ function CustomerDialog({ order, open, onClose, onSaved }: { order: Order; open:
   }
 
   return (
-    <Modal
-      open={open}
-      onOpenChange={(o) => {
-        if (o) setDraft(start())
-        else onClose()
-      }}
-      title="Customer and delivery"
-      wide
-    >
-      <form onSubmit={submit} className="grid gap-4 sm:grid-cols-2">
-        <Field label="Name" className="sm:col-span-2">
-          <input value={draft.name} onChange={set('name')} required className={inputClass} />
-        </Field>
-        <Field label="Phone">
-          <input value={draft.phone} onChange={set('phone')} required inputMode="tel" className={inputClass} />
-        </Field>
-        <Field label="Email">
-          <input value={draft.email} onChange={set('email')} type="email" className={inputClass} />
-        </Field>
-        <Field label="Address" className="sm:col-span-2">
-          <input value={draft.address} onChange={set('address')} required className={inputClass} />
-        </Field>
-        <Field label="Town or city">
-          <input value={draft.city} onChange={set('city')} required className={inputClass} />
-        </Field>
-        <Field label="Country">
-          <input value={draft.country} onChange={set('country')} required className={inputClass} />
-        </Field>
-        <div className="mt-2 flex justify-end gap-2 sm:col-span-2">
-          <Button variant="secondary" onClick={onClose}>
-            Cancel
-          </Button>
-          <Button type="submit" busy={busy}>
-            Save details
-          </Button>
-        </div>
-      </form>
-    </Modal>
+    <form onSubmit={submit} className="grid gap-4 sm:grid-cols-2">
+      <Field label="Name" className="sm:col-span-2">
+        <input value={draft.name} onChange={set('name')} required className={inputClass} />
+      </Field>
+      <Field label="Phone">
+        <input value={draft.phone} onChange={set('phone')} required inputMode="tel" className={inputClass} />
+      </Field>
+      <Field label="Email">
+        <input value={draft.email} onChange={set('email')} type="email" className={inputClass} />
+      </Field>
+      <Field label="Address" className="sm:col-span-2">
+        <input value={draft.address} onChange={set('address')} required className={inputClass} />
+      </Field>
+      <Field label="Town or city">
+        <input value={draft.city} onChange={set('city')} required className={inputClass} />
+      </Field>
+      <Field label="Country">
+        <input value={draft.country} onChange={set('country')} required className={inputClass} />
+      </Field>
+      <div className="mt-2 flex justify-end gap-2 sm:col-span-2">
+        <Button variant="secondary" onClick={onClose}>
+          Cancel
+        </Button>
+        <Button type="submit" busy={busy}>
+          Save details
+        </Button>
+      </div>
+    </form>
   )
 }

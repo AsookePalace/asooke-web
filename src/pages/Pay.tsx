@@ -15,6 +15,8 @@ type PayPage = {
   subtotal: number
   deliveryFee: number | null
   discount: number
+  /** Taken off the total by refunds (a price that came down) */
+  refundDiscount: number
   total: number
   /** Everything paid in (before refunds) */
   amountPaid: number
@@ -106,6 +108,18 @@ export function PayPage() {
     void load()
   }, [returning, token, navigate, confirm])
 
+  /** Loads the page's figures again (after Pay was refused: the order may be paid, or a payment clearing) */
+  const reload = useCallback(async () => {
+    try {
+      const fresh = await api<PayPage>(`/pay/${token}`)
+      latest.current++
+      setPage(fresh)
+      if (fresh.confirming) setPolling(fresh.confirming.reference)
+    } catch {
+      // keep what's shown; the error message explains
+    }
+  }, [token])
+
   // Checking a clearing payment: one request at a time, every 5 seconds, for 2 minutes
   useEffect(() => {
     if (!polling) return
@@ -157,7 +171,7 @@ export function PayPage() {
             </div>
             {/* One stable live region, so screen readers hear when "Confirming…" becomes "Payment received" */}
             <div className="order-1 lg:order-2" aria-live="polite">
-              <PayPanel token={token} page={page} outcome={outcome} polling={Boolean(polling)} gaveUp={gaveUp} />
+              <PayPanel token={token} page={page} outcome={outcome} polling={Boolean(polling)} gaveUp={gaveUp} onRefused={reload} />
             </div>
           </div>
         )}
@@ -202,6 +216,12 @@ function Summary({ page }: { page: PayPage }) {
             <dd className="tabular-nums">−{naira(page.discount)}</dd>
           </div>
         )}
+        {page.refundDiscount > 0 && (
+          <div className={row}>
+            <dt className="text-muted">Price reduced</dt>
+            <dd className="tabular-nums">−{naira(page.refundDiscount)}</dd>
+          </div>
+        )}
         <div className={`${row} border-t border-ink text-lg font-medium`}>
           <dt>Total</dt>
           <dd className="tabular-nums">{deliveryKnown ? naira(page.total) : '–'}</dd>
@@ -236,7 +256,21 @@ function Summary({ page }: { page: PayPage }) {
   )
 }
 
-function PayPanel({ token, page, outcome, polling, gaveUp }: { token: string; page: PayPage; outcome: PayPage['payment'] | null; polling: boolean; gaveUp: boolean }) {
+function PayPanel({
+  token,
+  page,
+  outcome,
+  polling,
+  gaveUp,
+  onRefused,
+}: {
+  token: string
+  page: PayPage
+  outcome: PayPage['payment'] | null
+  polling: boolean
+  gaveUp: boolean
+  onRefused: () => Promise<void>
+}) {
   const [email, setEmail] = useState('')
   const [starting, setStarting] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -259,7 +293,26 @@ function PayPanel({ token, page, outcome, polling, gaveUp }: { token: string; pa
     } catch (err) {
       setError(errorText(err))
       setStarting(false)
+      // Refused (already paid, a payment clearing, cancelled…): show the order as it is now
+      if (err instanceof ApiError && err.status >= 400 && err.status < 500) await onRefused()
     }
+  }
+
+  // Cancelled comes first: a cancelled order never says "paid in full" or "we'll start weaving"
+  if (page.status === 'cancelled') {
+    const kept = page.amountPaid - page.amountRefunded
+    return (
+      <Box>
+        <p className="font-medium">This order was cancelled</p>
+        <p className="mt-2 text-muted">
+          {kept > 0
+            ? `You’ve paid ${naira(kept)}, which we’ll refund. Chat with us on WhatsApp if you have questions.`
+            : page.amountRefunded > 0
+              ? `We’ve refunded ${naira(page.amountRefunded)} to you.`
+              : 'If that’s a mistake, chat with us on WhatsApp and we’ll help.'}
+        </p>
+      </Box>
+    )
   }
 
   // Back from Paystack and it went through
@@ -298,7 +351,7 @@ function PayPanel({ token, page, outcome, polling, gaveUp }: { token: string; pa
         <p className="font-medium">{gaveUp ? 'Your payment is still being confirmed' : 'Confirming your payment…'}</p>
         <p className="mt-2 text-muted">
           {gaveUp
-            ? 'This can take a little longer with some banks. Please don’t pay again: we’ll email your receipt as soon as it’s confirmed, and this page will show it.'
+            ? 'This can take a little longer with some banks. Please don’t pay again: we’ll email your receipt as soon as it’s confirmed. You can also refresh this page later to see it.'
             : 'Your bank is confirming the payment. This page updates by itself; please don’t pay again.'}
         </p>
         {polling && <p className="mt-4 text-sm text-muted">Checking…</p>}
@@ -334,17 +387,6 @@ function PayPanel({ token, page, outcome, polling, gaveUp }: { token: string; pa
         <button type="button" onClick={() => window.print()} className={`${secondaryButton} mt-6 print:hidden`}>
           Print receipt
         </button>
-      </Box>
-    )
-  }
-
-  if (page.status === 'cancelled') {
-    return (
-      <Box>
-        <p className="font-medium">This order was cancelled</p>
-        <p className="mt-2 text-muted">
-          {page.amountPaid > page.amountRefunded ? 'We’ll refund what you paid; chat with us on WhatsApp if you have questions.' : 'If that’s a mistake, chat with us on WhatsApp and we’ll help.'}
-        </p>
       </Box>
     )
   }
