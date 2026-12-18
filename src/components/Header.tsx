@@ -165,22 +165,19 @@ export function Header() {
             navigate(`/search?q=${encodeURIComponent(q)}`)
           }}
         >
-          {/* Phones: full width. Desktop: a box on the right, under the search icon (the user asked for this) */}
-          <div className={`${container} flex py-3 lg:justify-end`}>
-            <div className="flex w-full items-center gap-3 lg:w-[26rem] lg:border lg:border-seam lg:bg-paper lg:px-4 lg:focus-within:border-ink">
-              <SearchIcon className="size-5 shrink-0 text-muted" />
-              <label htmlFor="site-search" className="sr-only">
-                Search the shop
-              </label>
-              <input
-                id="site-search"
-                name="q"
-                type="search"
-                autoFocus
-                placeholder="Search gele, sanyan, aso ebi…"
-                className="w-full bg-transparent py-1 text-field placeholder:text-muted focus:outline-none lg:py-2.5"
-              />
-            </div>
+          <div className={`${container} flex items-center gap-3 py-3`}>
+            <SearchIcon className="size-5 shrink-0 text-muted" />
+            <label htmlFor="site-search" className="sr-only">
+              Search the shop
+            </label>
+            <input
+              id="site-search"
+              name="q"
+              type="search"
+              autoFocus
+              placeholder="Search gele, sanyan, aso ebi…"
+              className="w-full bg-transparent py-1 text-field placeholder:text-muted focus:outline-none"
+            />
           </div>
         </form>
       )}
