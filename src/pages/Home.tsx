@@ -75,7 +75,7 @@ function Categories() {
           // None yet (or still loading): blank tiles keep the section's space; phones show four, like the real ones
           <ul aria-hidden="true" className={`${afterTitle} grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3`}>
             {[0, 1, 2, 3, 4, 5].map((n) => (
-              <li key={n} className={n >= 4 ? 'hidden sm:block' : undefined}>
+              <li key={n} data-reveal className={n >= 4 ? 'hidden sm:block' : undefined}>
                 <BlankTile className="aspect-[4/5]" />
               </li>
             ))}
@@ -86,7 +86,7 @@ function Categories() {
             const photo = c.image || photoFor(`cat-${c.slug}`)
             return (
             // Phones show the first four; the rest appear from tablet up
-            <li key={c.slug} className={i >= 4 ? 'hidden sm:block' : undefined}>
+            <li key={c.slug} data-reveal className={i >= 4 ? 'hidden sm:block' : undefined}>
               <Link to={`/shop/${c.slug}`} className={`group relative block ${focus} focus-visible:-outline-offset-2`}>
                 <PhotoSlot brief={c.brief} src={photo} backdrop focal="object-top" className="aspect-[4/5] transition-[filter] group-hover:brightness-95" />
                 {/* With a photo, a dark fade keeps the white label readable */}

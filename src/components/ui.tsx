@@ -201,7 +201,7 @@ export function ProductCard({ product: p }: { product: Product }) {
   const [colour, setColour] = useState<Colour>(p.colours[0])
   const href = `/product/${p.id}${colour === p.colours[0] ? '' : `?colour=${encodeURIComponent(colour)}`}`
   return (
-    <li>
+    <li data-reveal>
       <Link to={href} className={`group block ${focus}`}>
         <div className="relative">
           <PhotoSlot brief={p.brief} src={p.image ?? photoFor(p.id)} backdrop briefAtBottom className="aspect-[8/9] transition-[filter] group-hover:brightness-95" />
@@ -367,7 +367,7 @@ function BlankProducts({ className = '' }: { className?: string }) {
   return (
     <ul aria-hidden="true" className={`grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-4 lg:grid-cols-4 lg:gap-y-10 ${className}`}>
       {[0, 1, 2, 3].map((n) => (
-        <li key={n}>
+        <li key={n} data-reveal>
           <BlankTile className="aspect-[8/9]" />
           <div className="mt-3 flex items-center justify-between gap-3">
             <span className="h-3 w-2/3 bg-shelf" />

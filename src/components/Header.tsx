@@ -114,7 +114,7 @@ export function Header() {
             target="_blank"
             rel="noreferrer"
             aria-label="Chat with us on WhatsApp (opens WhatsApp)"
-            className={`grid size-10 place-items-center transition-colors hover:bg-shelf md:mr-3 md:flex md:h-auto md:w-auto md:items-center md:gap-2 md:bg-cloth-emerald md:px-6 md:py-3.5 md:text-cream md:hover:bg-cloth-emerald/90 ${focus}`}
+            className={`grid size-10 place-items-center transition-colors hover:bg-shelf md:mr-3 md:flex md:h-auto md:w-auto md:items-center md:gap-2 md:bg-cloth-wine md:px-6 md:py-3.5 md:text-cream md:hover:bg-wine-deep ${focus}`}
           >
             <ChatIcon className="size-[1.375rem] md:size-[1.125rem]" />
             <span aria-hidden="true" className="hidden text-sm font-medium md:inline">

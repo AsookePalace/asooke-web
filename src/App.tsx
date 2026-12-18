@@ -1,3 +1,4 @@
+import { useReveal } from './lib/reveal'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { BrowserRouter, Route, Routes, useLocation, type Location } from 'react-router'
 import logo from './assets/asooke-palace-logo.png'
@@ -60,6 +61,12 @@ function Curtain({ closed }: { closed: boolean }) {
   )
 }
 
+/** Text and tiles rise into place as they come into view (see lib/reveal.ts) */
+function RevealText({ page }: { page: string }) {
+  useReveal('main, footer', page)
+  return null
+}
+
 function Shell() {
   const location = useLocation()
   // The page on screen. It only catches up with the URL once the curtain has closed.
@@ -90,6 +97,7 @@ function Shell() {
     // Footer stays at the bottom of the screen on short pages
     <div className="flex min-h-svh flex-col">
       <ScrollManager location={displayed} />
+      <RevealText page={displayed.pathname} />
       <AnnouncementBar />
       <Header />
       <main className="flex-1">

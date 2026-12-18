@@ -39,6 +39,8 @@ function FaqItem({ faq }: { faq: Faq }) {
         role="region"
         aria-hidden={!open}
         inert={!open}
+        // The answer opens with its own animation, so the scroll-in effect leaves it alone
+        data-no-reveal
         className={`grid transition-[grid-template-rows] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}
       >
         <div className="overflow-hidden">
