@@ -53,7 +53,7 @@ export function Footer() {
               <img src={logo} alt="Asòòkè Palace home" className="h-12 w-auto" />
             </Link>
             <p className="mt-5 text-ui/relaxed">
-              Hand-woven aṣọ-òkè for weddings, naming ceremonies and every big day in between. Delivered across Nigeria and abroad.
+              Hand-woven aṣọ-òkè for weddings, naming ceremonies and every big day in between. Delivered worldwide.
             </p>
             <a
               href={whatsappLink('Hello, Asòòkè Palace.')}

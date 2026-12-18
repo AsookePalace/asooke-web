@@ -48,7 +48,7 @@ function ProductView({ productId }: { productId: string }) {
         ? 'Every guest’s cloth is woven together so the colours match exactly. Tell us your event date and we’ll confirm it’s possible.'
         : 'Each piece is woven by hand when you order it, in the colour you choose.',
     },
-    { title: 'Delivery', body: 'Delivered across Nigeria and abroad. You’ll see the delivery cost at checkout.' },
+    { title: 'Delivery', body: 'Delivered worldwide. You’ll see the delivery cost at checkout.' },
   ]
   const related = [...products.filter((o) => o.category === p.category && o.id !== p.id), ...products.filter((o) => o.category !== p.category)].slice(0, 4)
 

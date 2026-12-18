@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import logo from '../assets/asooke-palace-logo.png'
 import { audiences, type AudienceSlug, type Currency } from '../data/catalog'
@@ -202,12 +202,38 @@ export function Header() {
  * The gold strip above the header (scrolls away; the header stays). Height is fixed (h-9) because the homepage hero
  * subtracts it with the header's height: change both together.
  */
+/** The client's two lines for the gold bar (Dec 2026). */
+const announcements = ['Delivery available worldwide', 'Matching fabrics and outfits for groups of 10 or more']
+
+/**
+ * The gold bar above the header. Wide screens show both lines side by side; phones show one at a time, swapping every
+ * 5 seconds (without the fade for reduced motion). Screen readers get both once, not the swapping.
+ */
 export function AnnouncementBar() {
+  const [shown, setShown] = useState(0)
+  useEffect(() => {
+    const timer = window.setInterval(() => setShown((n) => (n + 1) % announcements.length), 5000)
+    return () => window.clearInterval(timer)
+  }, [])
   return (
-    <p className="flex h-9 items-center justify-center bg-brass px-4 text-center text-note font-medium text-wine-deep print:hidden">
-      <span className="hidden sm:inline">Hand-woven aṣọ-òkè, made to order for your biggest days. We deliver across Nigeria and abroad.</span>
-      <span className="sm:hidden">Hand-woven to order. Delivery across Nigeria and abroad.</span>
-    </p>
+    <div className="flex h-9 items-center justify-center bg-brass px-4 text-center text-note font-medium text-wine-deep print:hidden">
+      <p className="sr-only">{announcements.join('. ')}.</p>
+      <p aria-hidden="true" className="hidden items-center gap-5 sm:flex">
+        {announcements.map((a, i) => (
+          <span key={a} className="flex items-center gap-5">
+            {i > 0 && <span className="size-1 rotate-45 bg-wine-deep" />}
+            {a}
+          </span>
+        ))}
+      </p>
+      <p aria-hidden="true" className="relative grid w-full sm:hidden">
+        {announcements.map((a, i) => (
+          <span key={a} className={`col-start-1 row-start-1 transition-opacity duration-500 motion-reduce:transition-none ${i === shown ? 'opacity-100' : 'opacity-0'}`}>
+            {a}
+          </span>
+        ))}
+      </p>
+    </div>
   )
 }
 
