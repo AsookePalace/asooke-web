@@ -17,7 +17,7 @@ const utilityLinks = [
   { to: '/contact', label: 'Contact' },
 ]
 
-const iconButton = `grid size-9 sm:size-10 cursor-pointer place-items-center rounded-full transition-colors hover:bg-shelf ${focus}`
+const iconButton = `grid size-10 cursor-pointer place-items-center rounded-full transition-colors hover:bg-shelf ${focus}`
 
 /** The NGN / GBP / USD switch is hidden for now (prices show in the default currency). */
 const showCurrency = false
@@ -58,11 +58,11 @@ export function Header() {
   return (
     <header className="sticky top-0 z-30 bg-cream print:hidden shadow-[0_1px_0_rgb(0_0_0/0.05),0_8px_20px_-12px_rgb(0_0_0/0.25)]">
       {/* Main row: links left, logo centred, actions right (three columns so the logo stays truly centred) */}
-      <div className={`${container} grid grid-cols-[1fr_auto_1fr] items-center gap-2 py-3 sm:gap-4 lg:py-3.5`}>
+      <div className={`${container} grid grid-cols-[1fr_auto_1fr] items-center gap-4 py-3 lg:py-3.5`}>
         <div className="flex items-center gap-1">
             <button
               type="button"
-              className={`relative -ml-2 grid size-9 shrink-0 cursor-pointer sm:size-10 place-items-center lg:hidden ${focus}`}
+              className={`relative -ml-2 grid size-10 cursor-pointer place-items-center lg:hidden ${focus}`}
               aria-expanded={menuOpen}
               aria-controls="mobile-menu"
               aria-label={menuOpen ? 'Close menu' : 'Open menu'}
@@ -75,10 +75,17 @@ export function Header() {
                 <span className={`absolute top-3 left-0 h-0.5 bg-ink transition-[width,transform] duration-300 motion-reduce:transition-none ${menuOpen ? 'w-6 -translate-y-1.5 -rotate-45' : 'w-3.5'}`} />
               </span>
             </button>
-          {/* Phones: Consultations sits by the menu button (search is on the right) */}
-          <Link to="/services" onClick={() => setMenuOpen(false)} className={`ml-1 text-sm font-medium whitespace-nowrap underline-offset-4 hover:underline lg:hidden ${focus}`}>
-            Consultations
-          </Link>
+          <span className="lg:hidden">
+              <button
+                type="button"
+                className={iconButton}
+                aria-label="Search"
+                aria-expanded={searchOpen}
+                onClick={() => setSearchOpen((o) => !o)}
+              >
+                <SearchIcon />
+              </button>
+          </span>
           <nav aria-label="Main" className="hidden lg:block">
             <ul className="flex items-center gap-8 text-base font-medium">
               <li>
@@ -103,16 +110,16 @@ export function Header() {
         </div>
 
         <Link to="/" onClick={() => setMenuOpen(false)} className={`shrink-0 ${focus}`}>
-          <img src={logo} alt="Asòòkè Palace home" className="h-9 w-auto max-w-none sm:h-11" />
+          <img src={logo} alt="Asòòkè Palace home" className="h-10 w-auto sm:h-11" />
         </Link>
 
-        <div className="flex items-center justify-end sm:gap-1">
+        <div className="flex items-center justify-end gap-1">
           <a
             href={whatsappLink('Hello, Asòòkè Palace.')}
             target="_blank"
             rel="noreferrer"
             aria-label="Chat with us on WhatsApp (opens WhatsApp)"
-            className={`grid size-9 place-items-center transition-colors hover:bg-shelf sm:size-10 md:mr-3 md:flex md:h-auto md:w-auto md:items-center md:gap-2 md:bg-cloth-wine md:px-6 md:py-3.5 md:text-cream md:hover:bg-wine-deep ${focus}`}
+            className={`grid size-10 place-items-center transition-colors hover:bg-shelf md:mr-3 md:flex md:h-auto md:w-auto md:items-center md:gap-2 md:bg-cloth-wine md:px-6 md:py-3.5 md:text-cream md:hover:bg-wine-deep ${focus}`}
           >
             <ChatIcon className="size-[1.375rem] md:size-[1.125rem]" />
             <span aria-hidden="true" className="hidden text-sm font-medium md:inline">
@@ -121,7 +128,7 @@ export function Header() {
           </a>
           {/* currency (desktop; on mobile it's in the menu). Hidden for now at the user's request: set showCurrency to bring it back */}
           {showCurrency && <CurrencySelect currency={currency} onChange={onCurrencyChange} className="mr-2 hidden text-sm lg:inline-flex" />}
-          <span>
+          <span className="hidden lg:block">
             <button
               type="button"
               className={iconButton}

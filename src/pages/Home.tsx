@@ -28,7 +28,7 @@ function Hero() {
 
   return (
     <section className="relative">
-      <div className="relative h-[calc(100svh-6rem)] min-h-[32rem] w-full overflow-hidden bg-night sm:h-[calc(100svh-6.5rem)] md:h-[calc(100svh-6.75rem)] lg:h-[calc(100svh-7rem)]">
+      <div className="relative h-[calc(100svh-6.25rem)] min-h-[32rem] w-full overflow-hidden bg-night sm:h-[calc(100svh-6.5rem)] md:h-[calc(100svh-6.75rem)] lg:h-[calc(100svh-7rem)]">
         {heroSlides.map((s, i) => (
           <picture key={s.src}>
             <source media="(max-width: 639px)" srcSet={s.portrait} />
