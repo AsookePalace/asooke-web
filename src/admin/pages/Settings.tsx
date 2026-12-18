@@ -130,8 +130,8 @@ function SettingsForm({ settings, onSaved }: { settings: Settings; onSaved: (s: 
                   <Field label="Delivers to" className="flex-1">
                     <input
                       value={d.name}
-                      maxLength={60}
-                      placeholder="e.g. Lagos"
+                      maxLength={120}
+                      placeholder="e.g. Lagos Mainland (Ikeja, Ogba, Magodo)"
                       onChange={(e) => {
                         setDelivery((list) => list.map((x, n) => (n === i ? { ...x, name: e.target.value } : x)))
                         setErrors((x) => ({ ...x, delivery: '' }))

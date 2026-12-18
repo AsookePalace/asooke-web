@@ -296,6 +296,7 @@ export function CheckoutPage() {
 
 /** The shop's set delivery prices, plus "somewhere else" for a quote. */
 function DeliveryChoice({ options, value, onChange, error }: { options: { name: string; fee: number }[]; value: string | null; onChange: (v: string) => void; error?: string }) {
+  const { whatsappLink } = useStorefront()
   return (
     <ChoiceRows
       id="delivery-choice"
@@ -303,10 +304,22 @@ function DeliveryChoice({ options, value, onChange, error }: { options: { name: 
       value={value}
       onChange={onChange}
       error={error}
-      hint={value === QUOTE ? 'We’ll confirm the delivery cost with you, then send you a link to pay.' : 'Pick the one that matches your address.'}
+      hint={
+        value === QUOTE ? (
+          <>
+            For anywhere else (outside Lagos, or abroad),{' '}
+            <a href={whatsappLink('Hello, I’d like to know the delivery cost to my address.')} target="_blank" rel="noreferrer" className={textLink}>
+              chat with us on WhatsApp
+            </a>{' '}
+            for the delivery cost, or place your order and we’ll confirm it with you before you pay.
+          </>
+        ) : (
+          'Pick the one that matches your address.'
+        )
+      }
       choices={[
         ...options.map((o) => ({ value: o.name, label: o.name, aside: <span className="tabular-nums">{o.fee === 0 ? 'Free' : formatPrice(o.fee, 'NGN')}</span> })),
-        { value: QUOTE, label: 'Somewhere else', aside: <span className="text-muted">We’ll quote</span> },
+        { value: QUOTE, label: 'Somewhere else', aside: <span className="text-muted">Ask us on WhatsApp</span> },
       ]}
     />
   )
