@@ -1,5 +1,5 @@
 // Building blocks shared by the admin pages. Same fonts and colours as the shop; bigger targets and plainer labels.
-import { cloneElement, isValidElement, useCallback, useId, useRef, useState, type ComponentProps, type ReactElement, type ReactNode } from 'react'
+import { cloneElement, isValidElement, useCallback, useId, useLayoutEffect, useRef, useState, type ComponentProps, type ReactElement, type ReactNode } from 'react'
 import { Dialog, Popover } from 'radix-ui'
 import { Info, Loader2 } from 'lucide-react'
 import { Switch } from '../components/Switch'
@@ -201,23 +201,36 @@ export function IconButton({ label, onClick, children, danger, disabled }: { lab
 
 /** An amount in naira: ₦ in front, digits only, shown with thousands commas. */
 export function NairaInput({ value, onChange, id, placeholder, autoFocus }: { value: number | null; onChange: (v: number | null) => void; id?: string; placeholder?: string; autoFocus?: boolean }) {
-  // Plain digits while typing (so the cursor stays put), with thousands commas once you leave the field
-  const [focused, setFocused] = useState(false)
-  const shown = value === null ? '' : focused ? String(value) : value.toLocaleString('en-NG')
+  // Always shown with thousands commas. After each keystroke the cursor is put back after the same digit, so it never
+  // jumps; selecting the amount and typing replaces it, as in any field.
+  const field = useRef<HTMLInputElement>(null)
+  const digitsBeforeCaret = useRef<number | null>(null)
+  useLayoutEffect(() => {
+    const el = field.current
+    const wanted = digitsBeforeCaret.current
+    if (!el || wanted === null || document.activeElement !== el) return
+    let pos = 0
+    for (let seen = 0; pos < el.value.length && seen < wanted; pos++) if (/\d/.test(el.value[pos]!)) seen++
+    el.setSelectionRange(pos, pos)
+    digitsBeforeCaret.current = null
+  })
   return (
     <div className="relative">
       <span className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-muted">₦</span>
       <input
+        ref={field}
         id={id}
         inputMode="numeric"
         autoComplete="off"
         autoFocus={autoFocus}
-        value={shown}
-        onFocus={() => setFocused(true)}
-        onBlur={() => setFocused(false)}
+        value={value === null ? '' : value.toLocaleString('en-NG')}
         onChange={(e) => {
+          const typed = e.target.value
           // Whole naira: anything after a decimal point is dropped (so "6,000.00" stays ₦6,000, not ₦600,000)
-          const digits = e.target.value.split('.')[0].replace(/\D/g, '').slice(0, 10)
+          const whole = typed.split('.')[0]
+          const digits = whole.replace(/\D/g, '').slice(0, 10)
+          const caret = Math.min(e.target.selectionStart ?? typed.length, whole.length)
+          digitsBeforeCaret.current = Math.min(digits.length, typed.slice(0, caret).replace(/\D/g, '').length)
           onChange(digits === '' ? null : Math.min(Number(digits), 1_000_000_000))
         }}
         placeholder={placeholder}
