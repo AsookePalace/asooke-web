@@ -100,11 +100,6 @@ export function Header() {
                   </Link>
                 </li>
               ))}
-              <li>
-                <Link to="/services" className={`underline-offset-4 hover:underline ${focus}`}>
-                  Consultations
-                </Link>
-              </li>
             </ul>
           </nav>
         </div>
@@ -114,15 +109,19 @@ export function Header() {
         </Link>
 
         <div className="flex items-center justify-end gap-1">
+          {/* Desktop: Consultations sits on the right, before the WhatsApp button (the user asked for this) */}
+          <Link to="/services" className={`mr-6 hidden text-base font-medium whitespace-nowrap underline-offset-4 hover:underline lg:block ${focus}`}>
+            Consultations
+          </Link>
           <a
             href={whatsappLink('Hello, Asòòkè Palace.')}
             target="_blank"
             rel="noreferrer"
             aria-label="Chat with us on WhatsApp (opens WhatsApp)"
-            className={`grid size-10 place-items-center transition-colors hover:bg-shelf md:mr-3 md:flex md:h-auto md:w-auto md:items-center md:gap-2 md:bg-cloth-wine md:px-6 md:py-3.5 md:text-cream md:hover:bg-wine-deep ${focus}`}
+            className={`grid size-10 place-items-center transition-colors hover:bg-shelf md:mr-3 md:flex md:h-auto md:w-auto md:items-center md:gap-2 md:bg-cloth-wine md:px-6 md:py-3.5 lg:px-4 xl:px-6 md:text-cream md:hover:bg-wine-deep ${focus}`}
           >
             <ChatIcon className="size-[1.375rem] md:size-[1.125rem]" />
-            <span aria-hidden="true" className="hidden text-sm font-medium md:inline">
+            <span aria-hidden="true" className="hidden text-sm font-medium whitespace-nowrap md:inline lg:hidden xl:inline">
               Chat on WhatsApp
             </span>
           </a>
