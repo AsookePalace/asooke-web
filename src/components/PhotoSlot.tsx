@@ -43,3 +43,16 @@ export function PhotoSlot({ brief, className = '', dark = false, briefAtBottom =
     </div>
   )
 }
+
+/**
+ * An empty tile on the neutral studio backdrop, with no caption: keeps the space (and the page's rhythm) where
+ * categories or products will appear, before the shop has any or while they load. Hidden from screen readers.
+ */
+export function BlankTile({ className = '' }: { className?: string }) {
+  return (
+    <div aria-hidden="true" className={`relative overflow-hidden bg-stone ${className}`}>
+      <img src={productBackdrop} alt="" className="absolute inset-0 size-full object-cover" />
+    </div>
+  )
+}
+

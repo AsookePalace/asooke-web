@@ -4,7 +4,7 @@ import { formatPrice, listNames, maxQuantity, swatchClass, type Colour, type Pro
 import { photoFor } from '../data/photos'
 import { useShop } from '../state/shop'
 import { afterTitle, container, focus, gutter, lightButton, sectionTitle, sectionTitleSmall, sectionY } from './layout'
-import { PhotoSlot } from './PhotoSlot'
+import { BlankTile, PhotoSlot } from './PhotoSlot'
 import { RadioGroup, RadioGroupItem } from './RadioGroup'
 
 /** Internal routes use the router; "#anchors" and external links use a plain <a>. */
@@ -250,19 +250,23 @@ export function ProductSection({
   products,
   links = [],
   small = false,
+  keepSpace = false,
 }: {
   id: string
   title: string
   products: Product[]
   links?: { label: string; to: string }[]
   small?: boolean
+  /** With no products (none yet, or still loading), show blank cards in their place instead of leaving the section out */
+  keepSpace?: boolean
 }) {
-  // Nothing to show (e.g. before the client has added products in that category): leave the section out
-  if (products.length === 0) return null
+  // Nothing to show (e.g. before the client has added products in that category): leave the section out, unless
+  // the page keeps its space
+  if (products.length === 0 && !keepSpace) return null
   return (
     <section id={id} aria-labelledby={`${id}-title`} className={`${container} scroll-mt-24 ${sectionY}`}>
       <SectionHeader id={`${id}-title`} title={title} links={links} small={small} />
-      <ProductList products={products} className={afterTitle} />
+      {products.length > 0 ? <ProductList products={products} className={afterTitle} /> : <BlankProducts className={afterTitle} />}
     </section>
   )
 }
@@ -354,3 +358,21 @@ export function PageBanner({
     </header>
   )
 }
+
+/** Four blank product cards (a row on desktop, two rows on phones): the space products will fill. */
+function BlankProducts({ className = '' }: { className?: string }) {
+  return (
+    <ul aria-hidden="true" className={`grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-4 lg:grid-cols-4 lg:gap-y-10 ${className}`}>
+      {[0, 1, 2, 3].map((n) => (
+        <li key={n}>
+          <BlankTile className="aspect-[8/9]" />
+          <div className="mt-3 flex items-center justify-between gap-3">
+            <span className="h-3 w-2/3 bg-shelf" />
+            <span className="h-3 w-1/5 bg-shelf" />
+          </div>
+        </li>
+      ))}
+    </ul>
+  )
+}
+

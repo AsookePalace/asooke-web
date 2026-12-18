@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { ArrowIcon } from '../components/icons'
 import { afterTitle, container, focus, lightButton, section, sectionInner } from '../components/layout'
-import { PhotoSlot } from '../components/PhotoSlot'
+import { BlankTile, PhotoSlot } from '../components/PhotoSlot'
 import { Banner, ProductSection, SectionHeader } from '../components/ui'
 import { photoFor } from '../data/photos'
 import { useStorefront } from '../state/storefront'
@@ -67,11 +67,20 @@ function Categories() {
   // Only categories with something in them: a tile that opens an empty page would look broken
   const { categories: all, productsIn } = useStorefront()
   const categories = all.filter((c) => productsIn(c.slug).length > 0)
-  if (categories.length === 0) return null
   return (
     <section id="categories" aria-labelledby="categories-title" className={section}>
       <div className={sectionInner}>
         <SectionHeader id="categories-title" title="Shop by category" centred />
+        {categories.length === 0 ? (
+          // None yet (or still loading): blank tiles keep the section's space; phones show four, like the real ones
+          <ul aria-hidden="true" className={`${afterTitle} grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3`}>
+            {[0, 1, 2, 3, 4, 5].map((n) => (
+              <li key={n} className={n >= 4 ? 'hidden sm:block' : undefined}>
+                <BlankTile className="aspect-[4/5]" />
+              </li>
+            ))}
+          </ul>
+        ) : (
         <ul className={`${afterTitle} grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3`}>
           {categories.map((c, i) => {
             const photo = c.image || photoFor(`cat-${c.slug}`)
@@ -91,9 +100,12 @@ function Categories() {
             )
           })}
         </ul>
-        <Link to="/shop" className={`mt-6 block text-center text-ui font-medium underline underline-offset-4 sm:hidden ${focus}`}>
-          See all categories
-        </Link>
+        )}
+        {categories.length > 0 && (
+          <Link to="/shop" className={`mt-6 block text-center text-ui font-medium underline underline-offset-4 sm:hidden ${focus}`}>
+            See all categories
+          </Link>
+        )}
       </div>
     </section>
   )
@@ -123,6 +135,7 @@ export function HomePage() {
         title="Shop aso ebi"
         products={asoEbiProducts}
         links={[{ label: 'View all', to: '/shop' }]}
+        keepSpace
       />
       <Banner
         heading="h2"
