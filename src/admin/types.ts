@@ -163,6 +163,12 @@ export type Settings = {
   deliveryOptions: DeliveryOption[]
   /** What customers can book on the Sewing and consultations page */
   services: Service[]
+  /** Team numbers that get a WhatsApp alert for each new order, payment and booking */
+  whatsappAlertNumbers: string[]
+  /** Also send customers WhatsApp updates (order received, payment link, receipt) */
+  whatsappCustomerUpdates: boolean
+  /** Whether the WhatsApp keys are set on the server */
+  whatsappConnected: boolean
   updatedAt?: string
   updatedBy?: string | null
 }

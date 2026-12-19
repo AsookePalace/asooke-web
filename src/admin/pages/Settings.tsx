@@ -5,7 +5,7 @@ import { useConfirm } from '../confirm'
 import { useMe } from '../session'
 import type { Settings } from '../types'
 import { Plus, Trash2 } from 'lucide-react'
-import { Button, Field, IconButton, LoadError, Loading, NairaInput, PageTitle, Panel } from '../ui'
+import { Badge, Button, Field, IconButton, LoadError, Loading, NairaInput, PageTitle, Panel, Toggle } from '../ui'
 import { inputClass } from '../styles'
 import { day } from '../format'
 
@@ -24,8 +24,14 @@ function SettingsForm({ settings, onSaved }: { settings: Settings; onSaved: (s: 
   const [draft, setDraft] = useState(settings)
   // Delivery prices are edited as rows; a price can be empty while it's being typed
   const [delivery, setDelivery] = useState<{ name: string; fee: number | null }[]>(settings.deliveryOptions)
+  // Team WhatsApp numbers, typed one per line or separated by commas
+  const [alertNumbers, setAlertNumbers] = useState(settings.whatsappAlertNumbers.join('\n'))
+  const typedNumbers = alertNumbers.split(/[\n,]+/).map((n) => n.trim()).filter(Boolean)
   const [errors, setErrors] = useState<Record<string, string>>({})
-  const changed = (Object.keys(draft) as (keyof Settings)[]).some((k) => draft[k] !== settings[k]) || JSON.stringify(delivery) !== JSON.stringify(settings.deliveryOptions)
+  const changed =
+    (Object.keys(draft) as (keyof Settings)[]).some((k) => draft[k] !== settings[k]) ||
+    JSON.stringify(delivery) !== JSON.stringify(settings.deliveryOptions) ||
+    JSON.stringify(typedNumbers) !== JSON.stringify(settings.whatsappAlertNumbers)
   const bind = (key: keyof Settings) => ({
     value: (draft[key] as string) ?? '',
     onChange: (e: { target: { value: string } }) => {
@@ -48,7 +54,11 @@ function SettingsForm({ settings, onSaved }: { settings: Settings; onSaved: (s: 
     }
     if (!(await confirm({ title: 'Save these settings?', description: 'The website shows the new details straight away.', confirmLabel: 'Save changes' }))) return
     // Services are saved from the Bookings page
-    const body = { ...Object.fromEntries(Object.entries(draft).filter(([k]) => !['updatedAt', 'updatedBy', 'services', 'deliveryOptions'].includes(k))), deliveryOptions: rows }
+    const body = {
+      ...Object.fromEntries(Object.entries(draft).filter(([k]) => !['updatedAt', 'updatedBy', 'services', 'deliveryOptions', 'whatsappAlertNumbers', 'whatsappConnected'].includes(k))),
+      deliveryOptions: rows,
+      whatsappAlertNumbers: typedNumbers,
+    }
     const result = await run(() => adminApi<Settings>('/settings', { method: 'PUT', body }), 'Saved. The website shows the change straight away.')
     if (result.ok) {
       onSaved(result.data)
@@ -175,6 +185,41 @@ function SettingsForm({ settings, onSaved }: { settings: Settings; onSaved: (s: 
               <Plus className="size-4" aria-hidden="true" /> Add a delivery price
             </Button>
           )}
+        </Panel>
+
+        <Panel
+          title="WhatsApp alerts"
+          info="Besides the emails, WhatsApp messages for each new order, payment and booking. They’re sent from the shop’s WhatsApp Business account once it’s connected to the website."
+          className="lg:col-span-2"
+          actions={settings.whatsappConnected ? <Badge tone="green">Connected</Badge> : <Badge tone="amber">Not connected yet</Badge>}
+        >
+          {!settings.whatsappConnected && (
+            <p className="mb-5 rounded-md bg-warn-soft px-4 py-3 text-sm text-warn">
+              WhatsApp isn’t connected to the website yet, so nothing is sent on WhatsApp for now (emails still go out). You can fill this in already: it starts working as soon as it’s connected.
+            </p>
+          )}
+          <div className="grid gap-6 md:grid-cols-2">
+            <Field label="Team numbers to alert" hint="Each gets a WhatsApp message for every new order, payment and booking. One per line, e.g. 0801 234 5678. Up to 5.">
+              <textarea
+                value={alertNumbers}
+                rows={3}
+                onChange={(e) => {
+                  setAlertNumbers(e.target.value)
+                  setErrors((x) => ({ ...x, form: '' }))
+                }}
+                placeholder="0801 234 5678"
+                className={`${inputClass} resize-y`}
+              />
+            </Field>
+            <div className="self-start pt-1">
+              <Toggle
+                label="Send customers WhatsApp updates"
+                hint="When they order, when you send a payment link, and a receipt when they pay, on the number they gave at checkout."
+                checked={draft.whatsappCustomerUpdates}
+                onChange={(on) => setDraft((d) => ({ ...d, whatsappCustomerUpdates: on }))}
+              />
+            </div>
+          </div>
         </Panel>
 
         <Panel title="Social media" className="lg:col-span-2">
