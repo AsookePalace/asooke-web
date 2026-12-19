@@ -24,7 +24,7 @@ export function BagPage() {
           <p className="mt-2 text-muted">Browse the collection to find your next piece.</p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link to="/shop" className={primaryButton}>
-              Shop the collection
+              Shop the Collection
             </Link>
           </div>
         </div>

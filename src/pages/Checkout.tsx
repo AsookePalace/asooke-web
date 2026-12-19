@@ -58,7 +58,7 @@ export function CheckoutPage() {
         <div className={`${container} ${pageBottom}`}>
           <p className="text-lg">Your bag is empty.</p>
           <Link to="/shop" className={`${primaryButton} mt-8`}>
-            Shop the collection
+            Shop the Collection
           </Link>
         </div>
       </>

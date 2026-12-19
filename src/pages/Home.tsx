@@ -103,7 +103,7 @@ function Categories() {
         )}
         {categories.length > 0 && (
           <Link to="/shop" className={`mt-6 block text-center text-ui font-medium underline decoration-brass decoration-2 underline-offset-4 sm:hidden ${focus}`}>
-            See all categories
+            See All Categories
           </Link>
         )}
       </div>

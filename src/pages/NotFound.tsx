@@ -8,7 +8,7 @@ export function NotFoundPage() {
       <p className="mt-4 max-w-md text-ui/relaxed text-muted">The link may be old, or the piece may no longer be in the collection.</p>
       <div className="mt-8 flex flex-wrap gap-3">
         <Link to="/shop" className={primaryButton}>
-          Shop the collection
+          Shop the Collection
         </Link>
         <Link to="/" className={secondaryButton}>
           Go to the homepage
