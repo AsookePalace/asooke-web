@@ -97,7 +97,7 @@ function SettingsForm({ settings, onSaved }: { settings: Settings; onSaved: (s: 
               <input {...bind('mapQuery')} />
             </Field>
             <Field label="Opening hours">
-              <input {...bind('hours')} placeholder="Monday to Saturday, 9am to 6pm (WAT)" />
+              <input {...bind('hours')} placeholder="Monday – Saturday | 9:00 AM – 6:00 PM (WAT)" />
             </Field>
           </div>
         </Panel>

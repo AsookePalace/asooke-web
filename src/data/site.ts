@@ -10,7 +10,7 @@ export const site = {
   /** What the contact page map shows. PLACEHOLDER: set to the showroom address (or business name) before launch. */
   mapQuery: 'Lagos, Nigeria',
   showroom: 'Showroom visits by appointment',
-  hours: 'Monday to Saturday, 9am to 6pm (WAT)',
+  hours: 'Monday – Saturday | 9:00 AM – 6:00 PM (WAT)',
 }
 
 /** WhatsApp chat link with a pre-filled message. Without a number set, WhatsApp asks who to send it to. */

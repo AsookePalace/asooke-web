@@ -176,8 +176,8 @@ export function Header() {
             aria-label="Main"
             className={`max-h-[80svh] overflow-y-auto border-t border-seam pt-4 pb-6 transition-[opacity,translate] duration-300 motion-reduce:transition-none ${gutter} ${menuOpen ? 'translate-y-0 opacity-100 delay-75' : '-translate-y-2 opacity-0'}`}
           >
-            <ul className="flex flex-col gap-0.5 text-lg font-medium">
-              {[{ to: '/shop', label: 'Shop' }, ...navAudiences.map((a) => ({ to: `/shop/${a}`, label: audiences[a].name })), { to: '/services', label: 'Sewing and consultations' }, ...utilityLinks].map((l) => (
+            <ul className="flex flex-col gap-0.5 text-lg font-medium tracking-wide uppercase">
+              {[{ to: '/shop', label: 'Shop' }, ...navAudiences.map((a) => ({ to: `/shop/${a}`, label: audiences[a].name })), { to: '/services', label: 'Sewing and Consultations' }, ...utilityLinks].map((l) => (
                 <li key={l.label}>
                   <Link to={l.to} onClick={() => setMenuOpen(false)} className={`block py-1 ${focus}`}>
                     {l.label}
@@ -203,7 +203,7 @@ export function Header() {
  * subtracts it with the header's height: change both together.
  */
 /** The client's two lines for the gold bar (Dec 2026). */
-const announcements = ['Delivery available worldwide', 'Matching fabrics and outfits for groups of 10 or more']
+const announcements = ['Delivery Available Worldwide', 'Matching Fabrics Available for Groups of 10 or More']
 
 /**
  * The gold bar above the header. Wide screens show both lines side by side; phones show one at a time, swapping every

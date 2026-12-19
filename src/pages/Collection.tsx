@@ -227,8 +227,8 @@ export function CollectionPage() {
     <>
       <PageBanner
         eyebrow="Shop"
-        title={heading ? heading.name : 'Shop all'}
-        subline={heading ? heading.intro : 'Every piece is hand-woven to order. Browse the whole range, or filter by what you need.'}
+        title={heading ? heading.name : 'Shop All'}
+        subline={heading ? heading.intro : 'Every piece is handwoven to order. Explore the collection. Find your perfect weave.'}
         photo="shop-banner"
         brief="Close-up of black, purple and orange patterned aṣọ-òkè with a fringed edge"
         focal="object-center"
@@ -316,11 +316,11 @@ export function CollectionPage() {
               <div className="py-12">
                 <p className="text-lg">New pieces are on the way.</p>
                 <p className="mt-2 text-muted">
-                  Everything is woven to order, so{' '}
+                  Everything is woven to order.{' '}
                   <Link to="/contact" className={textLink}>
-                    ask us what we can make for you
-                  </Link>
-                  .
+                    Get in touch
+                  </Link>{' '}
+                  to discuss what we can create for you.
                 </p>
               </div>
             ) : (

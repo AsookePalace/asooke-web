@@ -89,8 +89,8 @@ export type AudienceSlug = 'women' | 'men'
 
 /** "For women" / "For men" collections, used in the header, footer and shop page */
 export const audiences: Record<AudienceSlug, { name: string; intro: string }> = {
-  women: { name: 'For women', intro: 'Gele, ipele and iro, plus aso ebi sets for women guests.' },
-  men: { name: 'For men', intro: 'Agbada cloth and fila, plus matching aso ebi for men guests.' },
+  women: { name: 'For Women', intro: 'Gèlè, Ìpèlè and Ìró, alongside beautifully coordinated Aṣọ Ẹbí sets for female guests.' },
+  men: { name: 'For Men', intro: 'Agbádá fabrics and Fìlà, with matching Aṣọ Ẹbí sets for male guests.' },
 }
 
 /** Whether a piece is listed under "For women" or "For men". Pieces for both show in each. */

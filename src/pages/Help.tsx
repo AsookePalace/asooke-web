@@ -22,10 +22,10 @@ function Block({ title, children }: { title: string; children: ReactNode }) {
 /** The help menu. The words of each page are edited in the admin (Help pages); the FAQ has its own layout. */
 const topics = [
   { slug: 'faqs', label: 'FAQs' },
-  { slug: 'shipping', label: 'Shipping and delivery' },
-  { slug: 'returns', label: 'Returns and exchanges' },
-  { slug: 'privacy', label: 'Privacy policy' },
-  { slug: 'terms', label: 'Terms of sale' },
+  { slug: 'shipping', label: 'Shipping and Delivery' },
+  { slug: 'returns', label: 'Returns and Exchanges' },
+  { slug: 'privacy', label: 'Privacy Policy' },
+  { slug: 'terms', label: 'Terms of Sale' },
 ] as const
 
 /** /help/:topic: a solid black header with the title, then the help menu beside the policy text. */

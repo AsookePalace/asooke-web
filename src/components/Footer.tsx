@@ -12,18 +12,18 @@ const shopAndHelp: { title: string; links: FooterLink[] }[] = [
   {
     title: 'Shop',
     links: [
-      { label: 'Shop all', to: '/shop' },
+      { label: 'Shop All', to: '/shop' },
       ...(['women', 'men'] as const).map((slug) => ({ label: audiences[slug].name, to: `/shop/${slug}` })),
-      { label: 'Sewing and consultations', to: '/services' },
+      { label: 'Sewing and Consultations', to: '/services' },
     ],
   },
   {
     title: 'Help',
     links: [
       { label: 'FAQs', to: '/help/faqs' },
-      { label: 'Shipping and delivery', to: '/help/shipping' },
-      { label: 'Returns and exchanges', to: '/help/returns' },
-      { label: 'Contact us', to: '/contact' },
+      { label: 'Shipping and Delivery', to: '/help/shipping' },
+      { label: 'Returns and Exchanges', to: '/help/returns' },
+      { label: 'Contact Us', to: '/contact' },
     ],
   },
 ]
@@ -41,7 +41,7 @@ export function Footer() {
   const anySocial = socials.some((s) => s.to)
   const columns = [
     ...shopAndHelp,
-    { title: 'Follow us', links: socials.filter((s) => s.to || !anySocial).map((s) => ({ label: s.label, to: s.to || '#', external: true })) },
+    { title: 'Follow Us', links: socials.filter((s) => s.to || !anySocial).map((s) => ({ label: s.label, to: s.to || '#', external: true })) },
   ]
   return (
     <footer className="bg-wine-deep text-paper/75 print:hidden">
@@ -53,7 +53,7 @@ export function Footer() {
               <img src={logo} alt="Asòòkè Palace home" className="h-12 w-auto" />
             </Link>
             <p className="mt-5 text-ui/relaxed">
-              Hand-woven aṣọ-òkè for weddings, naming ceremonies and every big day in between. Delivered worldwide.
+              Handwoven Aṣọ-Òkè for weddings, naming ceremonies and every special occasion in between. Beautifully crafted and delivered worldwide.
             </p>
             <a
               href={whatsappLink('Hello, Asòòkè Palace.')}
@@ -71,7 +71,7 @@ export function Footer() {
           <nav aria-label="Footer" className="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3">
             {columns.map((col) => (
               <div key={col.title}>
-                <h2 className="text-sm font-bold text-paper">{col.title}</h2>
+                <h2 className="text-sm font-bold tracking-wider text-paper uppercase">{col.title}</h2>
                 <ul className="mt-4 space-y-2.5 text-ui">
                   {col.links.map((l) => (
                     <li key={l.label}>
@@ -93,14 +93,14 @@ export function Footer() {
         </div>
 
         <div className="mt-14 flex flex-col gap-3 border-t border-paper/15 pt-6 text-sm text-paper/50 sm:flex-row sm:items-center sm:justify-between lg:mt-20">
-          <p>© {new Date().getFullYear()} Asòòkè Palace. All rights reserved.</p>
+          <p>© {new Date().getFullYear()} Asòòkè Palace. All Rights Reserved.</p>
           <p className="flex flex-wrap gap-x-5 gap-y-1">
-            <span>Prices in Nigerian naira</span>
+            <span>Prices in Nigerian Naira</span>
             <Link to="/help/privacy" className={footerLink}>
-              Privacy policy
+              Privacy Policy
             </Link>
             <Link to="/help/terms" className={footerLink}>
-              Terms of sale
+              Terms of Sale
             </Link>
           </p>
           {useStockPhotos && (
@@ -110,7 +110,7 @@ export function Footer() {
           )}
           {/* The shop team's way into the admin; a plain link, since signing in needs an emailed link anyway */}
           <a href="/admin" className={footerLink}>
-            Staff sign in
+            Staff Sign In
           </a>
         </div>
       </div>

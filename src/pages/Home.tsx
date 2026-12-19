@@ -49,11 +49,11 @@ function Hero() {
         <div className={`${container} pb-10 lg:pb-16`}>
           <div className="max-w-2xl text-paper">
             <h1 className="font-display font-normal tracking-[-0.02em] text-4xl/[1.08] sm:text-5xl/[1.06] lg:text-6xl/[1.04]">
-              Hand-woven <span className="whitespace-nowrap">aṣọ-òkè</span> for your biggest days
+              Handwoven <span className="whitespace-nowrap">Aṣọ-Òkè</span> for Your Biggest Days
             </h1>
             <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
               <Link to="/shop" className={lightButton}>
-                Shop the collection
+                Shop the Collection
               </Link>
             </div>
           </div>
@@ -70,7 +70,7 @@ function Categories() {
   return (
     <section id="categories" aria-labelledby="categories-title" className={section}>
       <div className={sectionInner}>
-        <SectionHeader id="categories-title" title="Shop by category" centred />
+        <SectionHeader id="categories-title" title="Shop by Category" centred />
         {categories.length === 0 ? (
           // None yet (or still loading): blank tiles keep the section's space; phones show four, like the real ones
           <ul aria-hidden="true" className={`${afterTitle} grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3`}>
@@ -121,9 +121,9 @@ export function HomePage() {
       <Banner
         heading="h2"
         eyebrow="Aso ebi"
-        title="Dress the whole party"
+        title="Dress the Whole Party"
         subline="Matching cloth for 10 guests or more"
-        cta={{ to: '/shop', label: 'Shop aso ebi' }}
+        cta={{ to: '/shop', label: 'Shop' }}
         brief="A family in matching green, cream and gold striped aṣọ-òkè: a couple on a sofa beside a mother and her three daughters"
         photo="banner-aso-ebi"
         textAt="bottom-left"
@@ -132,16 +132,16 @@ export function HomePage() {
       />
       <ProductSection
         id="shop-aso-ebi"
-        title="Shop aso ebi"
+        title="Shop Aso Ebi"
         products={asoEbiProducts}
-        links={[{ label: 'View all', to: '/shop' }]}
+        links={[{ label: 'View All', to: '/shop' }]}
         keepSpace
       />
       <Banner
         heading="h2"
         eyebrow="Our weavers"
-        title="Woven strip by strip"
-        subline="Every piece is made on a narrow loom, then sewn into full lengths"
+        title="Woven Strip by Strip"
+        subline="Each piece is carefully woven on a narrow loom, then expertly sewn together to create a complete length of beautiful Aṣọ-Òkè fabric"
         brief="Close-up of a wine, navy and gold striped aṣọ-òkè kaftan with fringed pockets, worn"
         photo="banner-weavers"
         textAt="bottom-left"
