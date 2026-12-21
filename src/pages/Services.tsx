@@ -39,7 +39,7 @@ export function ServicesPage() {
     <>
       <PageBanner
         eyebrow="Consultations"
-        title="Sewing and consultations"
+        title="Sewing and Consultations"
         subline="Have your aṣọ-òkè sewn into the outfit you want, or talk your colours through with our team."
         photo="services-banner"
         brief="Folded mustard aṣọ-òkè with wine and cream stripes beside a length of plain wine cloth"
@@ -50,7 +50,7 @@ export function ServicesPage() {
         <div className="grid gap-12 lg:grid-cols-12 lg:gap-10">
           <div className="lg:col-span-5">
             <h2 id="offer-title" className={sectionTitle}>
-              What we offer
+              What We Offer
             </h2>
             <p className="mt-4 max-w-md text-ui/relaxed">
               Every booking is with a person on our team. Tell us what you need and when suits you, and we’ll confirm a time on WhatsApp.
@@ -84,7 +84,7 @@ export function ServicesPage() {
 
           {services.length > 0 && (
             <div id="book" className="scroll-mt-28 lg:col-span-6 lg:col-start-7">
-              <h2 className={sectionTitle}>Book an appointment</h2>
+              <h2 className={sectionTitle}>Book an Appointment</h2>
               <div className="mt-8">
                 <BookingForm services={services} service={service} onService={setService} />
               </div>
