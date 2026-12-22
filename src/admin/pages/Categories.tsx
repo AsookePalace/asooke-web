@@ -13,8 +13,6 @@ import { Badge, Button, Empty, Field, IconButton, LoadError, Loading, PageTitle,
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../components/Select'
 import { categoryTree } from '../categoryTree'
 
-/** The header has room for this many category links (the API holds the same limit). */
-const headerLimit = 2
 const noParent = 'none'
 
 /** The web address a name gets, the same way the API makes it ("Bridal sets" → "bridal-sets"). */
@@ -70,7 +68,6 @@ export function CategoriesPage() {
                 <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
                   <span className="font-medium">{c.name}</span>
                   {!c.published && <Badge>Hidden</Badge>}
-                  {c.inHeader && !c.parent && <Badge tone="amber">In the header</Badge>}
                 </p>
                 <p className="mt-0.5 text-sm text-muted">
                   {c.parent ? 'Sub-category · ' : ''}
@@ -114,19 +111,18 @@ export function CategoriesPage() {
   )
 }
 
-type Draft = Pick<AdminCategory, 'name' | 'intro' | 'image' | 'published' | 'parent' | 'inHeader'>
+type Draft = Pick<AdminCategory, 'name' | 'intro' | 'image' | 'published' | 'parent'>
 
 function CategoryEditor({ category, all, onDone }: { category?: AdminCategory; all: AdminCategory[]; onDone: (saved: boolean) => void }) {
   const others = all.filter((c) => c._id !== category?._id)
   // Only main categories can hold sub-categories, and a category with its own sub-categories stays a main one
   const mains = others.filter((c) => !c.parent)
   const hasSubcategories = !!category && all.some((c) => c.parent === category.slug)
-  const headerFull = others.filter((c) => c.inHeader && !c.parent).length >= headerLimit
   const { run, busy } = useAction()
   const confirm = useConfirm()
   const [draft, setDraft] = useState<Draft>(() => (category
-      ? { name: category.name, intro: category.intro, image: category.image, published: category.published, parent: category.parent, inHeader: category.inHeader }
-      : { name: '', intro: '', image: null, published: true, parent: '', inHeader: false }))
+      ? { name: category.name, intro: category.intro, image: category.image, published: category.published, parent: category.parent }
+      : { name: '', intro: '', image: null, published: true, parent: '' }))
   const [nameError, setNameError] = useState<string>()
   const set = <K extends keyof Draft>(key: K, value: Draft[K]) => setDraft((d) => ({ ...d, [key]: value }))
 
@@ -141,7 +137,7 @@ function CategoryEditor({ category, all, onDone }: { category?: AdminCategory; a
     if (!name) return setNameError('Enter a name.')
     const sameName = others.find((c) => c.parent === draft.parent && c.name.trim().toLowerCase() === name.toLowerCase())
     if (sameName || (!category && others.some((c) => c.slug === slugFor(name)))) return setNameError(`There’s already a category with this name${parent ? ` under ${parent.name}` : ''}.`)
-    const body = { ...draft, name, intro: draft.intro.trim(), inHeader: !draft.parent && draft.inHeader }
+    const body = { ...draft, name, intro: draft.intro.trim() }
     const ok = await confirm(
       category
         ? { title: `Save changes to ${name}?`, description: 'The website shows the change straight away.', confirmLabel: 'Save changes' }
@@ -259,19 +255,6 @@ function CategoryEditor({ category, all, onDone }: { category?: AdminCategory; a
             label="Show on the website"
             hint={parent ? 'When off, the sub-category and its products are hidden from the shop.' : 'When off, the category, its sub-categories and their products are hidden from the shop.'}
           />
-          {!parent && (
-            <Toggle
-              checked={draft.inHeader}
-              onChange={(v) => set('inHeader', v)}
-              disabled={!draft.inHeader && headerFull}
-              label="Link in the header"
-              hint={
-                !draft.inHeader && headerFull
-                  ? `The header has room for ${headerLimit} categories and both are taken. Turn it off on one of them first.`
-                  : `Puts it beside “Shop” at the top of every page, and in the footer (room for ${headerLimit}). It appears once it has products.`
-              }
-            />
-          )}
         </div>
       </div>
 

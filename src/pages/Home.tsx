@@ -124,7 +124,7 @@ export function HomePage() {
         eyebrow="Aso ebi"
         title="Dress the Whole Party"
         subline="Matching cloth for 10 guests or more"
-        cta={{ to: '/shop', label: 'Shop' }}
+        cta={{ to: '/shop/aso-ebi', label: 'Shop' }}
         brief="A family in matching green, cream and gold striped aṣọ-òkè: a couple on a sofa beside a mother and her three daughters"
         photo="banner-aso-ebi"
         textAt="bottom-left"
@@ -135,7 +135,7 @@ export function HomePage() {
         id="shop-aso-ebi"
         title="Shop Aso Ebi"
         products={asoEbiProducts}
-        links={[{ label: 'View All', to: '/shop' }]}
+        links={[{ label: 'View All', to: '/shop/aso-ebi' }]}
         keepSpace
       />
       <Banner

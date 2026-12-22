@@ -5,7 +5,7 @@ import { Checkbox } from '../components/Checkbox'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/Select'
 import { Toggle } from '../components/Toggle'
 import { PageBanner, ProductList } from '../components/ui'
-import { formatPrice, swatchClass, type Category, type CategorySlug, type Colour, type Product } from '../data/catalog'
+import { collections, formatPrice, isCollection, swatchClass, type Category, type CategorySlug, type CollectionSlug, type Colour, type Product } from '../data/catalog'
 import { useShop } from '../state/shop'
 import { inCategory, useStorefront } from '../state/storefront'
 import { NotFoundPage } from './NotFound'
@@ -29,15 +29,18 @@ const sorts = {
 }
 type SortKey = keyof typeof sorts
 
-type Filters = { cat: CategorySlug[]; colour: Colour[]; price: PriceKey[] }
+// show: New In / Aso Ebi (/shop/new, /shop/aso-ebi); they have no sidebar group, only a removable chip
+type Filters = { show: CollectionSlug[]; cat: CategorySlug[]; colour: Colour[]; price: PriceKey[] }
 type Group = keyof Filters
-const emptyFilters: Filters = { cat: [], colour: [], price: [] }
+const emptyFilters: Filters = { show: [], cat: [], colour: [], price: [] }
+const collectionSlugs = Object.keys(collections) as CollectionSlug[]
 
 const readList = <T extends string>(params: URLSearchParams, key: string, allowed: readonly T[]) =>
   (params.get(key) ?? '').split(',').filter((v): v is T => (allowed as readonly string[]).includes(v))
 
 // A main category takes in its sub-categories' pieces
 const matches = (p: Product, f: Filters, categories: Category[]) =>
+  (f.show.length === 0 || f.show.some((k) => collections[k].has(p))) &&
   (f.cat.length === 0 || f.cat.some((slug) => inCategory(p, slug, categories))) &&
   (f.colour.length === 0 || f.colour.some((c) => p.colours.includes(c))) &&
   (f.price.length === 0 || f.price.some((k) => {
@@ -155,9 +158,10 @@ export function CollectionPage() {
     return () => document.removeEventListener('keydown', onKey)
   }, [sheetOpen])
 
-  if (slug && !pathCategory) return storeLoading ? <div aria-busy="true" className="min-h-[70svh]" /> : <NotFoundPage />
+  if (slug && !pathCategory && !isCollection(slug)) return storeLoading ? <div aria-busy="true" className="min-h-[70svh]" /> : <NotFoundPage />
 
   const filters: Filters = {
+    show: [...new Set([...(isCollection(slug) ? [slug] : []), ...readList(params, 'show', collectionSlugs)])],
     cat: [...new Set([...(pathCategory ? [pathCategory.slug] : []), ...readList(params, 'cat', categories.map((c) => c.slug))])],
     colour: readList(params, 'colour', colourList),
     price: readList(params, 'price', priceBands.map((b) => b.key)),
@@ -181,11 +185,14 @@ export function CollectionPage() {
   const activeCount = Object.values(filters).reduce((n, l) => n + l.length, 0)
   const heading = activeCount === 1 && filters.cat.length === 1 ? categoryBySlug(filters.cat[0]) : undefined
   const headingParent = parentOf(heading)
+  // The page's title: a single category, or New In / Aso Ebi on their own
+  const titled = heading ?? (activeCount === 1 && filters.show.length === 1 ? collections[filters.show[0]] : undefined)
   // On a category page: its main category's sub-categories as quick links ("All" is the main category)
   const family = heading ? (headingParent ?? heading) : undefined
   const familyLinks = family ? subcategoriesOf(family.slug).filter((c) => productsIn(c.slug).length > 0) : []
 
   const chips: { label: string; group: Group; value: string }[] = [
+    ...filters.show.map((v) => ({ label: collections[v].name, group: 'show' as const, value: v })),
     ...filters.cat.map((v) => ({ label: categoryBySlug(v)?.name ?? v, group: 'cat' as const, value: v })),
     ...filters.colour.map((v) => ({ label: v, group: 'colour' as const, value: v })),
     ...filters.price.map((v) => {
@@ -220,8 +227,8 @@ export function CollectionPage() {
     <>
       <PageBanner
         eyebrow="Shop"
-        title={heading ? heading.name : 'Shop All'}
-        subline={heading ? heading.intro || headingParent?.intro || '' : 'Every piece is handwoven to order. Explore the collection. Find your perfect weave.'}
+        title={titled ? titled.name : 'Shop All'}
+        subline={titled ? titled.intro || headingParent?.intro || '' : 'Every piece is handwoven to order. Explore the collection. Find your perfect weave.'}
         photo="shop-banner"
         brief="Close-up of black, purple and orange patterned aṣọ-òkè with a fringed edge"
         focal="object-center"
@@ -237,7 +244,7 @@ export function CollectionPage() {
               </Link>
             </li>
             <li aria-hidden="true">/</li>
-            {heading ? (
+            {titled ? (
               <>
                 <li>
                   <Link to="/shop" className={`hover:text-ink hover:underline ${focus}`}>
@@ -256,7 +263,7 @@ export function CollectionPage() {
                   </>
                 )}
                 <li aria-current="page" className="text-ink">
-                  {heading.name}
+                  {titled.name}
                 </li>
               </>
             ) : (

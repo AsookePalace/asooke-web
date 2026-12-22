@@ -26,7 +26,6 @@ export type AdminCategory = {
   published: boolean
   /** The main category's slug; '' for a main category */
   parent: string
-  inHeader: boolean
   position: number
   productCount: number
 }

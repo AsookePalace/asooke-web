@@ -54,8 +54,6 @@ export function useStorefront() {
     productById: (id: string | undefined) => products.find((p) => p.id === id),
     /** A category's products; for a main category, its sub-categories' too */
     productsIn,
-    /** The main categories chosen in the admin for a header (and footer) link, at most two, once they have pieces in them */
-    headerCategories: categories.filter((c) => !c.parent && c.inHeader && productsIn(c.slug).length > 0),
     /** WhatsApp chat link with a pre-filled message, to the shop's number. */
     whatsappLink: (message: string, number = site.whatsappNumber) => linkTo(message, number),
   }

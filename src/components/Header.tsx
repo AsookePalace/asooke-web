@@ -1,13 +1,20 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import logo from '../assets/asooke-palace-logo.png'
-import { type Currency } from '../data/catalog'
+import { collections, type Currency } from '../data/catalog'
 import { useShop } from '../state/shop'
 import { useStorefront } from '../state/storefront'
 import { useBagLines } from '../state/useBagLines'
 import { container, focus, gutter } from './layout'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './Select'
 import { BagIcon, ChatIcon, SearchIcon } from './icons'
+
+// Shop links on the left (fixed, so the header is never empty, at the user's request)
+const shopLinks = [
+  { to: '/shop', label: 'Shop' },
+  { to: '/shop/new', label: collections.new.name },
+  { to: '/shop/aso-ebi', label: collections['aso-ebi'].name },
+]
 
 const utilityLinks = [
   { to: '/help/faqs', label: 'FAQs' },
@@ -44,7 +51,7 @@ function CurrencySelect({
 
 // The header is sticky: a soft shadow under it separates it from white sections scrolling beneath
 export function Header() {
-  const { whatsappLink, headerCategories } = useStorefront()
+  const { whatsappLink } = useStorefront()
   const { currency, setCurrency: onCurrencyChange } = useShop()
   // Counted from what can actually be ordered, so removed pieces don't inflate it
   const { count: bagCount } = useBagLines()
@@ -74,15 +81,10 @@ export function Header() {
             </button>
           <nav aria-label="Main" className="hidden lg:block">
             <ul className="flex items-center gap-8 text-base font-medium">
-              <li>
-                <Link to="/shop" className={`underline-offset-4 hover:underline ${focus}`}>
-                  Shop
-                </Link>
-              </li>
-              {headerCategories.map((c) => (
-                <li key={c.slug}>
-                  <Link to={`/shop/${c.slug}`} className={`underline-offset-4 hover:underline ${focus}`}>
-                    {c.name}
+              {shopLinks.map((l) => (
+                <li key={l.to}>
+                  <Link to={l.to} className={`underline-offset-4 hover:underline ${focus}`}>
+                    {l.label}
                   </Link>
                 </li>
               ))}
@@ -174,7 +176,7 @@ export function Header() {
             className={`max-h-[80svh] overflow-y-auto border-t border-seam pt-4 pb-6 transition-[opacity,translate] duration-300 motion-reduce:transition-none ${gutter} ${menuOpen ? 'translate-y-0 opacity-100 delay-75' : '-translate-y-2 opacity-0'}`}
           >
             <ul className="flex flex-col gap-0.5 text-lg font-medium tracking-wide uppercase">
-              {[{ to: '/shop', label: 'Shop' }, ...headerCategories.map((c) => ({ to: `/shop/${c.slug}`, label: c.name })), { to: '/services', label: 'Sewing and Consultations' }, ...utilityLinks].map((l) => (
+              {[...shopLinks, { to: '/services', label: 'Sewing and Consultations' }, ...utilityLinks].map((l) => (
                 <li key={l.label}>
                   <Link to={l.to} onClick={() => setMenuOpen(false)} className={`block py-1 ${focus}`}>
                     {l.label}

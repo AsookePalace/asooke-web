@@ -25,8 +25,6 @@ export type Category = {
   image?: string | null
   /** The main category this one sits under (its slug), e.g. Loom Asooke under Cotton Asooke; '' or missing for a main category */
   parent?: CategorySlug
-  /** A main category with a link in the header */
-  inHeader?: boolean
   /** What the tile photo should show; the placeholder's caption and the photo's alt text */
   brief: string
 }
@@ -73,6 +71,14 @@ export type Product = {
   brief: string
 }
 
+
+/** Shop pages that aren't categories: /shop/new and /shop/aso-ebi (header, footer and mobile menu links). */
+export const collections = {
+  new: { name: 'New In', intro: 'The latest pieces from our looms.', has: (p: Product) => !!p.isNew },
+  'aso-ebi': { name: 'Aso Ebi', intro: 'Matching fabrics for the whole party, priced per guest, for 10 guests or more.', has: (p: Product) => p.priceNote === 'per guest' },
+} as const
+export type CollectionSlug = keyof typeof collections
+export const isCollection = (slug: string | undefined): slug is CollectionSlug => !!slug && slug in collections
 
 /** Turn ["gold", "wine", "emerald"] into "gold, wine and emerald" */
 export const listNames = (names: string[]) =>
