@@ -1,16 +1,13 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import logo from '../assets/asooke-palace-logo.png'
-import { audiences, type AudienceSlug, type Currency } from '../data/catalog'
+import { type Currency } from '../data/catalog'
 import { useShop } from '../state/shop'
 import { useStorefront } from '../state/storefront'
 import { useBagLines } from '../state/useBagLines'
 import { container, focus, gutter } from './layout'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './Select'
 import { BagIcon, ChatIcon, SearchIcon } from './icons'
-
-// Direct links next to Shop
-const navAudiences: AudienceSlug[] = ['women', 'men']
 
 const utilityLinks = [
   { to: '/help/faqs', label: 'FAQs' },
@@ -47,7 +44,7 @@ function CurrencySelect({
 
 // The header is sticky: a soft shadow under it separates it from white sections scrolling beneath
 export function Header() {
-  const { whatsappLink } = useStorefront()
+  const { whatsappLink, headerCategories } = useStorefront()
   const { currency, setCurrency: onCurrencyChange } = useShop()
   // Counted from what can actually be ordered, so removed pieces don't inflate it
   const { count: bagCount } = useBagLines()
@@ -82,10 +79,10 @@ export function Header() {
                   Shop
                 </Link>
               </li>
-              {navAudiences.map((slug) => (
-                <li key={slug}>
-                  <Link to={`/shop/${slug}`} className={`underline-offset-4 hover:underline ${focus}`}>
-                    {audiences[slug].name}
+              {headerCategories.map((c) => (
+                <li key={c.slug}>
+                  <Link to={`/shop/${c.slug}`} className={`underline-offset-4 hover:underline ${focus}`}>
+                    {c.name}
                   </Link>
                 </li>
               ))}
@@ -177,7 +174,7 @@ export function Header() {
             className={`max-h-[80svh] overflow-y-auto border-t border-seam pt-4 pb-6 transition-[opacity,translate] duration-300 motion-reduce:transition-none ${gutter} ${menuOpen ? 'translate-y-0 opacity-100 delay-75' : '-translate-y-2 opacity-0'}`}
           >
             <ul className="flex flex-col gap-0.5 text-lg font-medium tracking-wide uppercase">
-              {[{ to: '/shop', label: 'Shop' }, ...navAudiences.map((a) => ({ to: `/shop/${a}`, label: audiences[a].name })), { to: '/services', label: 'Sewing and Consultations' }, ...utilityLinks].map((l) => (
+              {[{ to: '/shop', label: 'Shop' }, ...headerCategories.map((c) => ({ to: `/shop/${c.slug}`, label: c.name })), { to: '/services', label: 'Sewing and Consultations' }, ...utilityLinks].map((l) => (
                 <li key={l.label}>
                   <Link to={l.to} onClick={() => setMenuOpen(false)} className={`block py-1 ${focus}`}>
                     {l.label}

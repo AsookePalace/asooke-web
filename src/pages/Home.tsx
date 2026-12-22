@@ -65,8 +65,9 @@ function Hero() {
 
 function Categories() {
   // Only categories with something in them: a tile that opens an empty page would look broken
-  const { categories: all, productsIn } = useStorefront()
-  const categories = all.filter((c) => productsIn(c.slug).length > 0)
+  // Main categories only; each one's page has its sub-categories
+  const { mainCategories, productsIn } = useStorefront()
+  const categories = mainCategories.filter((c) => productsIn(c.slug).length > 0)
   return (
     <section id="categories" aria-labelledby="categories-title" className={section}>
       <div className={sectionInner}>

@@ -6,12 +6,12 @@ import { useStorefront } from '../state/storefront'
 /** /search?q=: matches product names, descriptions and categories. */
 export function SearchPage() {
   const [params] = useSearchParams()
-  const { products, categoryBySlug } = useStorefront()
+  const { products, categoryBySlug, parentOf } = useStorefront()
   const q = (params.get('q') ?? '').trim()
   const words = q.toLowerCase().split(/\s+/).filter(Boolean)
   const results = words.length
     ? products.filter((p) => {
-        const text = `${p.name} ${p.description} ${categoryBySlug(p.category)?.name ?? ''} ${p.colours.join(' ')}`.toLowerCase()
+        const text = `${p.name} ${p.description} ${categoryBySlug(p.category)?.name ?? ''} ${parentOf(categoryBySlug(p.category))?.name ?? ''} ${p.colours.join(' ')}`.toLowerCase()
         return words.every((w) => text.includes(w))
       })
     : []
@@ -29,7 +29,7 @@ export function SearchPage() {
         ) : (
           q && (
             <div>
-              <p className="text-ui text-muted">Try a simpler word like gele, sanyan or fila, or browse by category.</p>
+              <p className="text-ui text-muted">Try a simpler word like cotton, kente or caps, or browse by category.</p>
               <Link to="/shop" className={`mt-6 ${primaryButton}`}>
                 Browse the shop
               </Link>

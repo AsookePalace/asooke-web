@@ -1,5 +1,5 @@
 import { createContext, useContext } from 'react'
-import { type AudienceSlug, type Category, type CategorySlug, type Product, isFor } from '../data/catalog'
+import { type Category, type CategorySlug, type Product } from '../data/catalog'
 import type { HelpContent } from '../data/help'
 import { site as defaultSite, whatsappLink as linkTo } from '../data/site'
 
@@ -28,6 +28,10 @@ export type Storefront = {
   refresh: () => Promise<void>
 }
 
+/** Whether a product is in a category: filed under it, or under one of its sub-categories. */
+export const inCategory = (p: Product, slug: CategorySlug, categories: Category[]) =>
+  p.category === slug || categories.some((c) => c.slug === p.category && c.parent === slug)
+
 export const StorefrontContext = createContext<Storefront | null>(null)
 
 /** Live products and the shop's contact details, with the helpers pages need. */
@@ -35,14 +39,23 @@ export function useStorefront() {
   const store = useContext(StorefrontContext)
   if (!store) throw new Error('useStorefront must be used inside <StorefrontProvider>')
   const { products, site, categories } = store
+  const productsIn = (category: CategorySlug) => products.filter((p) => inCategory(p, category, categories))
   return {
     ...store,
     /** True until products have loaded: pages wait rather than show "not found" or an empty bag. */
     loading: store.status !== 'ready',
     categoryBySlug: (slug: string | undefined) => categories.find((c) => c.slug === slug),
+    /** The main category a category sits under, if it's a sub-category */
+    parentOf: (c: Category | undefined) => (c?.parent ? categories.find((m) => m.slug === c.parent) : undefined),
+    /** Main categories, in order */
+    mainCategories: categories.filter((c) => !c.parent),
+    /** A main category's sub-categories, in order */
+    subcategoriesOf: (slug: CategorySlug) => categories.filter((c) => c.parent === slug),
     productById: (id: string | undefined) => products.find((p) => p.id === id),
-    productsIn: (category: CategorySlug) => products.filter((p) => p.category === category),
-    productsFor: (audience: AudienceSlug) => products.filter((p) => isFor(p, audience)),
+    /** A category's products; for a main category, its sub-categories' too */
+    productsIn,
+    /** The main categories chosen in the admin for a header (and footer) link, at most two, once they have pieces in them */
+    headerCategories: categories.filter((c) => !c.parent && c.inHeader && productsIn(c.slug).length > 0),
     /** WhatsApp chat link with a pre-filled message, to the shop's number. */
     whatsappLink: (message: string, number = site.whatsappNumber) => linkTo(message, number),
   }

@@ -3,7 +3,8 @@ import { Link, useNavigate, useParams } from 'react-router'
 import { ArrowLeft, ExternalLink, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../components/Select'
-import { colours, kindLabels, swatchClass, type Colour, type Kind, type ProductAudience } from '../../data/catalog'
+import { colours, swatchClass, type Colour } from '../../data/catalog'
+import { categoryLabel, categoryTree } from '../categoryTree'
 import { adminApi } from '../client'
 import { PhotoField } from '../PhotoField'
 import { useAction, useResource } from '../hooks'
@@ -17,9 +18,7 @@ type Draft = Omit<AdminProduct, '_id' | 'id' | 'updatedAt'>
 
 const blank: Draft = {
   name: '',
-  category: 'gele',
-  kind: 'gele',
-  audience: 'women',
+  category: '',
   price: 0,
   priceNote: '',
   colours: [],
@@ -31,7 +30,6 @@ const blank: Draft = {
   position: 0,
 }
 
-const audienceLabels: Record<ProductAudience, string> = { women: 'Women', men: 'Men', both: 'Women and men' }
 const priceNoteLabels = { '': 'Each', 'per guest': 'Per guest (aso ebi)', 'per pair': 'Per pair' } as const
 
 /** /admin/products/new and /admin/products/:id */
@@ -54,7 +52,7 @@ function Editor({ product, categories }: { product?: AdminProduct; categories: A
   const navigate = useNavigate()
   const confirm = useConfirm()
   const { run, busy } = useAction()
-  const [draft, setDraft] = useState<Draft>(() => (product ? { ...product } : { ...blank, category: categories.find((c) => c.slug === blank.category)?.slug ?? categories[0]?.slug ?? '' }))
+  const [draft, setDraft] = useState<Draft>(() => (product ? { ...product } : { ...blank, category: categoryTree(categories)[0]?.slug ?? '' }))
   const [errors, setErrors] = useState<Partial<Record<keyof Draft, string>>>({})
   const [savedName, setSavedName] = useState(product?.name ?? '')
   const set = <K extends keyof Draft>(key: K, value: Draft[K]) => {
@@ -158,16 +156,10 @@ function Editor({ product, categories }: { product?: AdminProduct; categories: A
                     setErrors((e) => ({ ...e, category: undefined }))
                     setDraft((d) => ({ ...d, category: v }))
                   }}
-                  options={categories.map((c) => ({ value: c.slug, label: c.published ? c.name : `${c.name} (hidden)` }))}
+                  options={categoryTree(categories).map((c) => ({ value: c.slug, label: `${categoryLabel(c, categories)}${c.published ? '' : ' (hidden)'}` }))}
                   label="Category"
                   placeholder="Choose a category"
                 />
-              </Field>
-              <Field label="Type" hint="Used by the shop’s filters.">
-                <Choice value={draft.kind} onChange={(v) => set('kind', v as Kind)} options={Object.entries(kindLabels).map(([value, label]) => ({ value, label }))} label="Type" />
-              </Field>
-              <Field label="Who it’s for" hint="Lists it under “For women”, “For men” or both.">
-                <Choice value={draft.audience} onChange={(v) => set('audience', v as ProductAudience)} options={Object.entries(audienceLabels).map(([value, label]) => ({ value, label }))} label="Who it’s for" />
               </Field>
               <Field label="What’s included" hint="e.g. 2.5 yards, or Gele 2.5 yards and ipele 2 yards">
                 <input value={draft.size} onChange={(e) => set('size', e.target.value)} className={inputClass} />

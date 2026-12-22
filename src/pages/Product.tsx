@@ -24,10 +24,11 @@ export function ProductPage() {
 }
 
 function ProductView({ productId }: { productId: string }) {
-  const { productById, products, whatsappLink, categoryBySlug } = useStorefront()
+  const { productById, products, whatsappLink, categoryBySlug, parentOf } = useStorefront()
   const p = productById(productId)!
   const { currency, addToBag } = useShop()
   const category = categoryBySlug(p.category) ?? { slug: p.category, name: 'Shop' }
+  const mainCategory = parentOf(categoryBySlug(p.category))
   // Aso ebi is whatever is priced per guest: it needs a number of guests; everything else is added one at a time
   const perGuest = p.priceNote === 'per guest'
   const isAsoEbi = perGuest
@@ -54,7 +55,14 @@ function ProductView({ productId }: { productId: string }) {
 
   return (
     <>
-      <PageHeader crumbs={[{ label: 'Shop', to: '/shop' }, { label: category.name, to: `/shop/${category.slug}` }, { label: p.name }]} />
+      <PageHeader
+        crumbs={[
+          { label: 'Shop', to: '/shop' },
+          ...(mainCategory ? [{ label: mainCategory.name, to: `/shop/${mainCategory.slug}` }] : []),
+          { label: category.name, to: `/shop/${category.slug}` },
+          { label: p.name },
+        ]}
+      />
 
       {/* Photo and buy column */}
       <div className={`${container} grid gap-8 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:gap-16`}>

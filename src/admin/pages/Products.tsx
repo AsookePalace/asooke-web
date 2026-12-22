@@ -6,6 +6,7 @@ import { adminApi } from '../client'
 import { useResource } from '../hooks'
 import { useMe } from '../session'
 import type { AdminCategory, AdminProduct } from '../types'
+import { fallsUnder } from '../categoryTree'
 import { Badge, Empty, LoadError, Loading, PageTitle } from '../ui'
 import { button, focusRing, inputClass } from '../styles'
 import { naira } from '../format'
@@ -16,10 +17,16 @@ export function ProductsPage() {
   const { data, error, reload } = useResource('/products', () => adminApi<AdminProduct[]>('/products'))
   const categories = useResource('/categories', () => adminApi<AdminCategory[]>('/categories')).data ?? []
   const [category, setCategory] = useState<string>('all')
+  // Main categories as filters; each one includes its sub-categories' products
+  const mainCategories = categories.filter((c) => !c.parent)
+  const inCategory = (slug: string) => {
+    const chosen = categories.find((c) => c.slug === category)
+    return chosen ? fallsUnder(slug, chosen, categories) : false
+  }
   const [q, setQ] = useState('')
 
   const shown = (data ?? []).filter(
-    (p) => (category === 'all' || p.category === category) && (!q.trim() || p.name.toLowerCase().includes(q.trim().toLowerCase())),
+    (p) => (category === 'all' || inCategory(p.category)) && (!q.trim() || p.name.toLowerCase().includes(q.trim().toLowerCase())),
   )
 
   return (
@@ -38,7 +45,7 @@ export function ProductsPage() {
 
       <div className="mb-5 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div className="-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1 [scrollbar-width:none] lg:mx-0 lg:px-0">
-          {[{ slug: 'all', name: 'All' }, ...categories].map((c) => (
+          {[{ slug: 'all', name: 'All' }, ...mainCategories].map((c) => (
             <button
               key={c.slug}
               type="button"

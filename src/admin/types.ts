@@ -1,12 +1,10 @@
-import type { CategorySlug, Colour, Kind, ProductAudience } from '../data/catalog'
+import type { CategorySlug, Colour } from '../data/catalog'
 
 export type AdminProduct = {
   _id: string
   id: string
   name: string
   category: CategorySlug
-  kind: Kind
-  audience: ProductAudience
   price: number
   priceNote: '' | 'per guest' | 'per pair'
   colours: Colour[]
@@ -26,6 +24,9 @@ export type AdminCategory = {
   intro: string
   image: string | null
   published: boolean
+  /** The main category's slug; '' for a main category */
+  parent: string
+  inHeader: boolean
   position: number
   productCount: number
 }

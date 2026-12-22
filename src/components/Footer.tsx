@@ -1,6 +1,5 @@
 import { Link } from 'react-router'
 import logo from '../assets/asooke-palace-logo.png'
-import { audiences } from '../data/catalog'
 import { useStorefront } from '../state/storefront'
 import { useStockPhotos } from '../data/photos'
 import { ChatIcon } from './icons'
@@ -13,7 +12,6 @@ const shopAndHelp: { title: string; links: FooterLink[] }[] = [
     title: 'Shop',
     links: [
       { label: 'Shop All', to: '/shop' },
-      ...(['women', 'men'] as const).map((slug) => ({ label: audiences[slug].name, to: `/shop/${slug}` })),
       { label: 'Sewing and Consultations', to: '/services' },
     ],
   },
@@ -31,7 +29,7 @@ const shopAndHelp: { title: string; links: FooterLink[] }[] = [
 const footerLink = `transition-colors hover:text-paper ${focusOnDark}`
 
 export function Footer() {
-  const { site, whatsappLink } = useStorefront()
+  const { site, whatsappLink, headerCategories } = useStorefront()
   // Social profiles are set in the admin (Settings); until then the links are placeholders.
   const socials = [
     { label: 'Instagram', to: site.instagram },
@@ -39,8 +37,10 @@ export function Footer() {
     { label: 'Facebook', to: site.facebook },
   ]
   const anySocial = socials.some((s) => s.to)
-  const columns = [
-    ...shopAndHelp,
+  const [shop, ...rest] = shopAndHelp
+  const columns: { title: string; links: FooterLink[] }[] = [
+    { ...shop, links: [shop.links[0], ...headerCategories.map((c) => ({ label: c.name, to: `/shop/${c.slug}` })), ...shop.links.slice(1)] },
+    ...rest,
     { title: 'Follow Us', links: socials.filter((s) => s.to || !anySocial).map((s) => ({ label: s.label, to: s.to || '#', external: true })) },
   ]
   return (

@@ -10,6 +10,12 @@ import { useMe } from '../session'
 import { inputClass } from '../styles'
 import type { AdminCategory } from '../types'
 import { Badge, Button, Empty, Field, IconButton, LoadError, Loading, PageTitle, Toggle } from '../ui'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../components/Select'
+import { categoryTree } from '../categoryTree'
+
+/** The header has room for this many category links (the API holds the same limit). */
+const headerLimit = 2
+const noParent = 'none'
 
 /** The web address a name gets, the same way the API makes it ("Bridal sets" → "bridal-sets"). */
 const slugOf = (name: string) =>
@@ -31,7 +37,7 @@ export function CategoriesPage() {
     <>
       <PageTitle
         title="Categories"
-        description="The groups the shop is sorted into. Each one gets its own page, a tile under “Shop by category” on the homepage and a filter in the shop."
+        description="The groups the shop is sorted into. Main categories get their own page, a tile under “Shop by category” on the homepage and a filter in the shop. Sub-categories (e.g. Loom Asooke under Cotton Asooke) show as links at the top of their main category’s page."
         actions={
           canWrite && (
             <Button onClick={() => setEditing('new')}>
@@ -49,8 +55,8 @@ export function CategoriesPage() {
         <Empty title="No categories yet">Add one to start sorting your products.</Empty>
       ) : (
         <ul className="divide-y divide-seam rounded-lg border border-seam bg-paper">
-          {data.map((c) => (
-            <li key={c._id} className="flex items-center gap-3 p-3 sm:gap-4 sm:p-4">
+          {categoryTree(data).map((c) => (
+            <li key={c._id} className={`flex items-center gap-3 p-3 sm:gap-4 sm:p-4 ${c.parent ? 'pl-8 sm:pl-14' : ''}`}>
               <div className="aspect-[4/5] w-10 shrink-0 overflow-hidden rounded bg-stone sm:w-14">
                 {c.image ? (
                   <img src={c.image} alt="" loading="lazy" className={`size-full object-cover ${c.published ? '' : 'opacity-50'}`} />
@@ -64,8 +70,10 @@ export function CategoriesPage() {
                 <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
                   <span className="font-medium">{c.name}</span>
                   {!c.published && <Badge>Hidden</Badge>}
+                  {c.inHeader && !c.parent && <Badge tone="amber">In the header</Badge>}
                 </p>
                 <p className="mt-0.5 text-sm text-muted">
+                  {c.parent ? 'Sub-category · ' : ''}
                   {c.productCount} product{c.productCount === 1 ? '' : 's'}
                 </p>
               </div>
@@ -92,7 +100,7 @@ export function CategoriesPage() {
               <CategoryEditor
                 key={editing === 'new' ? 'new' : editing._id}
                 category={editing === 'new' ? undefined : editing}
-                taken={(data ?? []).filter((c) => editing === 'new' || c._id !== editing._id).map((c) => c.slug)}
+                all={data ?? []}
                 onDone={(saved) => {
                   setEditing(null)
                   if (saved) reload()
@@ -106,27 +114,44 @@ export function CategoriesPage() {
   )
 }
 
-type Draft = Pick<AdminCategory, 'name' | 'intro' | 'image' | 'published'>
+type Draft = Pick<AdminCategory, 'name' | 'intro' | 'image' | 'published' | 'parent' | 'inHeader'>
 
-function CategoryEditor({ category, taken, onDone }: { category?: AdminCategory; taken: string[]; onDone: (saved: boolean) => void }) {
+function CategoryEditor({ category, all, onDone }: { category?: AdminCategory; all: AdminCategory[]; onDone: (saved: boolean) => void }) {
+  const others = all.filter((c) => c._id !== category?._id)
+  // Only main categories can hold sub-categories, and a category with its own sub-categories stays a main one
+  const mains = others.filter((c) => !c.parent)
+  const hasSubcategories = !!category && all.some((c) => c.parent === category.slug)
+  const headerFull = others.filter((c) => c.inHeader && !c.parent).length >= headerLimit
   const { run, busy } = useAction()
   const confirm = useConfirm()
-  const [draft, setDraft] = useState<Draft>(() => (category ? { name: category.name, intro: category.intro, image: category.image, published: category.published } : { name: '', intro: '', image: null, published: true }))
+  const [draft, setDraft] = useState<Draft>(() => (category
+      ? { name: category.name, intro: category.intro, image: category.image, published: category.published, parent: category.parent, inHeader: category.inHeader }
+      : { name: '', intro: '', image: null, published: true, parent: '', inHeader: false }))
   const [nameError, setNameError] = useState<string>()
   const set = <K extends keyof Draft>(key: K, value: Draft[K]) => setDraft((d) => ({ ...d, [key]: value }))
 
-  const slug = category ? category.slug : slugOf(draft.name)
+  const parent = mains.find((c) => c.slug === draft.parent)
+  // A sub-category's address starts with its main category's, as the API makes it
+  const slugFor = (name: string) => (parent ? slugOf(`${parent.slug} ${name}`) : slugOf(name))
+  const slug = category ? category.slug : draft.name.trim() ? slugFor(draft.name) : ''
 
   const save = async (e: FormEvent) => {
     e.preventDefault()
     const name = draft.name.trim()
     if (!name) return setNameError('Enter a name.')
-    if (!category && taken.includes(slugOf(name))) return setNameError('There’s already a category with this name.')
-    const body = { ...draft, name, intro: draft.intro.trim() }
+    const sameName = others.find((c) => c.parent === draft.parent && c.name.trim().toLowerCase() === name.toLowerCase())
+    if (sameName || (!category && others.some((c) => c.slug === slugFor(name)))) return setNameError(`There’s already a category with this name${parent ? ` under ${parent.name}` : ''}.`)
+    const body = { ...draft, name, intro: draft.intro.trim(), inHeader: !draft.parent && draft.inHeader }
     const ok = await confirm(
       category
         ? { title: `Save changes to ${name}?`, description: 'The website shows the change straight away.', confirmLabel: 'Save changes' }
-        : { title: `Add the category ${name}?`, description: `It gets its own page at /shop/${slugOf(name)}${draft.published ? ' and a tile on the homepage' : ', hidden until you turn on “Show on the website”'}.`, confirmLabel: 'Add category' },
+        : {
+            title: `Add the category ${name}?`,
+            description: `It gets its own page at /shop/${slugFor(name)}${
+              !draft.published ? ', hidden until you turn on “Show on the website”' : parent ? `, and a link at the top of ${parent.name}’s page` : ' and a tile on the homepage'
+            }.`,
+            confirmLabel: 'Add category',
+          },
     )
     if (!ok) return
     const result = category
@@ -139,11 +164,13 @@ function CategoryEditor({ category, taken, onDone }: { category?: AdminCategory;
     if (!category) return
     const n = category.productCount
     const products = `${n} product${n === 1 ? '' : 's'}`
+    const subs = all.filter((c) => c.parent === category.slug)
+    const subsNote = subs.length ? ` Its ${subs.length} sub-categor${subs.length === 1 ? 'y stays and becomes a main category' : 'ies stay and become main categories'}.` : ''
     const ok = await confirm({
       title: `Delete ${category.name}?`,
       description: n
-        ? `Its page and homepage tile go. Its ${products} won’t be deleted, but ${n === 1 ? 'it’s' : 'they’re'} hidden from the shop until you give ${n === 1 ? 'it' : 'them'} a new category in Products. To take the category off the website for a while instead, turn off “Show on the website”.`
-        : `Its page (/shop/${category.slug}) and homepage tile go. To take it off the website for a while instead, turn off “Show on the website”.`,
+        ? `Its page and homepage tile go. Its ${products} won’t be deleted, but ${n === 1 ? 'it’s' : 'they’re'} hidden from the shop until you give ${n === 1 ? 'it' : 'them'} a new category in Products.${subsNote} To take the category off the website for a while instead, turn off “Show on the website”.`
+        : `Its page (/shop/${category.slug}) and homepage tile go.${subsNote} To take it off the website for a while instead, turn off “Show on the website”.`,
       confirmLabel: 'Delete category',
       danger: true,
     })
@@ -170,15 +197,16 @@ function CategoryEditor({ category, taken, onDone }: { category?: AdminCategory;
         </IconButton>
       </div>
 
-      <div className="grid gap-6 overflow-y-auto px-6 py-5 sm:grid-cols-[13rem_1fr]">
-        <PhotoField
+      {/* Only main categories get a homepage tile */}
+      <div className={`grid gap-6 overflow-y-auto px-6 py-5 ${parent ? '' : 'sm:grid-cols-[13rem_1fr]'}`}>
+        {!parent && <PhotoField
           value={draft.image}
           onChange={(url) => set('image', url)}
           title="Homepage tile"
           aspect="aspect-[4/5]"
           saveNote="Save the category to keep it."
           hint="Shown under “Shop by category”. Portrait photos fit best."
-        />
+        />}
         <div className="space-y-5">
           <Field
             label="Name"
@@ -198,11 +226,29 @@ function CategoryEditor({ category, taken, onDone }: { category?: AdminCategory;
                 set('name', e.target.value)
                 setNameError(undefined)
               }}
-              placeholder="e.g. Bridal sets"
+              placeholder={parent ? 'e.g. Loom Asooke' : 'e.g. Cotton Asooke'}
               maxLength={60}
               autoFocus={!category}
               className={inputClass}
             />
+          </Field>
+          <Field
+            label="Main category"
+            hint={hasSubcategories ? 'It has sub-categories of its own, so it stays a main category.' : 'Choose one to make this a sub-category of it, e.g. Loom Asooke under Cotton Asooke.'}
+          >
+            <Select value={draft.parent || noParent} onValueChange={(v) => set('parent', v === noParent ? '' : v)} disabled={hasSubcategories}>
+              <SelectTrigger aria-label="Main category" className={`${inputClass} justify-between font-normal`}>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={noParent}>None, this is a main category</SelectItem>
+                {mains.map((c) => (
+                  <SelectItem key={c.slug} value={c.slug}>
+                    {c.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </Field>
           <Field label="Intro" hint="One line under the title on its shop page.">
             <textarea value={draft.intro} onChange={(e) => set('intro', e.target.value)} rows={3} maxLength={300} className={`${inputClass} resize-y`} />
@@ -211,8 +257,21 @@ function CategoryEditor({ category, taken, onDone }: { category?: AdminCategory;
             checked={draft.published}
             onChange={(v) => set('published', v)}
             label="Show on the website"
-            hint="When off, the category and its products are hidden from the shop."
+            hint={parent ? 'When off, the sub-category and its products are hidden from the shop.' : 'When off, the category, its sub-categories and their products are hidden from the shop.'}
           />
+          {!parent && (
+            <Toggle
+              checked={draft.inHeader}
+              onChange={(v) => set('inHeader', v)}
+              disabled={!draft.inHeader && headerFull}
+              label="Link in the header"
+              hint={
+                !draft.inHeader && headerFull
+                  ? `The header has room for ${headerLimit} categories and both are taken. Turn it off on one of them first.`
+                  : `Puts it beside “Shop” at the top of every page, and in the footer (room for ${headerLimit}). It appears once it has products.`
+              }
+            />
+          )}
         </div>
       </div>
 

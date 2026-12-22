@@ -5,22 +5,12 @@ import { Checkbox } from '../components/Checkbox'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/Select'
 import { Toggle } from '../components/Toggle'
 import { PageBanner, ProductList } from '../components/ui'
-import {
-  audiences,
-  formatPrice,
-  isAudience,
-  isFor,
-  swatchClass,
-  type AudienceSlug,
-  type CategorySlug,
-  type Colour,
-  type Product,
-} from '../data/catalog'
+import { formatPrice, swatchClass, type Category, type CategorySlug, type Colour, type Product } from '../data/catalog'
 import { useShop } from '../state/shop'
-import { useStorefront } from '../state/storefront'
+import { inCategory, useStorefront } from '../state/storefront'
 import { NotFoundPage } from './NotFound'
 
-// ---- Filter model: everything lives in the URL (?for=women&cat=gele,ipele&colour=Gold&price=under-50&sort=price-asc)
+// ---- Filter model: everything lives in the URL (?cat=cotton-asooke,kente-asooke&colour=Gold&price=under-50&sort=price-asc)
 
 const priceBands = [
   { key: 'under-50', min: 0, max: 50000 },
@@ -39,16 +29,16 @@ const sorts = {
 }
 type SortKey = keyof typeof sorts
 
-type Filters = { for: AudienceSlug[]; cat: CategorySlug[]; colour: Colour[]; price: PriceKey[] }
+type Filters = { cat: CategorySlug[]; colour: Colour[]; price: PriceKey[] }
 type Group = keyof Filters
-const emptyFilters: Filters = { for: [], cat: [], colour: [], price: [] }
+const emptyFilters: Filters = { cat: [], colour: [], price: [] }
 
 const readList = <T extends string>(params: URLSearchParams, key: string, allowed: readonly T[]) =>
   (params.get(key) ?? '').split(',').filter((v): v is T => (allowed as readonly string[]).includes(v))
 
-const matches = (p: Product, f: Filters) =>
-  (f.for.length === 0 || f.for.some((a) => isFor(p, a))) &&
-  (f.cat.length === 0 || f.cat.includes(p.category)) &&
+// A main category takes in its sub-categories' pieces
+const matches = (p: Product, f: Filters, categories: Category[]) =>
+  (f.cat.length === 0 || f.cat.some((slug) => inCategory(p, slug, categories))) &&
   (f.colour.length === 0 || f.colour.some((c) => p.colours.includes(c))) &&
   (f.price.length === 0 || f.price.some((k) => {
     const band = priceBands.find((b) => b.key === k)!
@@ -79,11 +69,12 @@ function CheckRow({ label, count, checked, onChange }: { label: ReactNode; count
 
 function FilterPanel({ filters, toggle }: { filters: Filters; toggle: (g: Group, v: string) => void }) {
   const { currency } = useShop()
-  const { products: allProducts, categories } = useStorefront()
+  const { products: allProducts, categories, mainCategories, subcategoriesOf, productsIn } = useStorefront()
   // How many pieces this option would show, given the other groups' choices
-  // Categories with nothing in them yet stay out of the list (unless ticked, e.g. from a link)
-  const shownCategories = categories.filter((c) => allProducts.some((p) => p.category === c.slug) || filters.cat.includes(c.slug))
-  const count = (g: Group, v: string) => allProducts.filter((p) => matches(p, { ...filters, [g]: [v] } as Filters)).length
+  const count = (g: Group, v: string) => allProducts.filter((p) => matches(p, { ...filters, [g]: [v] } as Filters, categories)).length
+  // Categories with nothing in them yet stay out of the list (unless ticked, e.g. from a link); sub-categories sit under their main one
+  const listed = (c: Category) => productsIn(c.slug).length > 0 || filters.cat.includes(c.slug)
+  const shownCategories = mainCategories.filter(listed)
 
   const priceLabel = (b: (typeof priceBands)[number]) =>
     b.min === 0
@@ -94,16 +85,23 @@ function FilterPanel({ filters, toggle }: { filters: Filters; toggle: (g: Group,
 
   return (
     <div>
-      <FilterGroup title="For">
-        {(Object.keys(audiences) as AudienceSlug[]).map((a) => (
-          <CheckRow key={a} label={a === 'women' ? 'Women' : 'Men'} count={count('for', a)} checked={filters.for.includes(a)} onChange={() => toggle('for', a)} />
-        ))}
-      </FilterGroup>
       {shownCategories.length > 0 && (
         <FilterGroup title="Category">
-          {shownCategories.map((c) => (
-            <CheckRow key={c.slug} label={c.name} count={count('cat', c.slug)} checked={filters.cat.includes(c.slug)} onChange={() => toggle('cat', c.slug)} />
-          ))}
+          {shownCategories.map((c) => {
+            const subs = subcategoriesOf(c.slug).filter(listed)
+            return (
+              <div key={c.slug}>
+                <CheckRow label={c.name} count={count('cat', c.slug)} checked={filters.cat.includes(c.slug)} onChange={() => toggle('cat', c.slug)} />
+                {subs.length > 0 && (
+                  <div className="ml-3 border-l border-seam pl-4">
+                    {subs.map((s) => (
+                      <CheckRow key={s.slug} label={s.name} count={count('cat', s.slug)} checked={filters.cat.includes(s.slug)} onChange={() => toggle('cat', s.slug)} />
+                    ))}
+                  </div>
+                )}
+              </div>
+            )
+          })}
         </FilterGroup>
       )}
       <FilterGroup title="Colour">
@@ -138,17 +136,16 @@ function FilterPanel({ filters, toggle }: { filters: Filters; toggle: (g: Group,
 
 // ---- Page
 
-/** /shop, /shop/:category and /shop/women|men. The path pre-ticks a filter; any change moves to /shop?… with the full filter set. */
+/** /shop and /shop/:category (a main category or a sub-category). The path pre-ticks a filter; any change moves to /shop?… with the full filter set. */
 export function CollectionPage() {
   const { category: slug } = useParams()
   const [params] = useSearchParams()
   const navigate = useNavigate()
   const { currency } = useShop()
-  const { products: allProducts, loading: storeLoading, categories, categoryBySlug } = useStorefront()
+  const { products: allProducts, loading: storeLoading, categories, categoryBySlug, parentOf, subcategoriesOf, productsIn } = useStorefront()
   const [sheetOpen, setSheetOpen] = useState(false)
 
   const pathCategory = categoryBySlug(slug)
-  const pathAudience = isAudience(slug) ? slug : undefined
 
   // Close the mobile sheet with Escape
   useEffect(() => {
@@ -158,16 +155,15 @@ export function CollectionPage() {
     return () => document.removeEventListener('keydown', onKey)
   }, [sheetOpen])
 
-  if (slug && !pathCategory && !pathAudience) return storeLoading ? <div aria-busy="true" className="min-h-[70svh]" /> : <NotFoundPage />
+  if (slug && !pathCategory) return storeLoading ? <div aria-busy="true" className="min-h-[70svh]" /> : <NotFoundPage />
 
   const filters: Filters = {
-    for: [...new Set([...(pathAudience ? [pathAudience] : []), ...readList(params, 'for', ['women', 'men'] as const)])],
     cat: [...new Set([...(pathCategory ? [pathCategory.slug] : []), ...readList(params, 'cat', categories.map((c) => c.slug))])],
     colour: readList(params, 'colour', colourList),
     price: readList(params, 'price', priceBands.map((b) => b.key)),
   }
   const sortKey = (params.get('sort') as SortKey | null) ?? 'featured'
-  const shown = (sorts[sortKey] ?? sorts.featured).sort(allProducts.filter((p) => matches(p, filters)))
+  const shown = (sorts[sortKey] ?? sorts.featured).sort(allProducts.filter((p) => matches(p, filters, categories)))
 
   const go = (next: Filters, sort: string = sortKey) => {
     const q = new URLSearchParams()
@@ -181,18 +177,15 @@ export function CollectionPage() {
     go({ ...filters, [g]: list.includes(v) ? list.filter((x) => x !== v) : [...list, v] } as Filters)
   }
 
-  // Title: a single category or audience reads as its own page
+  // Title: a single category reads as its own page
   const activeCount = Object.values(filters).reduce((n, l) => n + l.length, 0)
-  const only = activeCount === 1
-  const heading =
-    only && filters.cat.length === 1
-      ? categoryBySlug(filters.cat[0])
-      : only && filters.for.length === 1
-        ? audiences[filters.for[0]]
-        : undefined
+  const heading = activeCount === 1 && filters.cat.length === 1 ? categoryBySlug(filters.cat[0]) : undefined
+  const headingParent = parentOf(heading)
+  // On a category page: its main category's sub-categories as quick links ("All" is the main category)
+  const family = heading ? (headingParent ?? heading) : undefined
+  const familyLinks = family ? subcategoriesOf(family.slug).filter((c) => productsIn(c.slug).length > 0) : []
 
   const chips: { label: string; group: Group; value: string }[] = [
-    ...filters.for.map((v) => ({ label: audiences[v].name, group: 'for' as const, value: v })),
     ...filters.cat.map((v) => ({ label: categoryBySlug(v)?.name ?? v, group: 'cat' as const, value: v })),
     ...filters.colour.map((v) => ({ label: v, group: 'colour' as const, value: v })),
     ...filters.price.map((v) => {
@@ -228,7 +221,7 @@ export function CollectionPage() {
       <PageBanner
         eyebrow="Shop"
         title={heading ? heading.name : 'Shop All'}
-        subline={heading ? heading.intro : 'Every piece is handwoven to order. Explore the collection. Find your perfect weave.'}
+        subline={heading ? heading.intro || headingParent?.intro || '' : 'Every piece is handwoven to order. Explore the collection. Find your perfect weave.'}
         photo="shop-banner"
         brief="Close-up of black, purple and orange patterned aṣọ-òkè with a fringed edge"
         focal="object-center"
@@ -252,6 +245,16 @@ export function CollectionPage() {
                   </Link>
                 </li>
                 <li aria-hidden="true">/</li>
+                {headingParent && (
+                  <>
+                    <li>
+                      <Link to={`/shop/${headingParent.slug}`} className={`hover:text-ink hover:underline ${focus}`}>
+                        {headingParent.name}
+                      </Link>
+                    </li>
+                    <li aria-hidden="true">/</li>
+                  </>
+                )}
                 <li aria-current="page" className="text-ink">
                   {heading.name}
                 </li>
@@ -270,6 +273,27 @@ export function CollectionPage() {
           <div className="hidden lg:block">{sortControl}</div>
         </div>
       </div>
+
+      {family && familyLinks.length > 0 && (
+        <nav aria-label={`${family.name} categories`} className={`${container} pt-2 pb-4`}>
+          <ul className="-mx-1 flex gap-x-6 overflow-x-auto px-1 pb-1 text-ui [scrollbar-width:none]">
+            {[{ slug: family.slug, name: `All ${family.name}` }, ...familyLinks].map((c) => {
+              const current = c.slug === heading?.slug
+              return (
+                <li key={c.slug} className="shrink-0">
+                  <Link
+                    to={`/shop/${c.slug}`}
+                    aria-current={current ? 'page' : undefined}
+                    className={`block py-1 underline-offset-[6px] ${current ? 'text-ink underline decoration-gold decoration-2' : 'text-muted hover:text-ink'} ${focus}`}
+                  >
+                    {c.name}
+                  </Link>
+                </li>
+              )
+            })}
+          </ul>
+        </nav>
+      )}
 
       <div className={`${container} ${pageBottom}`}>
         {/* Mobile: filter button and sort */}

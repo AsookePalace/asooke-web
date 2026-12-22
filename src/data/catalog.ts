@@ -1,5 +1,5 @@
-// The catalogue's fixed lists (types and colours). Products and categories come from the
-// API (VITE_API_URL) and are managed in the admin; there are no built-in products. Types and colours here must match
+// The catalogue's fixed lists (colours). Products and categories come from the
+// API (VITE_API_URL) and are managed in the admin; there are no built-in products. Colours here must match
 // the API's (asooke-api/src/config/catalog.ts). `starterCategories` is only used when there's no API.
 
 export type Currency = 'NGN' | 'GBP' | 'USD'
@@ -23,6 +23,10 @@ export type Category = {
   intro: string
   /** The homepage tile photo, uploaded in the admin */
   image?: string | null
+  /** The main category this one sits under (its slug), e.g. Loom Asooke under Cotton Asooke; '' or missing for a main category */
+  parent?: CategorySlug
+  /** A main category with a link in the header */
+  inHeader?: boolean
   /** What the tile photo should show; the placeholder's caption and the photo's alt text */
   brief: string
 }
@@ -49,25 +53,11 @@ export const swatchClass: Record<Colour, string> = {
   Orange: 'bg-cloth-orange',
 }
 
-/** Kind of piece, used by the filter on listing pages */
-export type Kind = 'gele' | 'ipele' | 'set' | 'agbada-fila'
-
-export const kindLabels: Record<Kind, string> = {
-  gele: 'Gele',
-  ipele: 'Ipele',
-  set: 'Sets',
-  'agbada-fila': 'Agbada and fila',
-}
-
-/** Who a piece is listed for: "For women", "For men", or both. */
-export type ProductAudience = 'women' | 'men' | 'both'
-
 export type Product = {
   /** The web address part, e.g. "alaari-gele" in /product/alaari-gele */
   id: string
   name: string
   category: CategorySlug
-  kind: Kind
   price: number
   /** Shown after the price, e.g. "per guest" */
   priceNote?: string
@@ -77,25 +67,12 @@ export type Product = {
   /** What's included, e.g. "2.5 yards" */
   size: string
   description: string
-  audience: ProductAudience
   /** The product photo, uploaded in the admin. Without one, a photo from src/assets/brand/<id>.jpg or a placeholder. */
   image?: string | null
   /** What the photo should show; the placeholder's caption and the photo's alt text */
   brief: string
 }
 
-
-export type AudienceSlug = 'women' | 'men'
-
-/** "For women" / "For men" collections, used in the header, footer and shop page */
-export const audiences: Record<AudienceSlug, { name: string; intro: string }> = {
-  women: { name: 'For Women', intro: 'Gèlè, Ìpèlè and Ìró, alongside beautifully coordinated Aṣọ Ẹbí sets for female guests.' },
-  men: { name: 'For Men', intro: 'Agbádá fabrics and Fìlà, with matching Aṣọ Ẹbí sets for male guests.' },
-}
-
-/** Whether a piece is listed under "For women" or "For men". Pieces for both show in each. */
-export const isFor = (p: Product, audience: AudienceSlug) => p.audience === audience || p.audience === 'both'
-export const isAudience = (slug: string | undefined): slug is AudienceSlug => slug === 'women' || slug === 'men'
 
 /** Turn ["gold", "wine", "emerald"] into "gold, wine and emerald" */
 export const listNames = (names: string[]) =>
