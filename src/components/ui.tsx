@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
-import { formatPrice, listNames, maxQuantity, swatchClass, type Colour, type Product } from '../data/catalog'
+import { formatPrice, listNames, maxQuantity, swatchClass, type Colour, type Product, isMadeToOrder } from '../data/catalog'
 import { photoFor } from '../data/photos'
 import { useShop } from '../state/shop'
 import { afterTitle, container, focus, gutter, lightButton, sectionTitle, sectionTitleSmall, sectionY } from './layout'
@@ -206,6 +206,7 @@ export function ProductCard({ product: p }: { product: Product }) {
         <div className="relative">
           <PhotoSlot brief={p.brief} src={p.image ?? photoFor(p.id)} backdrop briefAtBottom className="aspect-[8/9] transition-[filter] group-hover:brightness-95" />
           {p.isNew && <span className="absolute top-3 right-3 bg-brass px-2 py-0.5 text-xs font-medium text-wine-deep">New</span>}
+          {isMadeToOrder(p) && <span className="absolute top-3 left-3 bg-cream px-2 py-0.5 text-xs font-medium text-ink">Made to Order</span>}
         </div>
 
         <div className="mt-3 flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-3">

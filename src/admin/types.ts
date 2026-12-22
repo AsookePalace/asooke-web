@@ -14,6 +14,8 @@ export type AdminProduct = {
   newIn: boolean
   published: boolean
   position: number
+  /** How many are ready to send; null: not set yet (products added before quantities existed) */
+  stock: number | null
   updatedAt: string
 }
 
@@ -51,7 +53,7 @@ export type Order = {
   delivery: { address: string; city: string; country: string; option?: string }
   eventDate: string
   notes: string
-  items: { slug: string; name: string; colour: string; quantity: number; unitPrice: number; priceNote: string; image: string | null }[]
+  items: { slug: string; name: string; colour: string; quantity: number; unitPrice: number; priceNote: string; image: string | null; fromStock?: number; madeToOrder?: number }[]
   subtotal: number
   /** Null until the team adds it */
   deliveryFee: number | null

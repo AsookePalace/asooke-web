@@ -65,6 +65,8 @@ export type Product = {
   /** What's included, e.g. "2.5 yards" */
   size: string
   description: string
+  /** How many are ready to send (set in the admin). 0: made to order. null or missing: not counted. */
+  stock?: number | null
   /** The product photo, uploaded in the admin. Without one, a photo from src/assets/brand/<id>.jpg or a placeholder. */
   image?: string | null
   /** What the photo should show; the placeholder's caption and the photo's alt text */
@@ -79,6 +81,22 @@ export const collections = {
 } as const
 export type CollectionSlug = keyof typeof collections
 export const isCollection = (slug: string | undefined): slug is CollectionSlug => !!slug && slug in collections
+
+/** Whether a piece is out of stock and has to be woven before it's sent (customers can still order it). */
+export const isMadeToOrder = (p: Product) => p.stock === 0
+
+/** For a bag line: how many come from stock and how many have to be made (everything's ready when stock isn't counted). */
+export const stockSplit = (p: Product, quantity: number) => {
+  if (p.stock === null || p.stock === undefined) return { ready: quantity, toMake: 0 }
+  const ready = Math.min(p.stock, quantity)
+  return { ready, toMake: quantity - ready }
+}
+
+/** "Made to order", or "2 ready now, 1 made to order"; '' when everything is ready. */
+export const stockNote = (p: Product, quantity: number) => {
+  const { ready, toMake } = stockSplit(p, quantity)
+  return toMake === 0 ? '' : ready === 0 ? 'Made to order' : `${ready} ready now, ${toMake} made to order`
+}
 
 /** Turn ["gold", "wine", "emerald"] into "gold, wine and emerald" */
 export const listNames = (names: string[]) =>

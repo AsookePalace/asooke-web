@@ -28,6 +28,7 @@ const blank: Draft = {
   newIn: true,
   published: true,
   position: 0,
+  stock: null,
 }
 
 const priceNoteLabels = { '': 'Each', 'per guest': 'Per guest (aso ebi)', 'per pair': 'Per pair' } as const
@@ -67,6 +68,7 @@ function Editor({ product, categories }: { product?: AdminProduct; categories: A
     if (!(draft.price > 0)) problems.price = 'Enter a price in naira.'
     if (!draft.category) problems.category = 'Choose a category.'
     if (draft.colours.length === 0) problems.colours = 'Choose at least one colour.'
+    if (draft.stock === null) problems.stock = 'Enter how many are available. Enter 0 if none: customers can still order it, made to order.'
     setErrors(problems)
     if (Object.keys(problems).length) {
       toast.error('Check the highlighted fields.')
@@ -170,7 +172,7 @@ function Editor({ product, categories }: { product?: AdminProduct; categories: A
             </div>
           </Panel>
 
-          <Panel title="Price">
+          <Panel title="Price and stock">
             <div className="grid gap-5 sm:grid-cols-2">
               <Field label="Price in naira" error={errors.price}>
                 <div className="relative">
@@ -186,6 +188,22 @@ function Editor({ product, categories }: { product?: AdminProduct; categories: A
               </Field>
               <Field label="Priced" hint={draft.priceNote === 'per guest' ? 'Aso ebi: customers order for 10 guests or more.' : undefined}>
                 <Choice value={draft.priceNote || 'each'} onChange={(v) => set('priceNote', (v === 'each' ? '' : v) as Draft['priceNote'])} options={Object.entries(priceNoteLabels).map(([value, label]) => ({ value: value || 'each', label }))} label="Priced" />
+              </Field>
+              <Field
+                label="Available quantity"
+                error={errors.stock}
+                hint="How many are ready to send. It goes down by itself as people order, and back up if an order is cancelled. At 0 customers can still order it: it shows as made to order."
+              >
+                <input
+                  inputMode="numeric"
+                  value={draft.stock === null ? '' : String(draft.stock)}
+                  onChange={(e) => {
+                    const digits = e.target.value.replace(/\D/g, '')
+                    set('stock', digits === '' ? null : Math.min(Number(digits), 1_000_000))
+                  }}
+                  placeholder="e.g. 5"
+                  className={`${inputClass} tabular-nums`}
+                />
               </Field>
             </div>
           </Panel>

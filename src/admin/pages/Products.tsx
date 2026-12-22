@@ -101,6 +101,9 @@ export function ProductsPage() {
                     {naira(p.price)}
                     {p.priceNote && <span className="text-muted"> {p.priceNote}</span>}
                   </p>
+                  <p className={`mt-0.5 text-sm ${p.stock === null ? 'text-warn' : 'text-muted'}`}>
+                    {p.stock === null ? 'Quantity not set' : p.stock === 0 ? 'Out of stock (made to order)' : `${p.stock} available`}
+                  </p>
                   <span className="mt-2 flex gap-1" aria-label={p.colours.join(', ')}>
                     {p.colours.map((c) => (
                       <span key={c} title={c} className={`size-3 rounded-full ring-1 ring-ink/10 ${swatchClass[c]}`} />

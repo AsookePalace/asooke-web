@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router'
 import { ChoiceRows } from '../components/ChoiceRows'
 import { container, fieldHint, fieldInput, fieldLabel, focus, pageBottom, primaryButton, textLink } from '../components/layout'
 import { PageHeader } from '../components/ui'
-import { formatPrice } from '../data/catalog'
+import { formatPrice, stockNote } from '../data/catalog'
 import { newRequestKey } from '../lib/requestKey'
 import { api, ApiError, apiConfigured, errorText } from '../lib/api'
 import { useShop } from '../state/shop'
@@ -87,7 +87,7 @@ export function CheckoutPage() {
     if (!apiConfigured) {
       const text = [
         `Hello Asòòkè Palace, I’d like to order:`,
-        ...lines.map((l) => `• ${l.product.name} (${l.colour}) × ${l.quantity}`),
+        ...lines.map((l) => `• ${l.product.name} (${l.colour}) × ${l.quantity}${stockNote(l.product, l.quantity) ? ` (${stockNote(l.product, l.quantity).toLowerCase()})` : ''}`),
         `Subtotal: ${formatPrice(subtotal, 'NGN')}`,
         '',
         `Name: ${details.customer.name}`,
@@ -256,6 +256,7 @@ export function CheckoutPage() {
                   {l.product.name}
                   <span className="block text-sm text-muted">
                     {l.colour} · {l.quantity} {l.product.priceNote === 'per guest' ? 'guests' : l.quantity === 1 ? 'piece' : 'pieces'}
+                    {stockNote(l.product, l.quantity) && ` · ${stockNote(l.product, l.quantity)}`}
                   </span>
                 </span>
                 <span className="shrink-0 tabular-nums">{formatPrice(l.product.price * l.quantity, currency)}</span>

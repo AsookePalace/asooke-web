@@ -2,7 +2,7 @@ import { Link } from 'react-router'
 import { container, focus, pageBottom, primaryButton, textLink } from '../components/layout'
 import { PhotoSlot } from '../components/PhotoSlot'
 import { PageHeader, QuantityStepper } from '../components/ui'
-import { asoEbiMinimum, formatPrice, swatchClass } from '../data/catalog'
+import { asoEbiMinimum, formatPrice, swatchClass, stockNote, stockSplit } from '../data/catalog'
 import { photoFor } from '../data/photos'
 import { useShop } from '../state/shop'
 import { useBagLines } from '../state/useBagLines'
@@ -13,6 +13,8 @@ import { ColourHelp } from '../components/ColourHelp'
 export function BagPage() {
   const { currency, setQuantity, removeFromBag } = useShop()
   const { lines, subtotal, hasAsoEbi, unavailable } = useBagLines()
+  // Lines whose pieces are all in stock (products with a quantity set, and enough of it)
+  const readyCount = lines.filter((l) => l.product.stock != null && stockSplit(l.product, l.quantity).toMake === 0).length
   const { deliveryOptions } = useStorefront()
 
   if (lines.length === 0) {
@@ -65,6 +67,11 @@ export function BagPage() {
                       <p className="mt-1 text-sm text-muted tabular-nums">
                         {formatPrice(l.product.price, currency)} {l.product.priceNote ?? 'each'}
                       </p>
+                      {stockNote(l.product, l.quantity) && (
+                        <p className="mt-1 text-sm">
+                          {stockNote(l.product, l.quantity)} <span className="text-muted">(3 to 4 weeks)</span>
+                        </p>
+                      )}
                     </div>
                     <p className="text-ui tabular-nums sm:text-right">{formatPrice(l.product.price * l.quantity, currency)}</p>
                   </div>
@@ -100,7 +107,9 @@ export function BagPage() {
             </div>
           </dl>
           <p className="mt-6 border-t border-seam pt-6 text-sm/relaxed text-muted">
-            Every piece is woven to order. Allow 3 to 4 weeks{hasAsoEbi ? ', or about 6 weeks for aso ebi,' : ''} before dispatch.
+            {readyCount === lines.length && !hasAsoEbi
+              ? 'Everything in your bag is in stock and ready to send.'
+              : `${readyCount > 0 ? 'Pieces in stock are ready to send. Anything woven to order takes' : 'Every piece is woven to order. Allow'} 3 to 4 weeks${hasAsoEbi ? ', or about 6 weeks for aso ebi,' : ''} before dispatch.`}
           </p>
           <Link to="/checkout" className={`${primaryButton} mt-6 w-full`}>
             Check out

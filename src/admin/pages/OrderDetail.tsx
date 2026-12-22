@@ -93,6 +93,11 @@ function OrderView({ order, onSaved }: { order: Order; onSaved: (o: Order) => vo
                     <span className="block text-sm text-muted">
                       {i.colour} · {i.quantity} {i.priceNote === 'per guest' ? 'guests' : i.priceNote === 'per pair' ? 'pairs' : i.quantity === 1 ? 'piece' : 'pieces'} × {naira(i.unitPrice)}
                     </span>
+                    {!!i.madeToOrder && (
+                      <span className="mt-1 block">
+                        <Badge tone="amber">{i.madeToOrder >= i.quantity ? 'Made to order' : `${i.madeToOrder} made to order, ${i.quantity - i.madeToOrder} from stock`}</Badge>
+                      </span>
+                    )}
                   </span>
                   <span className="tabular-nums">{naira(i.unitPrice * i.quantity)}</span>
                 </li>

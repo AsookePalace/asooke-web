@@ -5,7 +5,7 @@ import { ColourHelp } from '../components/ColourHelp'
 import { PhotoSlot } from '../components/PhotoSlot'
 import { RadioGroup, RadioGroupItem } from '../components/RadioGroup'
 import { PageHeader, ProductSection, QuantityStepper } from '../components/ui'
-import { asoEbiMinimum, formatPrice, swatchClass, type Colour } from '../data/catalog'
+import { asoEbiMinimum, formatPrice, swatchClass, type Colour, isMadeToOrder } from '../data/catalog'
 import { photoFor } from '../data/photos'
 import { useShop } from '../state/shop'
 import { useStorefront } from '../state/storefront'
@@ -40,7 +40,13 @@ function ProductView({ productId }: { productId: string }) {
   const [guests, setGuests] = useState(asoEbiMinimum)
   const [added, setAdded] = useState(false)
 
-  const leadTime = isAsoEbi ? 'Woven in one batch for your party. Allow about 6 weeks.' : 'Woven to order. Ready to send in 3 to 4 weeks.'
+  const madeToOrder = isMadeToOrder(p)
+  const inStock = !!p.stock && p.stock > 0
+  const leadTime = isAsoEbi
+    ? 'Woven in one batch for your party. Allow about 6 weeks.'
+    : inStock
+      ? 'In stock and ready to send.'
+      : 'Woven to order. Ready to send in 3 to 4 weeks.'
   const about = [
     { title: 'What’s included', body: p.size },
     {
@@ -80,6 +86,12 @@ function ProductView({ productId }: { productId: string }) {
             {formatPrice(p.price, currency)}
             {p.priceNote && <span className="text-base text-muted"> {p.priceNote}</span>}
           </p>
+          {inStock && <p className="mt-2 text-sm">{p.stock} available</p>}
+          {madeToOrder && (
+            <p className="mt-3 border-l-2 border-brass pl-3 text-sm">
+              <span className="font-medium">Out of stock, made to order.</span> You can still order it and we’ll weave it for you.
+            </p>
+          )}
 
           <form
             className="mt-8"
