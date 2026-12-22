@@ -56,6 +56,9 @@ function Editor({ product, categories }: { product?: AdminProduct; categories: A
   const [draft, setDraft] = useState<Draft>(() => (product ? { ...product } : { ...blank, category: categoryTree(categories)[0]?.slug ?? '' }))
   const [errors, setErrors] = useState<Partial<Record<keyof Draft, string>>>({})
   const [savedName, setSavedName] = useState(product?.name ?? '')
+  // The quantity as last loaded from the server. Orders change it while the page is open, so a save only sends the
+  // quantity when it was changed here, with this figure: the server refuses it if a sale happened in between.
+  const [shownStock, setShownStock] = useState(product?.stock ?? null)
   const set = <K extends keyof Draft>(key: K, value: Draft[K]) => {
     setDraft((d) => ({ ...d, [key]: value }))
     setErrors((e) => ({ ...e, [key]: undefined }))
@@ -74,7 +77,9 @@ function Editor({ product, categories }: { product?: AdminProduct; categories: A
       toast.error('Check the highlighted fields.')
       return
     }
-    const body = { ...draft, name: draft.name.trim() }
+    const { stock, ...fields } = draft
+    const stockChanged = !product || stock !== shownStock
+    const body = { ...fields, name: draft.name.trim(), ...(stockChanged ? { stock, ...(product ? { expectedStock: shownStock } : {}) } : {}) }
     const ok = await confirm(
       product
         ? { title: `Save changes to ${body.name}?`, description: draft.published ? 'The website shows the change straight away.' : 'It stays hidden from the website until you turn on “Show on the website”.', confirmLabel: 'Save changes' }
@@ -84,7 +89,19 @@ function Editor({ product, categories }: { product?: AdminProduct; categories: A
     const result = product
       ? await run(() => adminApi<AdminProduct>(`/products/${product._id}`, { method: 'PATCH', body }), 'Saved. The website shows the change straight away.')
       : await run(() => adminApi<AdminProduct>('/products', { method: 'POST', body }), 'Product added.')
-    if (result.ok) setSavedName(result.data.name)
+    if (result.ok) {
+      setSavedName(result.data.name)
+      // Orders may have changed the quantity since the page opened: show what it is now
+      setShownStock(result.data.stock)
+      setDraft((d) => ({ ...d, stock: result.data.stock }))
+    }
+    if (!result.ok && result.code === 'STALE_STOCK' && product) {
+      const fresh = await adminApi<AdminProduct>(`/products/${product._id}`).catch(() => null)
+      if (fresh) {
+        setShownStock(fresh.stock)
+        setErrors((e) => ({ ...e, stock: `An order came in while you were editing: ${fresh.stock ?? 'no quantity'} available now. Check the number and save again.` }))
+      }
+    }
     if (result.ok && !product) navigate(`/admin/products/${result.data._id}`, { replace: true })
   }
 
