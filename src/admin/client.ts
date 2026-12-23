@@ -1,5 +1,5 @@
 // Calls to the Asòòkè Palace API as the signed-in admin.
-import { api, API_BASE, ApiError } from '../lib/api'
+import { api, apiBase, ApiError } from '../lib/api'
 import { clearSession, getSession } from './session'
 
 /** Thrown when there's no session, or the API says it has ended. The admin then shows the sign-in page. */
@@ -34,7 +34,7 @@ export function adminUpload<T>(path: string, file: Blob, onProgress?: (fraction:
   const token = requireToken()
   return new Promise<T>((resolve, reject) => {
     const xhr = new XMLHttpRequest()
-    xhr.open('POST', `${API_BASE}/api/v1/admin${path}`)
+    xhr.open('POST', `${apiBase()}/api/v1/admin${path}`)
     xhr.setRequestHeader('Authorization', `Bearer ${token}`)
     xhr.responseType = 'json'
     xhr.upload.onprogress = (e) => e.lengthComputable && onProgress?.(e.loaded / e.total)
@@ -59,7 +59,7 @@ export async function adminDownload(path: string) {
   const token = requireToken()
   let response: Response
   try {
-    response = await fetch(`${API_BASE}/api/v1/admin${path}`, { headers: { Authorization: `Bearer ${token}` } })
+    response = await fetch(`${apiBase()}/api/v1/admin${path}`, { headers: { Authorization: `Bearer ${token}` } })
   } catch {
     throw new ApiError(0, 'We couldn’t reach the server just now. Check your connection and try again.', 'NETWORK')
   }
