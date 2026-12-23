@@ -113,8 +113,14 @@ function Categories() {
 }
 
 export function HomePage() {
-  // Aso ebi = pieces priced per guest, whatever category they're in
-  const asoEbiProducts = useStorefront().products.filter((p) => p.priceNote === 'per guest').slice(0, 8)
+  // Aso ebi = pieces priced per guest, whatever category they're in. Until there are any, the row shows the latest
+  // pieces under its own title (the user asked for this rather than blank cards), and switches back by itself.
+  const { products } = useStorefront()
+  const asoEbi = products.filter((p) => p.priceNote === 'per guest')
+  const hasAsoEbi = asoEbi.length > 0
+  const row = hasAsoEbi
+    ? { title: 'Shop Aso Ebi', products: asoEbi.slice(0, 8), link: '/shop/aso-ebi' }
+    : { title: 'Latest Pieces', products: products.slice(0, 8), link: '/shop' }
   return (
     <>
       <Hero />
@@ -124,7 +130,7 @@ export function HomePage() {
         eyebrow="Aso ebi"
         title="Dress the Whole Party"
         subline="Matching cloth for 10 guests or more"
-        cta={{ to: '/shop/aso-ebi', label: 'Shop' }}
+        cta={{ to: hasAsoEbi ? '/shop/aso-ebi' : '/shop', label: 'Shop' }}
         brief="A family in matching green, cream and gold striped aṣọ-òkè: a couple on a sofa beside a mother and her three daughters"
         photo="banner-aso-ebi"
         textAt="bottom-left"
@@ -133,9 +139,9 @@ export function HomePage() {
       />
       <ProductSection
         id="shop-aso-ebi"
-        title="Shop Aso Ebi"
-        products={asoEbiProducts}
-        links={[{ label: 'View All', to: '/shop/aso-ebi' }]}
+        title={row.title}
+        products={row.products}
+        links={[{ label: 'View All', to: row.link }]}
         keepSpace
       />
       <Banner
