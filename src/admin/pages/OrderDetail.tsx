@@ -10,6 +10,7 @@ import { OrderMoney } from './OrderMoney'
 import { Badge, Button, Field, LoadError, Loading, Modal, Panel } from '../ui'
 import { button, inputClass } from '../styles'
 import { day, naira, when } from '../format'
+import { shownImage } from '../../lib/media'
 
 export function OrderDetailPage() {
   const { id = '' } = useParams()
@@ -87,7 +88,7 @@ function OrderView({ order, onSaved }: { order: Order; onSaved: (o: Order) => vo
             <ul className="-my-3 divide-y divide-seam">
               {order.items.map((i, n) => (
                 <li key={n} className="flex items-center gap-4 py-3">
-                  {i.image ? <img src={i.image} alt="" className="size-14 shrink-0 rounded object-cover" /> : <span className="size-14 shrink-0 rounded bg-shelf" aria-hidden="true" />}
+                  {i.image ? <img src={shownImage(i.image)} alt="" className="size-14 shrink-0 rounded object-cover" /> : <span className="size-14 shrink-0 rounded bg-shelf" aria-hidden="true" />}
                   <span className="min-w-0 flex-1">
                     <span className="block font-medium">{i.name}</span>
                     <span className="block text-sm text-muted">

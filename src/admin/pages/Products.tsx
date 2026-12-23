@@ -10,6 +10,7 @@ import { fallsUnder } from '../categoryTree'
 import { Badge, Empty, LoadError, Loading, PageTitle } from '../ui'
 import { button, focusRing, inputClass } from '../styles'
 import { naira } from '../format'
+import { shownImage } from '../../lib/media'
 
 /** Every product, live or hidden, as a grid of cards. */
 export function ProductsPage() {
@@ -76,7 +77,7 @@ export function ProductsPage() {
               <Link to={`/admin/products/${p._id}`} className={`group block overflow-hidden rounded-lg border border-seam bg-paper transition-colors hover:border-ink ${focusRing}`}>
                 <div className="relative aspect-[8/9] bg-stone">
                   {p.image ? (
-                    <img src={p.image} alt="" loading="lazy" className={`size-full object-cover ${p.published ? '' : 'opacity-50'}`} />
+                    <img src={shownImage(p.image)} alt="" loading="lazy" className={`size-full object-cover ${p.published ? '' : 'opacity-50'}`} />
                   ) : (
                     <span className="grid size-full place-items-center text-center text-xs text-muted">
                       <span>

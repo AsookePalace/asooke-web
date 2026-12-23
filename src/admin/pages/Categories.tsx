@@ -12,6 +12,7 @@ import type { AdminCategory } from '../types'
 import { Badge, Button, Empty, Field, IconButton, LoadError, Loading, PageTitle, Toggle } from '../ui'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../components/Select'
 import { categoryTree } from '../categoryTree'
+import { shownImage } from '../../lib/media'
 
 const noParent = 'none'
 
@@ -57,7 +58,7 @@ export function CategoriesPage() {
             <li key={c._id} className={`flex items-center gap-3 p-3 sm:gap-4 sm:p-4 ${c.parent ? 'pl-8 sm:pl-14' : ''}`}>
               <div className="aspect-[4/5] w-10 shrink-0 overflow-hidden rounded bg-stone sm:w-14">
                 {c.image ? (
-                  <img src={c.image} alt="" loading="lazy" className={`size-full object-cover ${c.published ? '' : 'opacity-50'}`} />
+                  <img src={shownImage(c.image)} alt="" loading="lazy" className={`size-full object-cover ${c.published ? '' : 'opacity-50'}`} />
                 ) : (
                   <span className="grid size-full place-items-center text-muted" title="No photo yet">
                     <ImageOff className="size-4" aria-hidden="true" />

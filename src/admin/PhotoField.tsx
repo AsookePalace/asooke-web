@@ -7,6 +7,7 @@ import { useConfirm } from './confirm'
 import { useMe } from './session'
 import { focusRing } from './styles'
 import { Button, Panel } from './ui'
+import { shownImage } from '../lib/media'
 
 /** One photo: upload, replace or remove. Uploads straight away; saving the product or category keeps the address. */
 export function PhotoField({
@@ -48,7 +49,7 @@ export function PhotoField({
     <Panel title={title} info={hint}>
       <div className={`relative ${aspect} overflow-hidden rounded-md bg-stone`}>
         {value ? (
-          <img src={value} alt="" className="size-full object-cover" />
+          <img src={shownImage(value)} alt="" className="size-full object-cover" />
         ) : (
           <button
             type="button"

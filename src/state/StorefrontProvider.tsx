@@ -4,6 +4,7 @@ import { defaultHelp, type HelpContent } from '../data/help'
 import { site as defaultSite } from '../data/site'
 import { api, apiConfigured } from '../lib/api'
 import { StorefrontContext, type DeliveryOption, type Service, type SiteDetails, type Storefront } from './storefront'
+import { shownImage } from '../lib/media'
 
 /** A product as the API sends it. */
 type ApiProduct = Omit<Product, 'isNew' | 'brief' | 'priceNote' | 'colours'> & { newIn: boolean; priceNote: string; colours: Colour[] }
@@ -24,6 +25,7 @@ type Loaded = Omit<Storefront, 'refresh'>
 
 const fromApi = (p: ApiProduct): Product => ({
   ...p,
+  image: shownImage(p.image),
   isNew: p.newIn,
   priceNote: p.priceNote || undefined,
   brief: p.name,
@@ -40,7 +42,7 @@ const fromStorefront = ({ categories, products, settings, help, payments }: ApiS
   const { deliveryOptions, services, ...details } = settings
   return {
     status: 'ready',
-    categories: categories ? categories.map((c) => ({ ...c, brief: c.name })) : starterCategories,
+    categories: categories ? categories.map((c) => ({ ...c, image: shownImage(c.image), brief: c.name })) : starterCategories,
     products: products.map(fromApi),
     site: mergeSite(details),
     help: { ...defaultHelp, ...help },
