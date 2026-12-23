@@ -39,6 +39,10 @@
   --color-cloth-silver: #b9bcc0;
   --color-cloth-black: #151515;
   --color-cloth-orange: #e07a2e;
+  --color-cloth-brown: #5a3524;
+  --color-cloth-red: #b3202f;
+  --color-cloth-pink: #e46f9b;
+  --color-cloth-beige: #c8b48f;
   /* Extra text sizes (all shrink a little on phones, see base layer) */
   --text-ui: 0.9375rem; /* 15px: nav, product names, body links */
   --text-note: 0.8125rem; /* 13px: small notes */

@@ -32,7 +32,7 @@ export type Category = {
 /** Categories when the website isn't connected to the API: none (the client creates them in the admin). */
 export const starterCategories: Category[] = []
 
-export const colours = ['Gold', 'Wine', 'Emerald', 'Coral', 'Navy', 'Sky blue', 'Purple', 'Green', 'Ivory', 'Silver', 'Black', 'Orange'] as const
+export const colours = ['Gold', 'Wine', 'Emerald', 'Coral', 'Navy', 'Sky blue', 'Purple', 'Green', 'Ivory', 'Silver', 'Black', 'Orange', 'Brown', 'Red', 'Pink', 'Beige'] as const
 export type Colour = (typeof colours)[number]
 
 /** Swatch fill for each colourway (tokens in index.css) */
@@ -49,6 +49,10 @@ export const swatchClass: Record<Colour, string> = {
   Silver: 'bg-cloth-silver',
   Black: 'bg-cloth-black',
   Orange: 'bg-cloth-orange',
+  Brown: 'bg-cloth-brown',
+  Red: 'bg-cloth-red',
+  Pink: 'bg-cloth-pink',
+  Beige: 'bg-cloth-beige',
 }
 
 export type Product = {
