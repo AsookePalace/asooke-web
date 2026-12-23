@@ -4,6 +4,7 @@ import { Route, Routes } from 'react-router'
 import { Toaster } from 'sonner'
 import logo from '../assets/asooke-palace-logo.png'
 import { apiConfigured } from '../lib/api'
+import { applyMeta } from '../lib/seo'
 import { CategoriesPage } from './pages/Categories'
 import { HelpPagesPage } from './pages/HelpPages'
 import { InvoicePage } from './pages/Invoice'
@@ -25,6 +26,8 @@ export default function AdminApp() {
   // Warm admin colours (see body[data-theme='admin'] in index.css); the shop keeps its black and white
   useEffect(() => {
     document.body.dataset.theme = 'admin'
+    // Never in search results
+    applyMeta({ title: 'Admin | Asòòkè Palace', description: '', path: '/admin', noindex: true })
     return () => {
       delete document.body.dataset.theme
     }

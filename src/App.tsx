@@ -18,6 +18,8 @@ import { ProductPage } from './pages/Product'
 import { SearchPage } from './pages/Search'
 import { ShopProvider } from './state/ShopProvider'
 import { StorefrontProvider } from './state/StorefrontProvider'
+import { useStorefront } from './state/storefront'
+import { applyMeta, metaFor } from './lib/seo'
 
 // The admin area is a separate download, only fetched when someone opens /admin.
 const AdminApp = lazy(() => import('./admin/AdminApp'))
@@ -44,6 +46,17 @@ function ScrollManager({ location }: { location: Location }) {
       window.scrollTo(0, 0)
     }
   }, [pathname, hash])
+  return null
+}
+
+/** The page's title, description and main address (see lib/seo.ts). Product and category pages wait for the shop's data. */
+function PageMeta({ location }: { location: Location }) {
+  const { products, categories, loading } = useStorefront()
+  const waits = /^\/(product|shop)\/./.test(location.pathname)
+  useEffect(() => {
+    if (waits && loading) return
+    applyMeta(metaFor(location.pathname, { products, categories }))
+  }, [location.pathname, products, categories, loading, waits])
   return null
 }
 
@@ -98,6 +111,7 @@ function Shell() {
     // Footer stays at the bottom of the screen on short pages
     <div className="flex min-h-svh flex-col">
       <ScrollManager location={displayed} />
+      <PageMeta location={displayed} />
       <RevealText page={displayed.pathname} />
       <AnnouncementBar />
       <Header />

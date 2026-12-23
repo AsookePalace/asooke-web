@@ -1,7 +1,21 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "api/page.ts": { "includeFiles": "dist/index.html", "maxDuration": 10 },
+    "api/sitemap.ts": { "maxDuration": 15 }
+  },
   "rewrites": [
     { "source": "/media/:path*", "destination": "https://images.asookepalace.com/:path*" },
+    { "source": "/share/:kind/:file", "destination": "https://api.asookepalace.com/api/v1/share/:kind/:file" },
+    { "source": "/sitemap.xml", "destination": "/api/sitemap" },
+    { "source": "/", "destination": "/api/page?kind=home" },
+    { "source": "/shop", "destination": "/api/page?kind=shop" },
+    { "source": "/shop/:slug", "destination": "/api/page?kind=shop&slug=:slug" },
+    { "source": "/product/:slug", "destination": "/api/page?kind=product&slug=:slug" },
+    { "source": "/services", "destination": "/api/page?kind=services" },
+    { "source": "/contact", "destination": "/api/page?kind=contact" },
+    { "source": "/help", "destination": "/api/page?kind=help" },
+    { "source": "/help/:slug", "destination": "/api/page?kind=help&slug=:slug" },
     { "source": "/(.*)", "destination": "/index.html" }
   ]
 }

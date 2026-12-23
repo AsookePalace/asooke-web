@@ -1,0 +1,10 @@
+# Asòòkè Palace. The admin, bag, checkout, payment and search pages aren't for search results.
+User-agent: *
+Disallow: /admin
+Disallow: /bag
+Disallow: /checkout
+Disallow: /pay/
+Disallow: /search
+Disallow: /api/
+
+Sitemap: https://asookepalace.com/sitemap.xml
