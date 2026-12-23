@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState, type ComponentProps, type FormEvent, type ReactNode } from 'react'
+import { lazy, Suspense, useEffect, useState, type ComponentProps, type FormEvent, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { ChoiceRows } from '../components/ChoiceRows'
 import { container, fieldHint, fieldInput, fieldLabel, focus, pageBottom, primaryButton, textLink } from '../components/layout'
@@ -38,6 +38,15 @@ export function CheckoutPage() {
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
   const clearError = (key: string) => setFieldErrors((e) => Object.fromEntries(Object.entries(e).filter(([k]) => k !== key)))
   const [placed, setPlaced] = useState<Placed | null>(null)
+  // Set while the placed order is handed over to Paystack (the bag is already empty): shows that instead of an empty bag
+  const [handingOver, setHandingOver] = useState<{ total: number; token: string } | null>(null)
+  // Back from Paystack's page, the browser may show this page as it was left: go to the order's payment page instead
+  useEffect(() => {
+    if (!handingOver) return
+    const back = (e: PageTransitionEvent) => e.persisted && navigate(`/pay/${handingOver.token}`, { replace: true })
+    window.addEventListener('pageshow', back)
+    return () => window.removeEventListener('pageshow', back)
+  }, [handingOver, navigate])
   const [eventDate, setEventDate] = useState('')
   // One key per checkout: if "Place order" is pressed twice or the connection retries, the shop makes one order
   const [clientKey] = useState(newRequestKey)
@@ -49,6 +58,7 @@ export function CheckoutPage() {
   const payNow = apiConfigured && onlinePayment && option !== null && total > 0
 
   if (placed) return <Confirmation placed={placed} />
+  if (handingOver) return <HandingOver total={handingOver.total} />
   if (loading) return <div aria-busy="true" className="min-h-[70svh]" />
 
   if (lines.length === 0) {
@@ -130,6 +140,7 @@ export function CheckoutPage() {
       return
     }
 
+    if (payNow && order.payNow) setHandingOver({ total: order.total, token: order.payToken })
     clearBag()
     if (payNow && order.payNow) {
       // Straight on to Paystack for the total they were shown. If that can't start, the payment page explains and
@@ -394,5 +405,16 @@ function Confirmation({ placed }: { placed: Placed }) {
         </div>
       </div>
     </>
+  )
+}
+
+/** The moment between placing the order and Paystack's page opening (a second or two). */
+function HandingOver({ total }: { total: number }) {
+  return (
+    <div className={`${container} ${pageBottom} flex min-h-[60svh] flex-col items-center justify-center text-center`} role="status" aria-live="polite">
+      <span aria-hidden="true" className="size-8 animate-spin rounded-full border-2 border-seam border-t-wine-deep motion-reduce:animate-none" />
+      <p className="mt-6 font-display text-2xl tracking-[-0.02em]">Your order is placed</p>
+      <p className="mt-2 text-muted">Taking you to Paystack to pay {formatPrice(total, 'NGN')}…</p>
+    </div>
   )
 }
