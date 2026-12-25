@@ -1,6 +1,7 @@
+import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { container, pageBottom, primaryButton } from '../components/layout'
-import { PageHeader, ProductList } from '../components/ui'
+import { listPageSize, PageHeader, ProductList, ShowMore } from '../components/ui'
 import { useStorefront } from '../state/storefront'
 
 /** /search?q=: matches product names, descriptions and categories. */
@@ -15,6 +16,10 @@ export function SearchPage() {
         return words.every((w) => text.includes(w))
       })
     : []
+  // A page at a time; a new search starts from the top
+  const [shownFor, setShownFor] = useState({ q, count: listPageSize })
+  const count = shownFor.q === q ? shownFor.count : listPageSize
+  const visible = Math.min(results.length, count)
 
   return (
     <>
@@ -25,7 +30,10 @@ export function SearchPage() {
       />
       <div className={`${container} ${pageBottom}`}>
         {results.length > 0 ? (
-          <ProductList products={results} />
+          <>
+            <ProductList products={results.slice(0, visible)} />
+            <ShowMore showing={visible} total={results.length} onMore={() => setShownFor({ q, count: visible + listPageSize })} />
+          </>
         ) : (
           q && (
             <div>

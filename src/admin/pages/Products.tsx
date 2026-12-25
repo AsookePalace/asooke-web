@@ -2,17 +2,32 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { EyeOff, ImageOff, Plus, Search } from 'lucide-react'
 import { swatchClass } from '../../data/catalog'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../components/Select'
 import { adminApi } from '../client'
 import { useResource } from '../hooks'
 import { useMe } from '../session'
 import type { AdminCategory, AdminProduct } from '../types'
 import { fallsUnder } from '../categoryTree'
-import { Badge, Empty, LoadError, Loading, PageTitle } from '../ui'
+import { Badge, Button, Empty, LoadError, Loading, PageTitle } from '../ui'
 import { button, focusRing, inputClass } from '../styles'
 import { naira } from '../format'
 import { shownImage } from '../../lib/media'
 
-/** Every product, live or hidden, as a grid of cards. */
+/** Products per page (the client has well over a thousand). */
+const pageSize = 48
+
+/** The "Show" filter: which products, by where they stand. */
+const statuses = {
+  all: { label: 'All products', has: () => true },
+  shown: { label: 'On the website', has: (p: AdminProduct) => p.published },
+  hidden: { label: 'Hidden', has: (p: AdminProduct) => !p.published },
+  'no-quantity': { label: 'Quantity not set', has: (p: AdminProduct) => p.stock === null },
+  'out-of-stock': { label: 'Out of stock (made to order)', has: (p: AdminProduct) => p.stock === 0 },
+  'no-photo': { label: 'No photo yet', has: (p: AdminProduct) => !p.image },
+} as const
+type Status = keyof typeof statuses
+
+/** Every product, live or hidden, as a grid of cards, a page at a time. */
 export function ProductsPage() {
   const { canWrite } = useMe()
   const { data, error, reload } = useResource('/products', () => adminApi<AdminProduct[]>('/products'))
@@ -25,10 +40,21 @@ export function ProductsPage() {
     return chosen ? fallsUnder(slug, chosen, categories) : false
   }
   const [q, setQ] = useState('')
+  const [status, setStatus] = useState<Status>('all')
 
   const shown = (data ?? []).filter(
-    (p) => (category === 'all' || inCategory(p.category)) && (!q.trim() || p.name.toLowerCase().includes(q.trim().toLowerCase())),
+    (p) => (category === 'all' || inCategory(p.category)) && statuses[status].has(p) && (!q.trim() || p.name.toLowerCase().includes(q.trim().toLowerCase())),
   )
+  // Back to page 1 whenever the filters or search change
+  const filterKey = `${category}|${status}|${q.trim().toLowerCase()}`
+  const [paging, setPaging] = useState({ key: filterKey, page: 0 })
+  const pages = Math.max(1, Math.ceil(shown.length / pageSize))
+  const page = paging.key === filterKey ? Math.min(paging.page, pages - 1) : 0
+  const goTo = (n: number) => {
+    setPaging({ key: filterKey, page: n })
+    window.scrollTo(0, 0)
+  }
+  const onPage = shown.slice(page * pageSize, (page + 1) * pageSize)
 
   return (
     <>
@@ -58,9 +84,23 @@ export function ProductsPage() {
             </button>
           ))}
         </div>
+        <div className="flex flex-col gap-3 sm:flex-row lg:shrink-0">
+        <Select value={status} onValueChange={(v) => setStatus(v as Status)}>
+          <SelectTrigger aria-label="Show" className={`${inputClass} justify-between font-normal sm:w-60`}>
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {(Object.keys(statuses) as Status[]).map((k) => (
+              <SelectItem key={k} value={k}>
+                {statuses[k].label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
         <div className="relative lg:w-64">
           <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted" aria-hidden="true" />
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by name" aria-label="Search products" className={`${inputClass} pl-9`} />
+        </div>
         </div>
       </div>
 
@@ -69,10 +109,14 @@ export function ProductsPage() {
       ) : !data ? (
         <Loading />
       ) : shown.length === 0 ? (
-        <Empty title={data.length ? 'No products match' : 'No products yet'}>{data.length ? 'Try another category or search.' : 'Add your first product to show it in the shop.'}</Empty>
+        <Empty title={data.length ? 'No products match' : 'No products yet'}>{data.length ? 'Try another category, filter or search.' : 'Add your first product to show it in the shop.'}</Empty>
       ) : (
+        <>
+        <p className="mb-3 text-sm text-muted tabular-nums">
+          {shown.length > pageSize ? `${page * pageSize + 1}–${page * pageSize + onPage.length} of ${shown.length} products` : `${shown.length} product${shown.length === 1 ? '' : 's'}`}
+        </p>
         <ul className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-4">
-          {shown.map((p) => (
+          {onPage.map((p) => (
             <li key={p._id}>
               <Link to={`/admin/products/${p._id}`} className={`group block overflow-hidden rounded-lg border border-seam bg-paper transition-colors hover:border-ink ${focusRing}`}>
                 <div className="relative aspect-[8/9] bg-stone">
@@ -115,6 +159,20 @@ export function ProductsPage() {
             </li>
           ))}
         </ul>
+        {pages > 1 && (
+          <nav aria-label="Pages" className="mt-6 flex items-center justify-between gap-3">
+            <Button variant="secondary" onClick={() => goTo(page - 1)} disabled={page === 0}>
+              Previous
+            </Button>
+            <span className="text-sm text-muted tabular-nums">
+              Page {page + 1} of {pages}
+            </span>
+            <Button variant="secondary" onClick={() => goTo(page + 1)} disabled={page >= pages - 1}>
+              Next
+            </Button>
+          </nav>
+        )}
+        </>
       )}
     </>
   )

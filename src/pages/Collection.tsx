@@ -4,7 +4,7 @@ import { container, focus, pageBottom, primaryButton, textLink } from '../compon
 import { Checkbox } from '../components/Checkbox'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/Select'
 import { Toggle } from '../components/Toggle'
-import { PageBanner, ProductList } from '../components/ui'
+import { listPageSize, PageBanner, ProductList, ShowMore } from '../components/ui'
 import { collections, formatPrice, isCollection, swatchClass, type Category, type CategorySlug, type CollectionSlug, type Colour, type Product } from '../data/catalog'
 import { useShop } from '../state/shop'
 import { inCategory, useStorefront } from '../state/storefront'
@@ -20,6 +20,8 @@ const priceBands = [
 type PriceKey = (typeof priceBands)[number]['key']
 
 const colourList = Object.keys(swatchClass) as Colour[]
+/** How many colours the filter shows before "Show all colours". */
+const coloursAtFirst = 12
 
 const sorts = {
   featured: { label: 'Featured', sort: (list: Product[]) => list },
@@ -78,6 +80,11 @@ function FilterPanel({ filters, toggle }: { filters: Filters; toggle: (g: Group,
   // Categories with nothing in them yet stay out of the list (unless ticked, e.g. from a link); sub-categories sit under their main one
   const listed = (c: Category) => productsIn(c.slug).length > 0 || filters.cat.includes(c.slug)
   const shownCategories = mainCategories.filter(listed)
+  // Colours pieces come in, most used first (plus any ticked from a link)
+  const [allColours, setAllColours] = useState(false)
+  const uses = (c: Colour) => allProducts.filter((p) => p.colours.includes(c)).length
+  const usedColours = colourList.filter((c) => filters.colour.includes(c) || uses(c) > 0).sort((a, b) => uses(b) - uses(a))
+  const shownColours = allColours ? usedColours : usedColours.filter((c, i) => i < coloursAtFirst || filters.colour.includes(c))
 
   const priceLabel = (b: (typeof priceBands)[number]) =>
     b.min === 0
@@ -109,8 +116,8 @@ function FilterPanel({ filters, toggle }: { filters: Filters; toggle: (g: Group,
       )}
       <FilterGroup title="Colour">
         <div className="flex flex-wrap gap-2">
-          {/* Only colours some piece comes in (32 would be a wall of greyed-out chips), plus any ticked from a link */}
-          {colourList.filter((c) => filters.colour.includes(c) || allProducts.some((p) => p.colours.includes(c))).map((c) => {
+          {/* Only colours some piece comes in, most used first; the first few, then "Show all colours". Ticked ones always show. */}
+          {shownColours.map((c) => {
             const checked = filters.colour.includes(c)
             const n = count('colour', c)
             return (
@@ -128,6 +135,11 @@ function FilterPanel({ filters, toggle }: { filters: Filters; toggle: (g: Group,
             )
           })}
         </div>
+        {usedColours.length > coloursAtFirst && (
+          <button type="button" onClick={() => setAllColours((v) => !v)} aria-expanded={allColours} className={`mt-3 cursor-pointer text-sm underline underline-offset-4 ${focus}`}>
+            {allColours ? 'Show fewer colours' : `Show all ${usedColours.length} colours`}
+          </button>
+        )}
       </FilterGroup>
       <FilterGroup title="Price">
         {priceBands.map((b) => (
@@ -169,6 +181,14 @@ export function CollectionPage() {
   }
   const sortKey = (params.get('sort') as SortKey | null) ?? 'featured'
   const shown = (sorts[sortKey] ?? sorts.featured).sort(allProducts.filter((p) => matches(p, filters, categories)))
+  // A page at a time: ?n= says how many show, so coming back from a product shows as many again. Changing a filter
+  // (go() below) leaves it out, so the list starts from the top.
+  const visible = Math.min(shown.length, Math.max(listPageSize, Math.floor(Number(params.get('n')) / listPageSize) * listPageSize || listPageSize))
+  const showMore = () => {
+    const q = new URLSearchParams(params)
+    q.set('n', String(visible + listPageSize))
+    navigate({ search: q.toString() }, { replace: true, preventScrollReset: true })
+  }
 
   const go = (next: Filters, sort: string = sortKey) => {
     const q = new URLSearchParams()
@@ -341,7 +361,10 @@ export function CollectionPage() {
             )}
 
             {shown.length > 0 ? (
-              <ProductList products={shown} columns={3} />
+              <>
+                <ProductList products={shown.slice(0, visible)} columns={3} />
+                <ShowMore showing={visible} total={shown.length} onMore={showMore} />
+              </>
             ) : storeLoading ? (
               <div aria-busy="true" className="min-h-[50svh]" />
             ) : allProducts.length === 0 ? (

@@ -3,7 +3,7 @@ import { Link } from 'react-router'
 import { formatPrice, listNames, maxQuantity, swatchClass, type Colour, type Product, isMadeToOrder } from '../data/catalog'
 import { photoFor } from '../data/photos'
 import { useShop } from '../state/shop'
-import { afterTitle, container, focus, gutter, lightButton, sectionTitle, sectionTitleSmall, sectionY } from './layout'
+import { afterTitle, container, focus, gutter, lightButton, secondaryButton, sectionTitle, sectionTitleSmall, sectionY } from './layout'
 import { BlankTile, PhotoSlot } from './PhotoSlot'
 import { RadioGroup, RadioGroupItem } from './RadioGroup'
 
@@ -233,6 +233,24 @@ export function ProductCard({ product: p }: { product: Product }) {
         </div>
       </div>
     </li>
+  )
+}
+
+/** How many products long lists show at first, and how many more each "Show more" adds. */
+export const listPageSize = 24
+
+/** Under a long list: how many are showing, and a button for the next lot. Nothing once everything shows. */
+export function ShowMore({ showing, total, onMore }: { showing: number; total: number; onMore: () => void }) {
+  if (showing >= total) return null
+  return (
+    <div className="mt-12 flex flex-col items-center gap-4 text-center">
+      <p className="text-sm text-muted" aria-live="polite">
+        Showing {showing} of {total} pieces
+      </p>
+      <button type="button" onClick={onMore} className={secondaryButton}>
+        Show More
+      </button>
+    </div>
   )
 }
 
