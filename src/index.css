@@ -58,6 +58,9 @@
   --color-cloth-sage: #9cae88;
   --color-cloth-onion: #c48699;
   --color-cloth-blush: #f1c3c6;
+  --color-cloth-burgundy: #800020;
+  --color-cloth-olive: #6b7a2a;
+  --color-cloth-army: #4b5320;
   /* Extra text sizes (all shrink a little on phones, see base layer) */
   --text-ui: 0.9375rem; /* 15px: nav, product names, body links */
   --text-note: 0.8125rem; /* 13px: small notes */
