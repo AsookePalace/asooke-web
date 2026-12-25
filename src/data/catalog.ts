@@ -32,7 +32,7 @@ export type Category = {
 /** Categories when the website isn't connected to the API: none (the client creates them in the admin). */
 export const starterCategories: Category[] = []
 
-export const colours = ['Gold', 'Wine', 'Emerald', 'Coral', 'Navy', 'Sky blue', 'Purple', 'Green', 'Ivory', 'Silver', 'Black', 'Orange', 'Brown', 'Red', 'Pink', 'Beige'] as const
+export const colours = ['Gold', 'Wine', 'Emerald', 'Coral', 'Navy', 'Sky blue', 'Purple', 'Green', 'Ivory', 'Silver', 'Black', 'Orange', 'Brown', 'Red', 'Pink', 'Beige', 'Royal Blue', 'Turquoise Blue', 'Omo Blue', 'Burnt Orange', 'Teal Green', 'Magenta', 'White', 'Fuchsia Pink', 'Mustard Gold', 'Champagne Gold', 'Multicolor', 'Mint Green', 'Lemon', 'Sage', 'Onion', 'Blush Pink'] as const
 export type Colour = (typeof colours)[number]
 
 /** Swatch fill for each colourway (tokens in index.css) */
@@ -53,6 +53,22 @@ export const swatchClass: Record<Colour, string> = {
   Red: 'bg-cloth-red',
   Pink: 'bg-cloth-pink',
   Beige: 'bg-cloth-beige',
+  'Royal Blue': 'bg-cloth-royal',
+  'Turquoise Blue': 'bg-cloth-turquoise',
+  'Omo Blue': 'bg-cloth-omo',
+  'Burnt Orange': 'bg-cloth-burnt-orange',
+  'Teal Green': 'bg-cloth-teal',
+  'Magenta': 'bg-cloth-magenta',
+  'White': 'bg-cloth-white',
+  'Fuchsia Pink': 'bg-cloth-fuchsia',
+  'Mustard Gold': 'bg-cloth-mustard',
+  'Champagne Gold': 'bg-cloth-champagne',
+  'Multicolor': 'bg-conic from-cloth-red via-cloth-gold via-cloth-emerald via-cloth-royal to-cloth-red',
+  'Mint Green': 'bg-cloth-mint',
+  'Lemon': 'bg-cloth-lemon',
+  'Sage': 'bg-cloth-sage',
+  'Onion': 'bg-cloth-onion',
+  'Blush Pink': 'bg-cloth-blush',
 }
 
 export type Product = {

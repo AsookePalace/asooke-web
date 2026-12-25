@@ -109,7 +109,8 @@ function FilterPanel({ filters, toggle }: { filters: Filters; toggle: (g: Group,
       )}
       <FilterGroup title="Colour">
         <div className="flex flex-wrap gap-2">
-          {colourList.map((c) => {
+          {/* Only colours some piece comes in (32 would be a wall of greyed-out chips), plus any ticked from a link */}
+          {colourList.filter((c) => filters.colour.includes(c) || allProducts.some((p) => p.colours.includes(c))).map((c) => {
             const checked = filters.colour.includes(c)
             const n = count('colour', c)
             return (

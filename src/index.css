@@ -43,6 +43,21 @@
   --color-cloth-red: #b3202f;
   --color-cloth-pink: #e46f9b;
   --color-cloth-beige: #c8b48f;
+  --color-cloth-royal: #2747b8;
+  --color-cloth-turquoise: #1fb3c2;
+  --color-cloth-omo: #1e7fe0;
+  --color-cloth-burnt-orange: #c2561c;
+  --color-cloth-teal: #0e766e;
+  --color-cloth-magenta: #b8186f;
+  --color-cloth-white: #ffffff;
+  --color-cloth-fuchsia: #e0228a;
+  --color-cloth-mustard: #cf9d1d;
+  --color-cloth-champagne: #e2cd9c;
+  --color-cloth-mint: #9fd8b8;
+  --color-cloth-lemon: #d3dc3c;
+  --color-cloth-sage: #9cae88;
+  --color-cloth-onion: #c48699;
+  --color-cloth-blush: #f1c3c6;
   /* Extra text sizes (all shrink a little on phones, see base layer) */
   --text-ui: 0.9375rem; /* 15px: nav, product names, body links */
   --text-note: 0.8125rem; /* 13px: small notes */
