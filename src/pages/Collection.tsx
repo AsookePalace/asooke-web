@@ -168,7 +168,8 @@ export function CollectionPage() {
 
   const filters: Filters = {
     show: [...new Set([...(isCollection(slug) ? [slug] : []), ...readList(params, 'show', collectionSlugs)])],
-    cat: [...new Set([...(pathCategory ? [pathCategory.slug] : []), ...readList(params, 'cat', categories.map((c) => c.slug))])],
+    // The path's category, even before the categories have loaded (so its products can be asked for straight away)
+    cat: [...new Set([...(pathCategory || (storeLoading && slug && !isCollection(slug)) ? [slug!] : []), ...readList(params, 'cat', categories.map((c) => c.slug))])],
     colour: readList(params, 'colour', colourList),
     price: readList(params, 'price', priceBands.map((b) => b.key)),
   }
@@ -177,8 +178,10 @@ export function CollectionPage() {
   // as many again (up to 8 pages); changing a filter (go() below) leaves it out, so the list starts from the top.
   const initial = Math.min(8 * pageSize, Math.max(pageSize, Math.floor(Number(params.get('n')) / pageSize) * pageSize || pageSize))
   const query = { cat: filters.cat.join(','), colour: filters.colour.join(','), price: filters.price.join(','), show: filters.show.join(','), sort: sortKey === 'featured' ? undefined : sortKey }
-  // Waits for the categories (a category page's filter needs them) and skips addresses that aren't shop pages
-  const list = usePagedProducts(validPath && !storeLoading ? query : null, initial)
+  // Asks straight away, alongside the categories, unless the address ticks other categories (?cat=), which need
+  // the category list to check; addresses that turn out not to be shop pages show "not found" once it's loaded
+  const ready = storeLoading ? !params.has('cat') : validPath
+  const list = usePagedProducts(ready ? query : null, initial)
   const shown = list.items
   const total = list.total
   const showMore = async () => {
