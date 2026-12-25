@@ -15,7 +15,13 @@ export type Storefront = {
   status: 'loading' | 'ready' | 'error'
   /** The categories shown on the website, in order */
   categories: Category[]
-  products: Product[]
+  /** Live pieces per category slug (its own, not its sub-categories') and per colour; products load page by page */
+  categoryCounts: Record<string, number>
+  colourCounts: Record<string, number>
+  /** Whether any live piece has the New tag */
+  hasNew: boolean
+  /** The homepage's rows: the 8 first pieces, and the first 8 priced per guest (aso ebi) */
+  home: { latest: Product[]; asoEbi: Product[] }
   site: SiteDetails
   /** The FAQ and the Shipping and Returns pages, as edited in the admin */
   help: HelpContent
@@ -38,8 +44,10 @@ export const StorefrontContext = createContext<Storefront | null>(null)
 export function useStorefront() {
   const store = useContext(StorefrontContext)
   if (!store) throw new Error('useStorefront must be used inside <StorefrontProvider>')
-  const { products, site, categories } = store
-  const productsIn = (category: CategorySlug) => products.filter((p) => inCategory(p, category, categories))
+  const { site, categories, categoryCounts } = store
+  /** How many live pieces a category has, counting its sub-categories' */
+  const countIn = (category: CategorySlug) =>
+    (categoryCounts[category] ?? 0) + categories.filter((c) => c.parent === category).reduce((n, c) => n + (categoryCounts[c.slug] ?? 0), 0)
   return {
     ...store,
     /** True until products have loaded: pages wait rather than show "not found" or an empty bag. */
@@ -51,9 +59,9 @@ export function useStorefront() {
     mainCategories: categories.filter((c) => !c.parent),
     /** A main category's sub-categories, in order */
     subcategoriesOf: (slug: CategorySlug) => categories.filter((c) => c.parent === slug),
-    productById: (id: string | undefined) => products.find((p) => p.id === id),
-    /** A category's products; for a main category, its sub-categories' too */
-    productsIn,
+    countIn,
+    /** How many live pieces there are in all */
+    productCount: Object.values(categoryCounts).reduce((n, c) => n + c, 0),
     /** WhatsApp chat link with a pre-filled message, to the shop's number. */
     whatsappLink: (message: string, number = site.whatsappNumber) => linkTo(message, number),
   }

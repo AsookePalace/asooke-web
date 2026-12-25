@@ -51,12 +51,14 @@ function ScrollManager({ location }: { location: Location }) {
 
 /** The page's title, description and main address (see lib/seo.ts). Product and category pages wait for the shop's data. */
 function PageMeta({ location }: { location: Location }) {
-  const { products, categories, loading } = useStorefront()
-  const waits = /^\/(product|shop)\/./.test(location.pathname)
+  const { categories, loading } = useStorefront()
+  // Product pages set their own once the product has loaded; category pages wait for the categories
+  const own = location.pathname.startsWith('/product/')
+  const waits = location.pathname.startsWith('/shop/')
   useEffect(() => {
-    if (waits && loading) return
-    applyMeta(metaFor(location.pathname, { products, categories }))
-  }, [location.pathname, products, categories, loading, waits])
+    if (own || (waits && loading)) return
+    applyMeta(metaFor(location.pathname, { categories }))
+  }, [location.pathname, categories, loading, waits, own])
   return null
 }
 

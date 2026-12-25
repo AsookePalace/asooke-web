@@ -54,18 +54,35 @@ const sharePicture = (kind: 'products' | 'categories', slug: string, image: stri
 /** A stored photo through the site's own address (as the website shows it). */
 const shownPhoto = (url: string) => (url.startsWith(photoHost) ? `${site}/media/${url.slice(photoHost.length)}` : url)
 
-async function getJson(url: string, ms: number) {
-  const response = await fetch(url, { signal: AbortSignal.timeout(ms) })
+/** An API answer's data, or 'missing' for a 404 (no such product). Throws if the API doesn't answer properly. */
+async function getData<T>(base: string, path: string, ms: number): Promise<T | 'missing'> {
+  const response = await fetch(`${base}/api/v1${path}`, { signal: AbortSignal.timeout(ms) })
+  if (response.status === 404) return 'missing'
   if (!response.ok) throw new Error(`HTTP ${response.status}`)
-  return (await response.json()) as { data?: Store }
+  const body = (await response.json()) as { data?: T }
+  if (body.data === undefined) throw new Error('No data')
+  return body.data
 }
 
-/** The shop's live data, from the API (through Cloudflare, or the direct address if that fails). Null if neither answers. */
-async function loadStore(): Promise<Store | null> {
+/**
+ * What this page needs from the API (through Cloudflare, or the direct address if that fails): the categories and the
+ * shop's details, plus the product on a product page, or a category's first piece (for its preview photo). Products
+ * come a page at a time, so `products` holds only those. Null if the API can't be reached.
+ */
+async function loadStore(kind: string, slug: string): Promise<Store | null> {
   for (const base of [api, direct]) {
     try {
-      const body = await getJson(`${base}/api/v1/storefront`, 4000)
-      if (body.data && Array.isArray(body.data.products)) return body.data
+      const front = await getData<Omit<Store, 'products'>>(base, '/storefront', 4000)
+      if (front === 'missing' || !Array.isArray(front.categories)) continue
+      let products: Product[] = []
+      if (kind === 'product' && slug) {
+        const found = await getData<{ product: Product }>(base, `/products/${encodeURIComponent(slug)}`, 4000)
+        products = found === 'missing' ? [] : [found.product]
+      } else if (kind === 'shop' && slug && front.categories.some((c) => c.slug === slug)) {
+        const page = await getData<{ items: Product[] }>(base, `/products?cat=${encodeURIComponent(slug)}&limit=1`, 4000)
+        products = page === 'missing' ? [] : page.items
+      }
+      return { ...front, products }
     } catch {
       // Try the next address
     }
@@ -238,7 +255,7 @@ export async function GET(request: Request): Promise<Response> {
   let body = html
   let status = 200
   try {
-    const store = kind === 'home' || kind === 'shop' || kind === 'product' ? await loadStore() : null
+    const store = kind === 'home' || kind === 'shop' || kind === 'product' ? await loadStore(kind, slug) : null
     const meta = metaFor(kind, slug, store)
     body = render(html, meta)
     status = meta.status ?? 200

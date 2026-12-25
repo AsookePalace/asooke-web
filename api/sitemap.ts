@@ -2,7 +2,7 @@
 // live products and categories so new ones are included by themselves. Submit https://asookepalace.com/sitemap.xml in
 // Google Search Console. No imports on purpose (see api/page.ts).
 
-type Store = { products: { id: string; category: string; priceNote?: string; newIn?: boolean }[]; categories: { slug: string; parent?: string }[] }
+type Store = { categories: { slug: string; parent?: string }[]; categoryCounts: Record<string, number>; hasNew: boolean; home: { asoEbi: unknown[] }; slugs: string[] }
 
 const site = (process.env.SITE_URL ?? 'https://asookepalace.com').replace(/\/+$/, '')
 const api = (process.env.VITE_API_URL ?? 'https://api.asookepalace.com').replace(/\/+$/, '')
@@ -11,9 +11,17 @@ const direct = api.replace(/^https:\/\/api\./, 'https://direct.')
 async function loadStore(): Promise<Store | null> {
   for (const base of [api, direct]) {
     try {
-      const response = await fetch(`${base}/api/v1/storefront`, { signal: AbortSignal.timeout(5000) })
-      const body = (await response.json()) as { data?: Store }
-      if (response.ok && body.data && Array.isArray(body.data.products)) return body.data
+      // The categories and their counts, and every live product's address (products load page by page elsewhere)
+      const [front, all] = await Promise.all(
+        ['/storefront', '/products/slugs'].map(async (path) => {
+          const response = await fetch(`${base}/api/v1${path}`, { signal: AbortSignal.timeout(5000) })
+          const body = (await response.json()) as { data?: unknown }
+          if (!response.ok || body.data === undefined) throw new Error(`HTTP ${response.status}`)
+          return body.data
+        }),
+      )
+      const store = front as Omit<Store, 'slugs'>
+      if (Array.isArray(store.categories) && Array.isArray(all)) return { ...store, categoryCounts: store.categoryCounts ?? {}, slugs: all as string[] }
     } catch {
       // Try the next address
     }
@@ -28,16 +36,16 @@ export async function GET(): Promise<Response> {
   // Without the shop's data, don't send a short list (it would look like pages were removed): ask to come back later
   if (!store) return new Response('Try again shortly.', { status: 503, headers: { 'Retry-After': '300', 'Cache-Control': 'no-store' } })
 
-  const { products, categories } = store
+  const { categories, categoryCounts, slugs } = store
   // Categories with something in them (a main category counts its sub-categories' pieces)
-  const hasPieces = (slug: string) => products.some((p) => p.category === slug || categories.some((c) => c.slug === p.category && c.parent === slug))
+  const hasPieces = (slug: string) => (categoryCounts[slug] ?? 0) > 0 || categories.some((c) => c.parent === slug && (categoryCounts[c.slug] ?? 0) > 0)
   const paths = [
     '/',
     '/shop',
-    ...(products.some((p) => p.newIn) ? ['/shop/new'] : []),
-    ...(products.some((p) => p.priceNote === 'per guest') ? ['/shop/aso-ebi'] : []),
+    ...(store.hasNew ? ['/shop/new'] : []),
+    ...(store.home?.asoEbi?.length ? ['/shop/aso-ebi'] : []),
     ...categories.filter((c) => hasPieces(c.slug)).map((c) => `/shop/${c.slug}`),
-    ...products.map((p) => `/product/${p.id}`),
+    ...slugs.map((id) => `/product/${id}`),
     '/services',
     '/contact',
     '/help/faqs',

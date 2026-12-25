@@ -1,19 +1,28 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
-import { starterCategories, type Category, type Colour, type Product } from '../data/catalog'
+import { starterCategories, type Category } from '../data/catalog'
 import { defaultHelp, type HelpContent } from '../data/help'
 import { site as defaultSite } from '../data/site'
 import { api, apiConfigured } from '../lib/api'
 import { StorefrontContext, type DeliveryOption, type Service, type SiteDetails, type Storefront } from './storefront'
 import { shownImage } from '../lib/media'
+import { fromApi, type ApiProduct } from '../lib/catalogue'
 
-/** A product as the API sends it. */
-type ApiProduct = Omit<Product, 'isNew' | 'brief' | 'priceNote' | 'colours'> & { newIn: boolean; priceNote: string; colours: Colour[] }
 type ApiCategory = Omit<Category, 'brief'>
 type ApiSettings = Partial<Record<'whatsappNumber' | 'asoEbiWhatsappNumber' | 'email' | 'showroomAddress' | 'mapQuery' | 'hours' | 'instagram' | 'tiktok' | 'facebook', string>> & {
   deliveryOptions?: DeliveryOption[]
   services?: Service[]
 }
-type ApiStorefront = { categories?: ApiCategory[]; products: ApiProduct[]; settings: ApiSettings; help?: HelpContent; payments?: { online: boolean } }
+type ApiStorefront = {
+  categories?: ApiCategory[]
+  settings: ApiSettings
+  help?: HelpContent
+  payments?: { online: boolean }
+  /** Live pieces per category slug and per colour, whether any carry the New tag, and the homepage's two rows */
+  categoryCounts?: Record<string, number>
+  colourCounts?: Record<string, number>
+  hasNew?: boolean
+  home?: { latest: ApiProduct[]; asoEbi: ApiProduct[] }
+}
 
 /** Without the API (or before it answers): the two services the client offers, to confirm with them. */
 const defaultServices: Service[] = [
@@ -23,13 +32,6 @@ const defaultServices: Service[] = [
 
 type Loaded = Omit<Storefront, 'refresh'>
 
-const fromApi = (p: ApiProduct): Product => ({
-  ...p,
-  image: shownImage(p.image),
-  isNew: p.newIn,
-  priceNote: p.priceNote || undefined,
-  brief: p.name,
-})
 
 /** The shop's details from the admin, falling back to the built-in ones for anything left empty. */
 const mergeSite = (s: ApiSettings): SiteDetails => ({
@@ -38,12 +40,15 @@ const mergeSite = (s: ApiSettings): SiteDetails => ({
   mapQuery: s.mapQuery || s.showroomAddress || defaultSite.mapQuery,
 })
 
-const fromStorefront = ({ categories, products, settings, help, payments }: ApiStorefront): Loaded => {
+const fromStorefront = ({ categories, settings, help, payments, categoryCounts, colourCounts, hasNew, home }: ApiStorefront): Loaded => {
   const { deliveryOptions, services, ...details } = settings
   return {
     status: 'ready',
     categories: categories ? categories.map((c) => ({ ...c, image: shownImage(c.image), brief: c.name })) : starterCategories,
-    products: products.map(fromApi),
+    categoryCounts: categoryCounts ?? {},
+    colourCounts: colourCounts ?? {},
+    hasNew: hasNew ?? false,
+    home: { latest: (home?.latest ?? []).map(fromApi), asoEbi: (home?.asoEbi ?? []).map(fromApi) },
     site: mergeSite(details),
     help: { ...defaultHelp, ...help },
     deliveryOptions: deliveryOptions ?? [],
@@ -60,8 +65,8 @@ const fromStorefront = ({ categories, products, settings, help, payments }: ApiS
 export function StorefrontProvider({ children }: { children: ReactNode }) {
   const [store, setStore] = useState<Loaded>(() =>
     apiConfigured
-      ? { status: 'loading', categories: [], products: [], site: defaultSite, help: defaultHelp, deliveryOptions: [], services: [], onlinePayment: false }
-      : { status: 'ready', categories: starterCategories, products: [], site: defaultSite, help: defaultHelp, deliveryOptions: [], services: defaultServices, onlinePayment: false },
+      ? { status: 'loading', categories: [], categoryCounts: {}, colourCounts: {}, hasNew: false, home: { latest: [], asoEbi: [] }, site: defaultSite, help: defaultHelp, deliveryOptions: [], services: [], onlinePayment: false }
+      : { status: 'ready', categories: starterCategories, categoryCounts: {}, colourCounts: {}, hasNew: false, home: { latest: [], asoEbi: [] }, site: defaultSite, help: defaultHelp, deliveryOptions: [], services: defaultServices, onlinePayment: false },
   )
   const [attempt, setAttempt] = useState(0)
 

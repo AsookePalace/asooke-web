@@ -9,6 +9,7 @@ import { api, ApiError, apiConfigured, errorText } from '../lib/api'
 import { useShop } from '../state/shop'
 import { useStorefront } from '../state/storefront'
 import { useBagLines } from '../state/useBagLines'
+import { BagUnreachable } from './Bag'
 
 // The calendar is only needed for aso ebi orders, so it downloads only then.
 const DatePicker = lazy(() => import('../components/DatePicker').then((m) => ({ default: m.DatePicker })))
@@ -32,7 +33,7 @@ export function CheckoutPage() {
   const navigate = useNavigate()
   // null until the customer chooses; QUOTE for "somewhere else"
   const [choice, setChoice] = useState<string | null>(null)
-  const { lines, subtotal, hasAsoEbi, unavailable } = useBagLines()
+  const { lines, subtotal, hasAsoEbi, unavailable, loading: bagLoading, error: bagError, retry: retryBag } = useBagLines()
   const [sending, setSending] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
@@ -59,7 +60,8 @@ export function CheckoutPage() {
 
   if (placed) return <Confirmation placed={placed} />
   if (handingOver) return <HandingOver total={handingOver.total} />
-  if (loading) return <div aria-busy="true" className="min-h-[70svh]" />
+  if (loading || bagLoading) return <div aria-busy="true" className="min-h-[70svh]" />
+  if (bagError) return <BagUnreachable message={bagError} retry={retryBag} />
 
   if (lines.length === 0) {
     return (

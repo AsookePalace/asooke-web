@@ -1,20 +1,24 @@
-import { asoEbiMinimum, maxQuantity } from '../data/catalog'
+import { asoEbiMinimum, maxQuantity, type Product } from '../data/catalog'
+import { lookupProducts } from '../lib/catalogue'
+import { useRemote } from '../lib/useRemote'
 import { useShop } from './shop'
-import { useStorefront } from './storefront'
 
 /**
- * The bag's lines with their products, as they can be ordered now. Pieces no longer sold, or no longer made in the
- * chosen colour, are left out (and counted in `unavailable`); quantities are kept within the shop's limits
- * (e.g. at least 10 guests for aso ebi priced per guest).
+ * The bag's lines with their products, as they can be ordered now (fetched for just the pieces in the bag). Pieces no
+ * longer sold, or no longer made in the chosen colour, are left out (and counted in `unavailable`); quantities are
+ * kept within the shop's limits (e.g. at least 10 guests for aso ebi priced per guest). `loading` until the
+ * pieces' details have arrived.
  */
 export function useBagLines() {
   const { bag } = useShop()
-  const { productById, loading } = useStorefront()
+  const ids = [...new Set(bag.map((l) => l.productId))].sort()
+  const { data, loading, error, retry } = useRemote<Product[]>(ids.length ? ids.join(',') : null, () => lookupProducts(ids))
+  const byId = new Map((data ?? []).map((p) => [p.id, p]))
   const orderable = (line: (typeof bag)[number]) => {
-    const product = productById(line.productId)
+    const product = byId.get(line.productId)
     return product && product.colours.includes(line.colour) ? product : undefined
   }
-  const unavailable = loading ? 0 : bag.filter((line) => !orderable(line)).length
+  const unavailable = data ? bag.filter((line) => !orderable(line)).length : 0
   const lines = bag.flatMap((line) => {
     const product = orderable(line)
     if (!product) return []
@@ -24,6 +28,9 @@ export function useBagLines() {
   return {
     lines,
     unavailable,
+    loading,
+    error,
+    retry,
     count: lines.reduce((n, l) => n + l.quantity, 0),
     subtotal: lines.reduce((sum, l) => sum + l.product.price * l.quantity, 0),
     hasAsoEbi: lines.some((l) => l.product.priceNote === 'per guest'),

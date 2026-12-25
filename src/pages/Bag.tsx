@@ -12,10 +12,14 @@ import { ColourHelp } from '../components/ColourHelp'
 /** /bag: lines with quantity and remove, and an order summary. */
 export function BagPage() {
   const { currency, setQuantity, removeFromBag } = useShop()
-  const { lines, subtotal, hasAsoEbi, unavailable } = useBagLines()
+  const { lines, subtotal, hasAsoEbi, unavailable, loading, error, retry } = useBagLines()
   // Lines whose pieces are all in stock (products with a quantity set, and enough of it)
   const readyCount = lines.filter((l) => l.product.stock != null && stockSplit(l.product, l.quantity).toMake === 0).length
   const { deliveryOptions } = useStorefront()
+
+  // The pieces' current details are on their way: wait rather than say the bag is empty
+  if (loading) return <div aria-busy="true" className="min-h-[70svh]" />
+  if (error) return <BagUnreachable message={error} retry={retry} />
 
   if (lines.length === 0) {
     return (
@@ -121,6 +125,22 @@ export function BagPage() {
             <ColourHelp asoEbi={hasAsoEbi} compact />
           </div>
         </aside>
+      </div>
+    </>
+  )
+}
+
+/** The bag's pieces couldn't be checked (no connection): say so, with a retry. The bag itself is kept. */
+export function BagUnreachable({ message, retry }: { message: string; retry: () => void }) {
+  return (
+    <>
+      <PageHeader crumbs={[{ label: 'Bag' }]} title="Your bag" />
+      <div className={`${container} ${pageBottom}`}>
+        <p className="text-lg">{message}</p>
+        <p className="mt-2 text-muted">Your bag is saved on this device.</p>
+        <button type="button" onClick={retry} className={`${primaryButton} mt-8`}>
+          Try Again
+        </button>
       </div>
     </>
   )

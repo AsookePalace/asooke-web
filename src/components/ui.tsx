@@ -236,20 +236,18 @@ export function ProductCard({ product: p }: { product: Product }) {
   )
 }
 
-/** How many products long lists show at first, and how many more each "Show more" adds. */
-export const listPageSize = 24
-
 /** Under a long list: how many are showing, and a button for the next lot. Nothing once everything shows. */
-export function ShowMore({ showing, total, onMore }: { showing: number; total: number; onMore: () => void }) {
+export function ShowMore({ showing, total, onMore, busy = false, error }: { showing: number; total: number; onMore: () => void; busy?: boolean; error?: string }) {
   if (showing >= total) return null
   return (
     <div className="mt-12 flex flex-col items-center gap-4 text-center">
       <p className="text-sm text-muted" aria-live="polite">
         Showing {showing} of {total} pieces
       </p>
-      <button type="button" onClick={onMore} className={secondaryButton}>
-        Show More
+      <button type="button" onClick={onMore} disabled={busy} aria-busy={busy} className={`${secondaryButton} disabled:cursor-wait disabled:opacity-60`}>
+        {busy ? 'Loading…' : 'Show More'}
       </button>
+      {error && <p className="text-sm">{error}</p>}
     </div>
   )
 }

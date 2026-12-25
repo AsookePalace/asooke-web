@@ -4,13 +4,17 @@ import { container, focus, pageBottom, primaryButton, textLink } from '../compon
 import { Checkbox } from '../components/Checkbox'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/Select'
 import { Toggle } from '../components/Toggle'
-import { listPageSize, PageBanner, ProductList, ShowMore } from '../components/ui'
-import { collections, formatPrice, isCollection, swatchClass, type Category, type CategorySlug, type CollectionSlug, type Colour, type Product } from '../data/catalog'
+import { PageBanner, ProductList, ShowMore } from '../components/ui'
+import { Unreachable } from '../components/Unreachable'
+import { collections, formatPrice, isCollection, swatchClass, type Category, type CategorySlug, type CollectionSlug, type Colour } from '../data/catalog'
+import { pageSize, type FilterCounts } from '../lib/catalogue'
+import { usePagedProducts } from '../lib/usePagedProducts'
 import { useShop } from '../state/shop'
-import { inCategory, useStorefront } from '../state/storefront'
+import { useStorefront } from '../state/storefront'
 import { NotFoundPage } from './NotFound'
 
-// ---- Filter model: everything lives in the URL (?cat=cotton-asooke,kente-asooke&colour=Gold&price=under-50&sort=price-asc)
+// ---- Filter model: everything lives in the URL (?cat=cotton-asooke,kente-asooke&colour=Gold&price=under-50&sort=price-asc).
+// The API does the filtering, sorting, counting and paging (asooke-api catalogue.service.ts).
 
 const priceBands = [
   { key: 'under-50', min: 0, max: 50000 },
@@ -24,10 +28,10 @@ const colourList = Object.keys(swatchClass) as Colour[]
 const coloursAtFirst = 12
 
 const sorts = {
-  featured: { label: 'Featured', sort: (list: Product[]) => list },
-  newest: { label: 'New in', sort: (list: Product[]) => [...list].sort((a, b) => Number(!!b.isNew) - Number(!!a.isNew)) },
-  'price-asc': { label: 'Price, low to high', sort: (list: Product[]) => [...list].sort((a, b) => a.price - b.price) },
-  'price-desc': { label: 'Price, high to low', sort: (list: Product[]) => [...list].sort((a, b) => b.price - a.price) },
+  featured: { label: 'Featured' },
+  newest: { label: 'New in' },
+  'price-asc': { label: 'Price, low to high' },
+  'price-desc': { label: 'Price, high to low' },
 }
 type SortKey = keyof typeof sorts
 
@@ -40,15 +44,6 @@ const collectionSlugs = Object.keys(collections) as CollectionSlug[]
 const readList = <T extends string>(params: URLSearchParams, key: string, allowed: readonly T[]) =>
   (params.get(key) ?? '').split(',').filter((v): v is T => (allowed as readonly string[]).includes(v))
 
-// A main category takes in its sub-categories' pieces
-const matches = (p: Product, f: Filters, categories: Category[]) =>
-  (f.show.length === 0 || f.show.some((k) => collections[k].has(p))) &&
-  (f.cat.length === 0 || f.cat.some((slug) => inCategory(p, slug, categories))) &&
-  (f.colour.length === 0 || f.colour.some((c) => p.colours.includes(c))) &&
-  (f.price.length === 0 || f.price.some((k) => {
-    const band = priceBands.find((b) => b.key === k)!
-    return p.price >= band.min && p.price < band.max
-  }))
 
 // ---- Filter panel (sidebar on desktop, sheet on mobile)
 
@@ -61,28 +56,35 @@ function FilterGroup({ title, children }: { title: string; children: ReactNode }
   )
 }
 
-function CheckRow({ label, count, checked, onChange }: { label: ReactNode; count: number; checked: boolean; onChange: () => void }) {
+function CheckRow({ label, count, shown, checked, onChange }: { label: ReactNode; count: number; shown: number | string; checked: boolean; onChange: () => void }) {
   const disabled = count === 0 && !checked
   return (
     <label className={`flex cursor-pointer items-center gap-3 py-1.5 text-ui ${disabled ? 'cursor-default text-muted/60' : ''}`}>
       <Checkbox checked={checked} disabled={disabled} onCheckedChange={onChange} />
       <span className="flex-1">{label}</span>
-      <span className="text-sm text-muted tabular-nums">{count}</span>
+      <span className="text-sm text-muted tabular-nums">{shown}</span>
     </label>
   )
 }
 
-function FilterPanel({ filters, toggle }: { filters: Filters; toggle: (g: Group, v: string) => void }) {
+function FilterPanel({ filters, toggle, counts }: { filters: Filters; toggle: (g: Group, v: string) => void; counts?: FilterCounts }) {
   const { currency } = useShop()
-  const { products: allProducts, categories, mainCategories, subcategoriesOf, productsIn } = useStorefront()
-  // How many pieces this option would show, given the other groups' choices
-  const count = (g: Group, v: string) => allProducts.filter((p) => matches(p, { ...filters, [g]: [v] } as Filters, categories)).length
+  const { categories, mainCategories, subcategoriesOf, countIn, colourCounts } = useStorefront()
+  // How many pieces this option would show, given the other groups' choices (from the API; a main category counts its
+  // sub-categories' too). Until the counts arrive, nothing is disabled.
+  const count = (g: Group, v: string) => {
+    if (!counts) return 1
+    if (g === 'cat') return [v, ...categories.filter((c) => c.parent === v).map((c) => c.slug)].reduce((n, slug) => n + (counts.category[slug] ?? 0), 0)
+    if (g === 'colour') return counts.colour[v] ?? 0
+    return counts.price[v] ?? 0
+  }
+  const shownCount = (g: Group, v: string) => (counts ? count(g, v) : '')
   // Categories with nothing in them yet stay out of the list (unless ticked, e.g. from a link); sub-categories sit under their main one
-  const listed = (c: Category) => productsIn(c.slug).length > 0 || filters.cat.includes(c.slug)
+  const listed = (c: Category) => countIn(c.slug) > 0 || filters.cat.includes(c.slug)
   const shownCategories = mainCategories.filter(listed)
   // Colours pieces come in, most used first (plus any ticked from a link)
   const [allColours, setAllColours] = useState(false)
-  const uses = (c: Colour) => allProducts.filter((p) => p.colours.includes(c)).length
+  const uses = (c: Colour) => colourCounts[c] ?? 0
   const usedColours = colourList.filter((c) => filters.colour.includes(c) || uses(c) > 0).sort((a, b) => uses(b) - uses(a))
   const shownColours = allColours ? usedColours : usedColours.filter((c, i) => i < coloursAtFirst || filters.colour.includes(c))
 
@@ -101,11 +103,11 @@ function FilterPanel({ filters, toggle }: { filters: Filters; toggle: (g: Group,
             const subs = subcategoriesOf(c.slug).filter(listed)
             return (
               <div key={c.slug}>
-                <CheckRow label={c.name} count={count('cat', c.slug)} checked={filters.cat.includes(c.slug)} onChange={() => toggle('cat', c.slug)} />
+                <CheckRow label={c.name} count={count('cat', c.slug)} shown={shownCount('cat', c.slug)} checked={filters.cat.includes(c.slug)} onChange={() => toggle('cat', c.slug)} />
                 {subs.length > 0 && (
                   <div className="ml-3 border-l border-seam pl-4">
                     {subs.map((s) => (
-                      <CheckRow key={s.slug} label={s.name} count={count('cat', s.slug)} checked={filters.cat.includes(s.slug)} onChange={() => toggle('cat', s.slug)} />
+                      <CheckRow key={s.slug} label={s.name} count={count('cat', s.slug)} shown={shownCount('cat', s.slug)} checked={filters.cat.includes(s.slug)} onChange={() => toggle('cat', s.slug)} />
                     ))}
                   </div>
                 )}
@@ -143,7 +145,7 @@ function FilterPanel({ filters, toggle }: { filters: Filters; toggle: (g: Group,
       </FilterGroup>
       <FilterGroup title="Price">
         {priceBands.map((b) => (
-          <CheckRow key={b.key} label={priceLabel(b)} count={count('price', b.key)} checked={filters.price.includes(b.key)} onChange={() => toggle('price', b.key)} />
+          <CheckRow key={b.key} label={priceLabel(b)} count={count('price', b.key)} shown={shownCount('price', b.key)} checked={filters.price.includes(b.key)} onChange={() => toggle('price', b.key)} />
         ))}
       </FilterGroup>
     </div>
@@ -158,10 +160,34 @@ export function CollectionPage() {
   const [params] = useSearchParams()
   const navigate = useNavigate()
   const { currency } = useShop()
-  const { products: allProducts, loading: storeLoading, categories, categoryBySlug, parentOf, subcategoriesOf, productsIn } = useStorefront()
+  const { loading: storeLoading, categories, categoryBySlug, parentOf, subcategoriesOf, countIn, productCount } = useStorefront()
   const [sheetOpen, setSheetOpen] = useState(false)
 
   const pathCategory = categoryBySlug(slug)
+  const validPath = !slug || Boolean(pathCategory) || isCollection(slug)
+
+  const filters: Filters = {
+    show: [...new Set([...(isCollection(slug) ? [slug] : []), ...readList(params, 'show', collectionSlugs)])],
+    cat: [...new Set([...(pathCategory ? [pathCategory.slug] : []), ...readList(params, 'cat', categories.map((c) => c.slug))])],
+    colour: readList(params, 'colour', colourList),
+    price: readList(params, 'price', priceBands.map((b) => b.key)),
+  }
+  const sortKey: SortKey = (params.get('sort') as SortKey | null) ?? 'featured'
+  // The products, from the API a page at a time. ?n= says how many were showing, so coming back from a product shows
+  // as many again (up to 8 pages); changing a filter (go() below) leaves it out, so the list starts from the top.
+  const initial = Math.min(8 * pageSize, Math.max(pageSize, Math.floor(Number(params.get('n')) / pageSize) * pageSize || pageSize))
+  const query = { cat: filters.cat.join(','), colour: filters.colour.join(','), price: filters.price.join(','), show: filters.show.join(','), sort: sortKey === 'featured' ? undefined : sortKey }
+  // Waits for the categories (a category page's filter needs them) and skips addresses that aren't shop pages
+  const list = usePagedProducts(validPath && !storeLoading ? query : null, initial)
+  const shown = list.items
+  const total = list.total
+  const showMore = async () => {
+    const showing = await list.loadMore()
+    if (!showing) return
+    const q = new URLSearchParams(params)
+    q.set('n', String(showing))
+    navigate({ search: q.toString() }, { replace: true, preventScrollReset: true })
+  }
 
   // Close the mobile sheet with Escape
   useEffect(() => {
@@ -171,24 +197,7 @@ export function CollectionPage() {
     return () => document.removeEventListener('keydown', onKey)
   }, [sheetOpen])
 
-  if (slug && !pathCategory && !isCollection(slug)) return storeLoading ? <div aria-busy="true" className="min-h-[70svh]" /> : <NotFoundPage />
-
-  const filters: Filters = {
-    show: [...new Set([...(isCollection(slug) ? [slug] : []), ...readList(params, 'show', collectionSlugs)])],
-    cat: [...new Set([...(pathCategory ? [pathCategory.slug] : []), ...readList(params, 'cat', categories.map((c) => c.slug))])],
-    colour: readList(params, 'colour', colourList),
-    price: readList(params, 'price', priceBands.map((b) => b.key)),
-  }
-  const sortKey = (params.get('sort') as SortKey | null) ?? 'featured'
-  const shown = (sorts[sortKey] ?? sorts.featured).sort(allProducts.filter((p) => matches(p, filters, categories)))
-  // A page at a time: ?n= says how many show, so coming back from a product shows as many again. Changing a filter
-  // (go() below) leaves it out, so the list starts from the top.
-  const visible = Math.min(shown.length, Math.max(listPageSize, Math.floor(Number(params.get('n')) / listPageSize) * listPageSize || listPageSize))
-  const showMore = () => {
-    const q = new URLSearchParams(params)
-    q.set('n', String(visible + listPageSize))
-    navigate({ search: q.toString() }, { replace: true, preventScrollReset: true })
-  }
+  if (!validPath) return storeLoading ? <div aria-busy="true" className="min-h-[70svh]" /> : <NotFoundPage />
 
   const go = (next: Filters, sort: string = sortKey) => {
     const q = new URLSearchParams()
@@ -210,7 +219,7 @@ export function CollectionPage() {
   const titled = heading ?? (activeCount === 1 && filters.show.length === 1 ? collections[filters.show[0]] : undefined)
   // On a category page: its main category's sub-categories as quick links ("All" is the main category)
   const family = heading ? (headingParent ?? heading) : undefined
-  const familyLinks = family ? subcategoriesOf(family.slug).filter((c) => productsIn(c.slug).length > 0) : []
+  const familyLinks = family ? subcategoriesOf(family.slug).filter((c) => countIn(c.slug) > 0) : []
 
   const chips: { label: string; group: Group; value: string }[] = [
     ...filters.show.map((v) => ({ label: collections[v].name, group: 'show' as const, value: v })),
@@ -296,7 +305,7 @@ export function CollectionPage() {
         </nav>
         <div className="flex items-center gap-6">
           <p className="text-sm text-muted" aria-live="polite">
-            {shown.length} {shown.length === 1 ? 'piece' : 'pieces'}
+            {list.loading ? '…' : `${total} ${total === 1 ? 'piece' : 'pieces'}`}
           </p>
           <div className="hidden lg:block">{sortControl}</div>
         </div>
@@ -334,7 +343,7 @@ export function CollectionPage() {
 
         <div className="grid gap-10 lg:grid-cols-[15rem_1fr] lg:gap-12 lg:border-t lg:border-seam lg:pt-8">
           <aside aria-label="Filters" className="hidden lg:block lg:sticky lg:top-28 lg:max-h-[calc(100svh-8rem)] lg:self-start lg:overflow-y-auto lg:pr-2">
-            <FilterPanel filters={filters} toggle={toggle} />
+            <FilterPanel filters={filters} toggle={toggle} counts={list.counts} />
           </aside>
 
           <div className="pt-6 lg:pt-0">
@@ -362,12 +371,21 @@ export function CollectionPage() {
 
             {shown.length > 0 ? (
               <>
-                <ProductList products={shown.slice(0, visible)} columns={3} />
-                <ShowMore showing={visible} total={shown.length} onMore={showMore} />
+                <ProductList products={shown} columns={3} />
+                <ShowMore showing={shown.length} total={total} onMore={() => void showMore()} busy={list.loadingMore} error={list.moreError} />
               </>
-            ) : storeLoading ? (
-              <div aria-busy="true" className="min-h-[50svh]" />
-            ) : allProducts.length === 0 ? (
+            ) : list.loading || storeLoading ? (
+              // The last list stays on screen, faded, while the new one loads
+              list.previous?.length ? (
+                <div aria-busy="true" className="pointer-events-none opacity-50 transition-opacity">
+                  <ProductList products={list.previous} columns={3} />
+                </div>
+              ) : (
+                <div aria-busy="true" className="min-h-[50svh]" />
+              )
+            ) : list.error ? (
+              <Unreachable message={list.error} retry={list.retry} />
+            ) : productCount === 0 ? (
               <div className="py-12">
                 <p className="text-lg">New pieces are on the way.</p>
                 <p className="mt-2 text-muted">
@@ -409,14 +427,14 @@ export function CollectionPage() {
               </button>
             </div>
             <div className="overflow-y-auto px-6 pt-5">
-              <FilterPanel filters={filters} toggle={toggle} />
+              <FilterPanel filters={filters} toggle={toggle} counts={list.counts} />
             </div>
             <div className="flex gap-3 border-t border-seam px-6 py-4">
               <button type="button" onClick={() => go(emptyFilters)} className={`cursor-pointer px-2 text-sm underline underline-offset-4 ${focus}`}>
                 Clear all
               </button>
               <button type="button" onClick={() => setSheetOpen(false)} className={`${primaryButton} flex-1`}>
-                Show {shown.length} {shown.length === 1 ? 'piece' : 'pieces'}
+                {list.loading ? 'Show pieces' : `Show ${total} ${total === 1 ? 'piece' : 'pieces'}`}
               </button>
             </div>
           </div>

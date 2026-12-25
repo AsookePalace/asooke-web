@@ -31,7 +31,8 @@ const helpTitles: Record<string, string> = {
 /** Pages search engines should leave out: personal, empty or endless (search results, filters). */
 const privatePages = /^\/(bag|checkout|pay|search|credits)(\/|$)/
 
-export function metaFor(pathname: string, data: { products: Product[]; categories: Category[] }): PageMeta {
+/** `product`: on a product page, the product (product pages call this once it has loaded). */
+export function metaFor(pathname: string, data: { categories: Category[]; product?: Product }): PageMeta {
   const path = pathname.replace(/\/+$/, '') || '/'
   const [, first, second] = path.split('/')
   const home = { title: `${siteName} | Hand-Woven Aṣọ-Òkè`, description: defaultDescription, path: '/' }
@@ -49,7 +50,7 @@ export function metaFor(pathname: string, data: { products: Product[]; categorie
     }
   }
   if (first === 'product' && second) {
-    const p = data.products.find((x) => x.id === second)
+    const p = data.product?.id === second ? data.product : undefined
     if (p) {
       const price = `${formatPrice(p.price, 'NGN')}${p.priceNote ? ` ${p.priceNote}` : ''}`
       return { title: titled(p.name), description: clip(`${price}. ${p.description || `Hand-woven aṣọ-òkè from ${siteName}.`}`), path }

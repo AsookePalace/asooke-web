@@ -1,11 +1,15 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router'
 import { container, focus, primaryButton, sectionTop, textLink } from '../components/layout'
 import { ColourHelp } from '../components/ColourHelp'
 import { PhotoSlot } from '../components/PhotoSlot'
 import { RadioGroup, RadioGroupItem } from '../components/RadioGroup'
 import { PageHeader, ProductSection, QuantityStepper } from '../components/ui'
-import { asoEbiMinimum, formatPrice, swatchClass, type Colour, isMadeToOrder } from '../data/catalog'
+import { asoEbiMinimum, formatPrice, swatchClass, type Colour, type Product, isMadeToOrder } from '../data/catalog'
+import { fetchProduct } from '../lib/catalogue'
+import { applyMeta, metaFor } from '../lib/seo'
+import { useRemote } from '../lib/useRemote'
+import { Unreachable } from '../components/Unreachable'
 import { photoFor } from '../data/photos'
 import { useShop } from '../state/shop'
 import { useStorefront } from '../state/storefront'
@@ -13,19 +17,25 @@ import { NotFoundPage } from './NotFound'
 
 /** /product/:id: one photo beside a short buy column, then the piece's details and related pieces. */
 export function ProductPage() {
-  const { id } = useParams()
-  const { productById, loading } = useStorefront()
-  const product = productById(id)
-  // Products come from the API when the site opens: wait for them rather than flash "not found"
+  const { id = '' } = useParams()
+  const { data, error, notFound, loading, retry } = useRemote(id || null, () => fetchProduct(id))
+  const { categories } = useStorefront()
+  // A piece that isn't sold: the "not found" title (found pieces set theirs in ProductView)
+  useEffect(() => {
+    if (notFound) applyMeta(metaFor(`/product/${id}`, { categories }))
+  }, [notFound, id, categories])
+  // Wait for it rather than flash "not found"; a piece that isn't sold (any more) is a 404
   if (loading) return <div aria-busy="true" className="min-h-[70svh]" />
-  if (!product) return <NotFoundPage />
+  if (error && !notFound) return <Unreachable message={error} retry={retry} />
+  if (!data) return <NotFoundPage />
   // key resets colour and guests when moving between products
-  return <ProductView key={product.id} productId={product.id} />
+  return <ProductView key={data.product.id} p={data.product} related={data.related} />
 }
 
-function ProductView({ productId }: { productId: string }) {
-  const { productById, products, whatsappLink, categoryBySlug, parentOf } = useStorefront()
-  const p = productById(productId)!
+function ProductView({ p, related }: { p: Product; related: Product[] }) {
+  const { whatsappLink, categoryBySlug, parentOf, categories } = useStorefront()
+  // This page's title and description, now the product is here
+  useEffect(() => applyMeta(metaFor(`/product/${p.id}`, { categories, product: p })), [p, categories])
   const { currency, addToBag } = useShop()
   const category = categoryBySlug(p.category) ?? { slug: p.category, name: 'Shop' }
   const mainCategory = parentOf(categoryBySlug(p.category))
@@ -57,7 +67,6 @@ function ProductView({ productId }: { productId: string }) {
     },
     { title: 'Delivery', body: 'Delivered worldwide. You’ll see the delivery cost at checkout.' },
   ]
-  const related = [...products.filter((o) => o.category === p.category && o.id !== p.id), ...products.filter((o) => o.category !== p.category)].slice(0, 4)
 
   return (
     <>

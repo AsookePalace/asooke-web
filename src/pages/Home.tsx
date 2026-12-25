@@ -66,8 +66,8 @@ function Hero() {
 function Categories() {
   // Only categories with something in them: a tile that opens an empty page would look broken
   // Main categories only; each one's page has its sub-categories
-  const { mainCategories, productsIn } = useStorefront()
-  const categories = mainCategories.filter((c) => productsIn(c.slug).length > 0)
+  const { mainCategories, countIn } = useStorefront()
+  const categories = mainCategories.filter((c) => countIn(c.slug) > 0)
   return (
     <section id="categories" aria-labelledby="categories-title" className={section}>
       <div className={sectionInner}>
@@ -115,12 +115,9 @@ function Categories() {
 export function HomePage() {
   // Aso ebi = pieces priced per guest, whatever category they're in. Until there are any, the row shows the latest
   // pieces under its own title (the user asked for this rather than blank cards), and switches back by itself.
-  const { products } = useStorefront()
-  const asoEbi = products.filter((p) => p.priceNote === 'per guest')
-  const hasAsoEbi = asoEbi.length > 0
-  const row = hasAsoEbi
-    ? { title: 'Shop Aso Ebi', products: asoEbi.slice(0, 8), link: '/shop/aso-ebi' }
-    : { title: 'Latest Pieces', products: products.slice(0, 8), link: '/shop' }
+  const { home } = useStorefront()
+  const hasAsoEbi = home.asoEbi.length > 0
+  const row = hasAsoEbi ? { title: 'Shop Aso Ebi', products: home.asoEbi, link: '/shop/aso-ebi' } : { title: 'Latest Pieces', products: home.latest, link: '/shop' }
   return (
     <>
       <Hero />
