@@ -242,7 +242,10 @@ export function CheckoutPage() {
                 ? `You’ll pay securely through Paystack by card, bank transfer or USSD${currency !== 'NGN' ? ', in naira' : ''}. We start weaving as soon as it’s paid.`
                 : option
                   ? 'We’ll contact you to confirm your order, then send you a secure link to pay.'
-                  : 'No payment is taken now. We’ll message you the delivery cost on WhatsApp, then send you a secure link to pay online.'}
+                  : askDelivery && choice === null
+                    ? 'Choose where we’re delivering to above to see your total and how you’ll pay.'
+                    : // Only orders without a set delivery price (outside Lagos or the areas listed) are placed without paying (the client asked for this to say so)
+                      `${askDelivery ? 'For delivery outside Lagos (or outside the areas above), no' : 'No'} payment is taken now. We’ll message you the delivery cost on WhatsApp, then send you a secure link to pay online.`}
             </p>
             <p className="mt-2 max-w-md text-sm/relaxed text-muted">
               By placing your order you agree to our{' '}
@@ -335,7 +338,7 @@ function DeliveryChoice({ options, value, onChange, error }: { options: { name: 
       }
       choices={[
         ...options.map((o) => ({ value: o.name, label: o.name, aside: <span className="tabular-nums">{o.fee === 0 ? 'Free' : formatPrice(o.fee, 'NGN')}</span> })),
-        { value: QUOTE, label: 'Somewhere else (outside these areas)', aside: <span className="text-muted">Cost to be confirmed</span> },
+        { value: QUOTE, label: 'Somewhere else (outside Lagos or these areas)', aside: <span className="text-muted">Cost to be confirmed</span> },
       ]}
     />
   )

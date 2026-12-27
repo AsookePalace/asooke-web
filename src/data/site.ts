@@ -21,6 +21,6 @@ export const whatsappLink = (message: string, number = site.whatsappNumber) =>
 export const formatPhone = (n: string) => (n.startsWith('234') ? `+234 ${n.slice(3, 6)} ${n.slice(6, 9)} ${n.slice(9)}` : `+${n}`)
 
 /** Google Maps embed URL for an address or place name */
-export const mapEmbedUrl = (query: string) => `https://www.google.com/maps?q=${encodeURIComponent(query)}&z=13&output=embed`
+export const mapEmbedUrl = (query: string, zoom = 13) => `https://www.google.com/maps?q=${encodeURIComponent(query)}&z=${zoom}&output=embed`
 
 export const directionsLink = (address: string) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`

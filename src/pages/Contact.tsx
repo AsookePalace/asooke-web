@@ -5,6 +5,11 @@ import { directionsLink, formatPhone, mapEmbedUrl } from '../data/site'
 import { api, apiConfigured, errorText } from '../lib/api'
 import { useStorefront } from '../state/storefront'
 
+/** The contact field takes an email address (name@gmail.com) or a phone number; a plain name like "Biola" can't be replied to. Same rule as the API. */
+const replyAddressOk = (v: string) =>
+  /^[^\s@]+@[^\s@]+\.[^\s@.]{2,}$/.test(v) || (/^[+\d][\d\s()-]+$/.test(v) && v.replace(/\D/g, '').length >= 7)
+const contactError = 'Enter a full email address (like name@gmail.com) or a WhatsApp number.'
+
 // Soft filled fields, no borders
 const field = 'block w-full bg-shelf px-4 py-3 text-field placeholder:text-muted focus:bg-seam/60 focus:outline-none focus-visible:outline-2 focus-visible:outline-ink'
 
@@ -14,6 +19,7 @@ function ContactForm() {
   const [sentTo, setSentTo] = useState<string | null>(null)
   const [sending, setSending] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [contactInvalid, setContactInvalid] = useState(false)
 
   if (sentTo) {
     return (
@@ -33,6 +39,11 @@ function ContactForm() {
         e.preventDefault()
         const data = new FormData(e.currentTarget)
         const body = { name: String(data.get('name') ?? '').trim(), contact: String(data.get('contact') ?? '').trim(), message: String(data.get('message') ?? '').trim() }
+        if (!replyAddressOk(body.contact)) {
+          setContactInvalid(true)
+          ;(e.currentTarget.elements.namedItem('contact') as HTMLInputElement | null)?.focus()
+          return
+        }
         if (!apiConfigured) {
           window.open(whatsappLink(`${body.message}\n\n${body.name} (${body.contact})`), '_blank', 'noopener')
           return
@@ -55,7 +66,21 @@ function ContactForm() {
       </label>
       <label className="block">
         <span className="sr-only">Email or WhatsApp number</span>
-        <input name="contact" required autoComplete="email" placeholder="Email or WhatsApp number" className={field} />
+        <input
+          name="contact"
+          required
+          autoComplete="email"
+          placeholder="Email or WhatsApp number"
+          aria-invalid={contactInvalid || undefined}
+          aria-describedby={contactInvalid ? 'contact-error' : undefined}
+          onChange={() => contactInvalid && setContactInvalid(false)}
+          className={field}
+        />
+        {contactInvalid && (
+          <span id="contact-error" className="mt-1.5 block text-sm font-medium">
+            {contactError}
+          </span>
+        )}
       </label>
       <label className="block">
         <span className="sr-only">Message</span>
@@ -138,7 +163,7 @@ export function ContactPage() {
             <p className="mt-4 text-ui/relaxed">{site.showroomAddress || 'Showroom visits by appointment. We’ll share the exact address when you book.'}</p>
             <p className="mt-2 text-sm text-muted">{site.hours}</p>
             <a
-              href={site.showroomAddress ? directionsLink(site.showroomAddress) : whatsappLink('Hello, I’d like to book a showroom visit.')}
+              href={site.showroomAddress ? directionsLink(site.mapQuery) : whatsappLink('Hello, I’d like to book a showroom visit.')}
               target="_blank"
               rel="noreferrer"
               className={`mt-5 inline-block text-sm ${textLink}`}
@@ -149,7 +174,7 @@ export function ContactPage() {
           <div className="lg:col-span-8 lg:col-start-5">
             <iframe
               title="Map showing where to find Asòòkè Palace"
-              src={mapEmbedUrl(site.showroomAddress || site.mapQuery)}
+              src={site.showroomAddress ? mapEmbedUrl(site.mapQuery, 16) : mapEmbedUrl(site.mapQuery)}
               loading="lazy"
               referrerPolicy="no-referrer-when-downgrade"
               className="block h-80 w-full border-0 bg-shelf grayscale lg:h-[26rem]"

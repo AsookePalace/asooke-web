@@ -61,6 +61,9 @@
   --color-cloth-burgundy: #800020;
   --color-cloth-olive: #6b7a2a;
   --color-cloth-army: #4b5320;
+  --color-cloth-yellow: #f2c919;
+  --color-cloth-lilac: #b8a2d6;
+  --color-cloth-peach: #f6b38f;
   /* Extra text sizes (all shrink a little on phones, see base layer) */
   --text-ui: 0.9375rem; /* 15px: nav, product names, body links */
   --text-note: 0.8125rem; /* 13px: small notes */

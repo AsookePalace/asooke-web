@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { ArrowIcon } from '../components/icons'
-import { afterTitle, container, focus, lightButton, section, sectionInner } from '../components/layout'
+import { afterTitle, container, focus, lightButton, primaryButton, section, sectionInner, textLink } from '../components/layout'
 import { BlankTile, PhotoSlot } from '../components/PhotoSlot'
 import { Banner, ProductSection, SectionHeader } from '../components/ui'
 import { photoFor } from '../data/photos'
+import { directionsLink, mapEmbedUrl } from '../data/site'
 import { useStorefront } from '../state/storefront'
 
 // AI-generated (Codex) cloth close-ups made for this site; they show regardless of the stock-photo switch
@@ -112,6 +113,39 @@ function Categories() {
   )
 }
 
+/** Where the store is, with a map and directions (the client asked for the address on the homepage). Shows once an address is set in Settings. */
+function VisitStore() {
+  const { site, whatsappLink } = useStorefront()
+  if (!site.showroomAddress) return null
+  return (
+    <section aria-labelledby="visit-title" className={section}>
+      <SectionHeader id="visit-title" title="Visit Our Store" />
+      <div className={`${afterTitle} grid gap-8 lg:grid-cols-12 lg:gap-10`}>
+        <div className="lg:col-span-4">
+          <address className="text-xl/relaxed not-italic lg:text-2xl/relaxed">{site.showroomAddress}</address>
+          <p className="mt-3 text-sm text-muted">{site.hours}</p>
+          <p className="mt-4 text-ui/relaxed">See the cloth up close, match colours for your party, or collect your order.</p>
+          <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-4">
+            <a href={directionsLink(site.mapQuery)} target="_blank" rel="noreferrer" className={primaryButton}>
+              Get Directions
+            </a>
+            <a href={whatsappLink('Hello, I’d like to visit the store.')} target="_blank" rel="noreferrer" className={`text-sm ${textLink}`}>
+              Chat on WhatsApp
+            </a>
+          </div>
+        </div>
+        <iframe
+          title="Map showing where to find Asòòkè Palace"
+          src={mapEmbedUrl(site.mapQuery, 16)}
+          loading="lazy"
+          referrerPolicy="no-referrer-when-downgrade"
+          className="block h-72 w-full border-0 bg-shelf grayscale lg:col-span-8 lg:h-96"
+        />
+      </div>
+    </section>
+  )
+}
+
 export function HomePage() {
   // Aso ebi = pieces priced per guest, whatever category they're in. Until there are any, the row shows the latest
   // pieces under its own title (the user asked for this rather than blank cards), and switches back by itself.
@@ -151,6 +185,7 @@ export function HomePage() {
         textAt="bottom-left"
         className="h-[clamp(26rem,40vw,44rem)]"
       />
+      <VisitStore />
     </>
   )
 }

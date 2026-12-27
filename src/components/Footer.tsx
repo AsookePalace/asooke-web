@@ -65,7 +65,8 @@ export function Footer() {
               <ChatIcon className="size-5" />
               Chat on WhatsApp
             </a>
-            <p className="mt-4 text-sm text-paper/50">{site.hours}</p>
+            {site.showroomAddress && <p className="mt-4 text-sm">{site.showroomAddress}</p>}
+            <p className={`${site.showroomAddress ? 'mt-1' : 'mt-4'} text-sm text-paper/50`}>{site.hours}</p>
           </div>
 
           {/* Link columns */}
