@@ -1,5 +1,7 @@
 # asooke
 
+**Picking this up again? Read `HANDOVER.md` first** (setup, deploy commands, the client's requests and decisions, open items). Update it at the end of each working session.
+
 React 19 + TypeScript + Vite landing page for **Asòòkè Palace** (client), a brand selling hand-woven aṣọ-òkè (sanyan, alaari, etu). Write the name as "Asòòkè Palace" (grave accents, as in the logo); the logo is `src/assets/asooke-palace-logo.png` (gold, transparent, made from the client's JPEG).
 
 ## Design
